@@ -1,0 +1,209 @@
+/* Cierre temporal por obras: tapa toda la página, por encima de la clave. */
+
+.bloqueo {
+  display: none;
+}
+
+html[data-bloqueo="activo"] {
+  overflow: hidden;
+}
+
+html[data-bloqueo="activo"] .bloqueo {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: var(--e-4);
+  overflow-y: auto;
+  background-color: var(--papel);
+  background-image: var(--grano), var(--mancha);
+}
+
+.bloqueo__hoja {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e-4);
+  width: min(36rem, 100%);
+  padding: var(--e-6) var(--e-5);
+  text-align: center;
+  background-color: var(--papel);
+  background-image: var(--grano);
+}
+
+.bloqueo__hoja::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--trazo-grueso) solid var(--tinta);
+  filter: url(#pulso-1);
+  pointer-events: none;
+}
+
+.bloqueo__mancheta {
+  align-self: stretch;
+  padding: var(--e-2) 0;
+  border-block: 3px double var(--tinta);
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  letter-spacing: 0.04em;
+}
+
+.bloqueo__titulo {
+  font-family: var(--f-rotulo);
+  font-size: clamp(2rem, 1.4rem + 3vw, 3rem);
+  line-height: 1.05;
+  text-shadow:
+    0.05em 0.045em 0 var(--rojo),
+    -0.03em -0.02em 0 var(--cian);
+}
+
+.bloqueo__calma {
+  font-size: var(--t-4);
+}
+
+.bloqueo__reloj {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--e-2);
+}
+
+.bloqueo__cifra {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e-2);
+}
+
+.bloqueo__cifra span {
+  min-width: 2.3ch;
+  padding: var(--e-2) var(--e-2) var(--e-1);
+  background: var(--tinta);
+  color: var(--papel);
+  font-family: var(--f-rotulo);
+  font-size: clamp(2.5rem, 1.6rem + 5vw, 4.5rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  box-shadow: 4px 3px 0 var(--rojo);
+}
+
+.bloqueo__cifra small {
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  letter-spacing: 0.03em;
+}
+
+.bloqueo__dos {
+  font-family: var(--f-rotulo);
+  font-size: clamp(2rem, 1.4rem + 4vw, 3.5rem);
+  line-height: 1.3;
+}
+
+.bloqueo__conexion {
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  color: var(--rojo-tinta);
+}
+
+.bloqueo__mensaje {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e-5);
+  align-self: stretch;
+  margin-top: var(--e-2);
+  animation: bloqueo-entra var(--d-lenta) var(--salida) both;
+}
+
+.bloqueo__mensaje[hidden],
+.bloqueo__cara[hidden],
+.bloqueo__conexion[hidden] {
+  display: none;
+}
+
+.bloqueo__globo {
+  font-size: var(--t-4);
+  line-height: 1.35;
+}
+
+.bloqueo__dejese {
+  margin-top: var(--e-2);
+  font-family: var(--f-rotulo);
+  font-size: var(--t-5);
+  line-height: 1.1;
+  text-shadow: 0.05em 0.045em 0 var(--rojo);
+}
+
+.bloqueo__cara {
+  margin-top: var(--e-3);
+  font-size: clamp(2.25rem, 1.5rem + 5vw, 3.75rem);
+  animation: bloqueo-sello var(--d-lenta) var(--salida) both;
+}
+
+.bloqueo__cara--sale {
+  animation: bloqueo-funde-fuera var(--d-media) linear forwards;
+}
+
+.bloqueo--sale {
+  animation: bloqueo-se-va var(--d-lenta) var(--salida) forwards;
+}
+
+@keyframes bloqueo-entra {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes bloqueo-sello {
+  from {
+    opacity: 0;
+    transform: rotate(-5deg) scale(1.35);
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    transform: rotate(-5deg) scale(1);
+  }
+}
+
+@keyframes bloqueo-funde-fuera {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes bloqueo-se-va {
+  to {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+
+@media (max-width: 420px) {
+  .bloqueo__hoja {
+    padding: var(--e-5) var(--e-4);
+  }
+  .bloqueo__globo {
+    font-size: var(--t-3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bloqueo__mensaje,
+  .bloqueo__cara {
+    animation: bloqueo-funde-dentro var(--d-media) linear both;
+  }
+  .bloqueo--sale {
+    animation: bloqueo-funde-fuera var(--d-media) linear forwards;
+  }
+  @keyframes bloqueo-funde-dentro {
+    from {
+      opacity: 0;
+    }
+  }
+}

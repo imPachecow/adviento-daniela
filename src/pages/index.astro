@@ -1,6 +1,7 @@
 ---
 import Plana from '../layouts/Plana.astro';
 import Acceso from '../components/Acceso.astro';
+import Bloqueo from '../components/Bloqueo.astro';
 import Tramas from '../components/Tramas.astro';
 import Cabecera from '../components/Cabecera.astro';
 import Tiras from '../components/Tiras.astro';
@@ -14,6 +15,7 @@ import CartasSelladas from '../components/CartasSelladas.astro';
   descripcion="Veinticuatro cartas para Daniela, una por cada día de diciembre hasta Nochebuena. Cada una se gana con un reto."
 >
   <Tramas />
+  <Bloqueo />
   <Acceso />
   <div class="plana">
     <Cabecera />
@@ -27,9 +29,12 @@ import CartasSelladas from '../components/CartasSelladas.astro';
   <CartasSelladas />
   <script>
     import { iniciarAcceso } from '../scripts/acceso';
+    import { iniciarBloqueo } from '../scripts/bloqueo';
     import { iniciarPlana } from '../scripts/plana';
     import { restaurarDesdeEnlace, pedirAlmacenPersistente, enlazarGuardadoRespaldo } from '../scripts/respaldo';
     iniciarAcceso();
+    // Después de la clave: así, al abrirse, devuelve la plana al estado que la clave le dejó.
+    iniciarBloqueo();
     restaurarDesdeEnlace();
     pedirAlmacenPersistente();
     enlazarGuardadoRespaldo();

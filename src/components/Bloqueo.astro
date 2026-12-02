@@ -1,0 +1,33 @@
+---
+/**
+ * Cierre temporal por obras: tapa toda la página hasta FIN_BLOQUEO_MS.
+ * Lo enciende un script del <head> (sin parpadeo) y lo confirma
+ * scripts/bloqueo.ts con la hora de red.
+ */
+---
+<div class="bloqueo" data-bloqueo-pantalla role="dialog" aria-modal="true" aria-labelledby="bloqueo-titulo">
+  <div class="bloqueo__hoja">
+    <p class="bloqueo__mancheta">Suplemento de Adviento · Cerrado por imprenta</p>
+    <h2 class="bloqueo__titulo" id="bloqueo-titulo">Amor, estoy mejorando esto</h2>
+    <p class="bloqueo__calma">Calma, se desbloquea en…</p>
+    <div class="bloqueo__reloj" role="timer" data-bloqueo-reloj>
+      <div class="bloqueo__cifra"><span data-bloqueo-h>--</span><small>horas</small></div>
+      <span class="bloqueo__dos" aria-hidden="true">:</span>
+      <div class="bloqueo__cifra"><span data-bloqueo-m>--</span><small>minutos</small></div>
+      <span class="bloqueo__dos" aria-hidden="true">:</span>
+      <div class="bloqueo__cifra"><span data-bloqueo-s>--</span><small>segundos</small></div>
+    </div>
+    <p class="bloqueo__conexion" data-bloqueo-conexion hidden>Revisa tu conexión: necesito la hora de internet para abrir.</p>
+    <div class="bloqueo__mensaje" data-bloqueo-mensaje hidden>
+      <div class="globo bloqueo__globo">
+        <p>Tranquila, mi vida: podrás desbloquear tu regalo del día 3, y además habrá más sorpresas.</p>
+        <p class="bloqueo__dejese">Déjese sorprender.</p>
+      </div>
+      <button type="button" class="boton boton--estallido" data-bloqueo-aceptar>
+        <svg class="boton__fondo" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#estallido-boton" /></svg>
+        <span class="boton__texto">¡Está bien!</span>
+      </button>
+    </div>
+    <p class="bloqueo__cara onomatopeya" data-bloqueo-cara aria-live="polite" hidden>¡Y no haga esa cara!</p>
+  </div>
+</div>
