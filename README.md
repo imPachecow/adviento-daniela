@@ -72,6 +72,7 @@ En desarrollo, la URL acepta parámetros de consulta que fuerzan estados concret
 | `reto` | `matematicas`, `cultura`, `memoria`, `atrapar`, `deslizante` | Fuerza el tipo de reto (en cada ronda de una serie). |
 | `empezar` | `1` | Salta la ruleta (giro instantáneo) y la antesala. |
 | `adelantar` | `1` a `24` | Abre la serie de retos para adelantar ese día, como el botón «¡Adelantarlo!». Necesita `hoy`. |
+| `acceso` | `1` | Muestra la pantalla de la clave (en desarrollo se salta si no está). |
 | `carta` | `1` a `24` | Abre directamente esa carta. |
 | `aviso` | `fallo`, `tiempo`, `trampa` | Muestra ese aviso de fallo. |
 | `cartela` | `1` a `24` | Muestra la cartela de esa viñeta en boceto. |
@@ -156,6 +157,12 @@ Cada carta puede llevar una `sorpresa` además del texto (o en lugar de él). Lo
 - `pregunta`: ella responde y te lo manda por WhatsApp.
 
 Si pones `telefono` en un vale o una pregunta, ese número queda en el repositorio público. Sin él, WhatsApp se abre y ella elige tu chat.
+
+## Clave de entrada
+
+Antes de ver el calendario, la página pide la fecha del aniversario (`src/lib/acceso.ts`, `src/components/Acceso.astro`). Acepta cualquier forma de escribirla («29 de mayo», «29/05», «mayo 29», con o sin año). Se pide una sola vez por navegador: al acertar se guarda la ficha `adviento-daniela:acceso:v1` en `localStorage` y desde entonces entra directo. Un script en el `<head>` decide antes de pintar, así que no hay parpadeo.
+
+La fecha no aparece en el código: se guarda solo su resumen SHA-256. Aun así es una cortina de privacidad, no seguridad: el sitio es estático, el repositorio es público y solo hay 366 fechas posibles. Para volver a ver la pantalla en un navegador, borra esa clave de `localStorage`.
 
 ## Que Daniela no pierda su progreso
 

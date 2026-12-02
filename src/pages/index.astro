@@ -1,5 +1,6 @@
 ---
 import Plana from '../layouts/Plana.astro';
+import Acceso from '../components/Acceso.astro';
 import Tramas from '../components/Tramas.astro';
 import Cabecera from '../components/Cabecera.astro';
 import Tiras from '../components/Tiras.astro';
@@ -13,6 +14,7 @@ import CartasSelladas from '../components/CartasSelladas.astro';
   descripcion="Veinticuatro cartas para Daniela, una por cada día de diciembre hasta Nochebuena. Cada una se gana con un reto."
 >
   <Tramas />
+  <Acceso />
   <div class="plana">
     <Cabecera />
     <main class="plana__cuerpo">
@@ -24,8 +26,10 @@ import CartasSelladas from '../components/CartasSelladas.astro';
   <DialogoCarta />
   <CartasSelladas />
   <script>
+    import { iniciarAcceso } from '../scripts/acceso';
     import { iniciarPlana } from '../scripts/plana';
     import { restaurarDesdeEnlace, pedirAlmacenPersistente, enlazarGuardadoRespaldo } from '../scripts/respaldo';
+    iniciarAcceso();
     restaurarDesdeEnlace();
     pedirAlmacenPersistente();
     enlazarGuardadoRespaldo();

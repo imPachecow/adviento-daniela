@@ -1,0 +1,213 @@
+/* Pantalla de clave: edición privada sellada antes del calendario. */
+
+html[data-acceso='cerrado'] .plana {
+  visibility: hidden;
+}
+
+html[data-acceso='abierto'] .acceso {
+  display: none;
+}
+
+.acceso {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: max(var(--e-4), env(safe-area-inset-top)) var(--margen-plana) max(var(--e-6), env(safe-area-inset-bottom));
+  background-color: var(--papel);
+  background-image: var(--grano);
+  color: var(--tinta);
+  overflow: auto;
+}
+
+.acceso__hoja {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e-5);
+  width: min(28rem, 100%);
+  padding: var(--e-6) var(--e-5) var(--e-7);
+  border: var(--trazo-grueso) solid var(--tinta);
+  box-shadow: 0.12em 0.1em 0 var(--tinta);
+  background: var(--papel);
+  background-image: var(--grano);
+}
+
+.acceso--saliendo .acceso__hoja {
+  animation: acceso-pasa var(--d-media) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes acceso-pasa {
+  to {
+    opacity: 0;
+    transform: translateY(-14%);
+  }
+}
+
+.acceso--saliendo-funde {
+  animation: acceso-funde var(--d-media) linear forwards;
+}
+
+@keyframes acceso-funde {
+  to {
+    opacity: 0;
+  }
+}
+
+.acceso__rotulo {
+  margin: 0;
+  font-family: var(--f-rotulo);
+  font-size: clamp(var(--t-5), 1.4rem + 4vw, var(--t-7));
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-shadow: 0.06em 0.05em 0 var(--rojo);
+}
+
+.acceso__globo {
+  position: relative;
+  align-self: stretch;
+  padding: var(--e-5) var(--e-4);
+  background: var(--papel-claro);
+  border: 3px solid var(--tinta);
+  border-radius: 30px 36px 32px 38px / 28px 32px 30px 34px;
+  text-align: center;
+}
+
+.acceso__pregunta {
+  margin: 0;
+  font-family: var(--f-mano);
+  font-size: var(--t-4);
+  line-height: 1.35;
+}
+
+.acceso__rabillo {
+  position: absolute;
+  left: 28%;
+  bottom: -27px;
+  width: 40px;
+  height: 34px;
+  overflow: visible;
+}
+
+.acceso__rabillo path {
+  fill: var(--papel-claro);
+  stroke: var(--tinta);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.acceso__form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--e-3);
+  width: min(100%, 22rem);
+}
+
+.acceso__etiqueta {
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  letter-spacing: 0.03em;
+}
+
+.acceso__campo {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--e-3) var(--e-4);
+  border: var(--trazo-grueso) solid var(--tinta);
+  border-radius: 0;
+  background: var(--papel-claro);
+  color: var(--tinta);
+  font-family: var(--f-mano);
+  font-size: max(1rem, 16px);
+  line-height: 1.3;
+}
+
+.acceso__campo:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px var(--amarillo);
+}
+
+.acceso__ayuda {
+  margin: 0;
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  letter-spacing: 0.02em;
+  color: var(--tinta-suave);
+  line-height: 1.35;
+}
+
+.acceso__error {
+  margin: 0;
+  text-align: center;
+}
+
+.acceso__error[hidden] {
+  display: none;
+}
+
+.acceso__nop {
+  display: block;
+  margin-bottom: var(--e-2);
+  font-family: var(--f-rotulo);
+  font-size: clamp(2.5rem, 2rem + 5vw, 3.5rem);
+  line-height: 1;
+  color: var(--cian);
+  -webkit-text-stroke: 0.04em var(--tinta);
+  paint-order: stroke fill;
+  text-shadow: 0.05em 0.05em 0 var(--tinta);
+  transform: rotate(-4deg);
+  animation: acceso-sello var(--d-lenta) var(--salida) both;
+}
+
+@keyframes acceso-sello {
+  from {
+    opacity: 0;
+    transform: rotate(-4deg) scale(1.3);
+  }
+  45% {
+    opacity: 1;
+  }
+  to {
+    transform: rotate(-4deg) scale(1);
+  }
+}
+
+.acceso__error-texto {
+  font-size: var(--t-3);
+  line-height: 1.35;
+}
+
+.acceso__entrar {
+  align-self: center;
+  margin-top: var(--e-2);
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .acceso {
+    align-items: flex-start;
+    padding-block: var(--e-3);
+  }
+  .acceso__hoja {
+    padding: var(--e-4) var(--e-5);
+    gap: var(--e-4);
+  }
+  .acceso__rotulo {
+    font-size: var(--t-5);
+  }
+  .boton--estallido.acceso__entrar {
+    min-height: 4rem;
+    padding-block: var(--e-3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acceso--saliendo .acceso__hoja {
+    animation: acceso-funde var(--d-media) linear forwards;
+  }
+  .acceso__nop {
+    animation: acceso-funde var(--d-media) linear both;
+  }
+}

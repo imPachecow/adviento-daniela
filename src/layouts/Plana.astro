@@ -1,5 +1,6 @@
 ---
 /** Documento base: metadatos, fuentes alojadas en el sitio y hojas de estilo del mundo. */
+import { CLAVE_ALMACENAMIENTO, RESUMEN_ACCESO } from '../lib/acceso';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/botones.css';
@@ -9,6 +10,9 @@ import '../styles/reto.css';
 import '../styles/carta.css';
 import '../styles/sorpresas.css';
 import '../styles/respaldo.css';
+import '../styles/acceso.css';
+
+const esDev = import.meta.env.DEV;
 
 interface Props {
   titulo: string;
@@ -46,6 +50,24 @@ const caras = familias
 <!doctype html>
 <html lang="es">
   <head>
+    <script
+      is:inline
+      define:vars={{ CLAVE_ALMACENAMIENTO, RESUMEN_ACCESO, esDev }}
+    >
+      (function () {
+        if (esDev && new URLSearchParams(location.search).get('acceso') !== '1') {
+          document.documentElement.dataset.acceso = 'abierto';
+          return;
+        }
+        try {
+          const guardado = localStorage.getItem(CLAVE_ALMACENAMIENTO);
+          document.documentElement.dataset.acceso =
+            guardado === RESUMEN_ACCESO ? 'abierto' : 'cerrado';
+        } catch {
+          document.documentElement.dataset.acceso = 'cerrado';
+        }
+      })();
+    </script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{titulo}</title>

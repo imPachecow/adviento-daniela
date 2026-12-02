@@ -1,0 +1,38 @@
+---
+/** Pantalla de entrada: una sola vez por dispositivo, antes del calendario. */
+---
+<div class="acceso" data-acceso-pantalla>
+  <div class="acceso__hoja" role="dialog" aria-modal="true" aria-labelledby="acceso-titulo">
+    <h2 class="acceso__rotulo" id="acceso-titulo">Edición privada</h2>
+    <div class="acceso__globo">
+      <p class="acceso__pregunta">¿Qué día empezó lo nuestro?</p>
+      <svg class="acceso__rabillo" viewBox="0 0 40 34" aria-hidden="true" focusable="false">
+        <path d="M3,0L14,32L30,0" />
+      </svg>
+    </div>
+    <form class="acceso__form" data-acceso-form autocomplete="off">
+      <label class="acceso__etiqueta" for="acceso-clave">Tu respuesta</label>
+      <input
+        class="acceso__campo"
+        id="acceso-clave"
+        name="clave"
+        type="text"
+        inputmode="text"
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+        enterkeyhint="go"
+        required
+      />
+      <p class="acceso__ayuda">Escríbelo como quieras: «14 de febrero» o «14/02».</p>
+      <p class="acceso__error" data-acceso-error role="status" aria-live="polite" hidden>
+        <span class="acceso__nop onomatopeya" aria-hidden="true">¡NOP!</span>
+        <span class="acceso__error-texto">Esa no es… pista: nuestro aniversario.</span>
+      </p>
+      <button type="submit" class="boton boton--estallido acceso__entrar" data-acceso-enviar>
+        <svg class="boton__fondo" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#estallido-boton" /></svg>
+        <span class="boton__texto">¡Entrar!</span>
+      </button>
+    </form>
+  </div>
+</div>
