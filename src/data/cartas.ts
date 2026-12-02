@@ -91,7 +91,7 @@ export const MARCADOR = '✎';
 export const SALUDO = 'Daniela:';
 
 /** Con qué termina cada carta, justo antes de la firma. */
-export const DESPEDIDA = 'Te amo mucho demasido vida mia';
+export const DESPEDIDA = 'Te amo mucho demasiado, vida mía';
 
 /** Tu nombre, o como ella te diga. */
 export const FIRMA = 'Tu amorcitow';
@@ -100,14 +100,14 @@ export const CARTAS: Carta[] = [
   {
     dia: 1,
     titulo: 'Para el amor mio',
-    texto: ` Daniela, en este primer dia, quiero que sepas que primero, no importa que momento sea, te quiero oler la barriga, jeje, pero que, amor, te amo demasiado, te amo mucho demasiado, si pudiera volver a vivir mil vidad, en cada una de ellas le pediria al destino, vivir cada una contigo, porque no quiero un mundo en el que seas un recuerdo, quiero una eternidad en la que sigas siendo mi presente.
+    texto: `En este primer día, quiero que sepas que primero, no importa qué momento sea, te quiero oler la barriga, jeje, pero que, amor, te amo demasiado, te amo mucho demasiado, si pudiera volver a vivir mil vidas, en cada una de ellas le pediría al destino, vivir cada una contigo, porque no quiero un mundo en el que seas un recuerdo, quiero una eternidad en la que sigas siendo mi presente.
 `,
   },
   {
     dia: 2,
     titulo: 'Esa mirada tuya...',
     texto: `
-Tus ojos me tienen muy enamorado amor mio, no solo porque son lindos, si no porquue cada vez que los miro, me pierdo en ellos, y me siento muy feliz, si algun dia alguien me pregunta donde encontré mi lugar, diria que lo encontré en ti, y tus ojos me guiaron a el..
+Tus ojos me tienen muy enamorado, amor mío, no solo porque son lindos, sino porque cada vez que los miro, me pierdo en ellos, y me siento muy feliz. Si algún día alguien me pregunta dónde encontré mi lugar, diría que lo encontré en ti, y tus ojos me guiaron a él.
 `,
   },
   {
