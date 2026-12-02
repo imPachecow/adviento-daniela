@@ -61,19 +61,40 @@
   box-shadow: 0 0 0 var(--trazo-grueso) var(--tinta);
 }
 
-.cancion__reproductor iframe {
+.cancion__reproductor .cancion__iframe {
   display: block;
   width: 100%;
-  height: 352px;
+  height: 152px;
   border: 0;
+}
+
+@media (min-width: 601px) {
+  .sorpresa--cancion .cancion__codigo {
+    order: 1;
+  }
+
+  .sorpresa--cancion .sorpresa__acciones {
+    order: 2;
+  }
+
+  .cancion__reproductor .cancion__iframe {
+    height: 352px;
+  }
 }
 
 .cancion__codigo {
   display: flex;
   flex-direction: column;
   gap: var(--e-2);
-  width: min(100%, 22rem);
-  margin: var(--e-2) 0 0;
+  width: min(100%, 14rem);
+  margin: 0;
+}
+
+@media (min-width: 601px) {
+  .cancion__codigo {
+    width: min(100%, 22rem);
+    margin: var(--e-2) 0 0;
+  }
 }
 
 /* Sin filtro de pulso: las barras tienen que llegar rectas a la cámara. */
@@ -259,7 +280,7 @@
   width: 100%;
   height: 100%;
   cursor: pointer;
-  touch-action: none;
+  touch-action: pan-y;
 }
 
 /* ── Cita: un boleto ────────────────────────────────────────── */
@@ -358,6 +379,19 @@
   font-size: var(--t-3);
   line-height: 1.4;
   resize: vertical;
+}
+
+/* Mismo aspecto que .boton--cartela:disabled, pero el enlace usa aria-disabled. */
+.sorpresa a.boton--cartela[aria-disabled="true"] {
+  color: var(--tinta-suave);
+  background: var(--papel);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.sorpresa a.boton--cartela[aria-disabled="true"]::before {
+  border-color: var(--lapiz);
+  border-style: dashed;
 }
 
 @media (prefers-reduced-motion: reduce) {

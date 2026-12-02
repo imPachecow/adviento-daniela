@@ -56,7 +56,7 @@ interface Sesion {
   factor: number;
 }
 
-const COLA_SERIE = ' La serie vuelve a empezar desde el primer reto.';
+const COLA_SERIE = ' La serie empieza de nuevo.';
 
 const AVISOS: Record<TipoAviso, { onomatopeya: string; titulo: string; motivo: string }> = {
   fallo: {
@@ -167,6 +167,24 @@ export function crearControladorReto(
   let origen: HTMLElement | null = null;
   let ultimoAviso: TipoAviso | null = null;
   let cerrandoPorExito = false;
+  let rondaSerieAnterior = 0;
+  let seriePerdidaAlcanzado: number | null = null;
+
+  function vistoSerie(): SVGSVGElement {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'reto__serie-visto');
+    svg.setAttribute('viewBox', '0 0 12 10');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', 'M1 5 L4.5 8.5 L11 1');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', 'var(--tinta)');
+    path.setAttribute('stroke-width', '2');
+    path.setAttribute('stroke-linecap', 'round');
+    path.setAttribute('stroke-linejoin', 'round');
+    svg.appendChild(path);
+    return svg;
+  }
 
   function ponerFase(f: Fase, motivo?: TipoAviso): void {
     fase = f;
@@ -222,29 +240,58 @@ export function crearControladorReto(
     return reto;
   }
 
+  function actualizarBotonesCerrar(s: Sesion): void {
+    const texto = s.rondas > 1 && s.ronda > 1 ? 'Dejar la serie' : 'Ahora no';
+    dialogo.querySelectorAll<HTMLButtonElement>('button[data-accion="cerrar"]').forEach((b) => {
+      b.textContent = texto;
+    });
+  }
+
   function pintarSerie(s: Sesion): void {
     if (s.rondas <= 1) {
       serieEl.hidden = true;
+      serieEl.classList.remove('reto__serie--perdida');
+      rondaSerieAnterior = 0;
       return;
     }
     serieEl.hidden = false;
-    serieTexto.textContent = `Juego ${s.ronda} de ${s.rondas}`;
+    const perdida = seriePerdidaAlcanzado;
+    if (perdida !== null) {
+      serieEl.classList.add('reto__serie--perdida');
+      serieTexto.textContent = `Llegaste al reto ${perdida} de ${s.rondas}`;
+    } else {
+      serieEl.classList.remove('reto__serie--perdida');
+      serieTexto.textContent = `Reto ${s.ronda} de ${s.rondas}`;
+    }
+    const imprimir = !perdida && s.ronda > rondaSerieAnterior && rondaSerieAnterior > 0 ? s.ronda - 1 : 0;
     serieCasillas.replaceChildren();
     for (let i = 1; i <= s.rondas; i++) {
       const c = document.createElement('span');
       c.className = 'reto__serie-casilla';
-      if (i < s.ronda) c.classList.add('reto__serie-casilla--ganada');
-      else if (i === s.ronda) c.classList.add('reto__serie-casilla--actual');
+      const ganada = perdida ? i < perdida : i < s.ronda;
+      const actual = !perdida && i === s.ronda;
+      if (ganada) {
+        c.classList.add('reto__serie-casilla--ganada');
+        c.appendChild(vistoSerie());
+      } else if (actual) c.classList.add('reto__serie-casilla--actual');
       else c.classList.add('reto__serie-casilla--pendiente');
+      if (imprimir === i) c.classList.add('reto__serie-casilla--imprime');
+      const num = document.createElement('span');
+      num.className = 'reto__serie-num';
+      num.textContent = String(i);
+      num.setAttribute('aria-hidden', 'true');
+      c.appendChild(num);
       serieCasillas.appendChild(c);
     }
+    if (!perdida) rondaSerieAnterior = s.ronda;
   }
 
   function lineaRuleta(s: Sesion): string {
     if (s.rondas <= 1) return 'Gira la ruleta: el reto que salga es el que te toca.';
     if (s.ronda === 1) {
-      let t = `Gana ${s.rondas} retos seguidos y abres este día antes de tiempo. Si pierdes uno, la serie empieza de nuevo.`;
-      if (s.factor < 1) t += ' Y con menos tiempo del normal.';
+      let t = `Gana ${s.rondas} retos seguidos`;
+      if (s.factor < 1) t += ', con menos tiempo del normal,';
+      t += ' y abres este día antes de tiempo. Si pierdes uno o sales, la serie empieza de nuevo.';
       return t;
     }
     return `¡Vas bien! Gira para el reto ${s.ronda} de ${s.rondas}.`;
@@ -257,7 +304,9 @@ export function crearControladorReto(
   function reiniciarRuletaUi(): void {
     ruletaResultado.hidden = true;
     ruletaResultado.textContent = '';
+    delete ruletaResultado.dataset.tipo;
     ruletaAcciones.hidden = false;
+    girarBtn.hidden = false;
   }
 
   /** Las preguntas se presentan con sus propios datos; los minijuegos, con su FICHA cuando llega. */
@@ -290,6 +339,7 @@ export function crearControladorReto(
     ponerFase('antesala');
     s.terminado = false;
     pintarSerie(s);
+    actualizarBotonesCerrar(s);
     tituloEl.textContent = tituloDialogo(s);
     rellenarAntesala(s, s.reto, s.cargado?.ficha ?? null);
     if (!s.cargado) {
@@ -324,13 +374,14 @@ export function crearControladorReto(
   async function girar(s: Sesion, instantaneo = false): Promise<void> {
     if (s !== sesion || fase !== 'ruleta' || s.reto || !dialogo.open) return;
     girarBtn.disabled = true;
-    ruletaAcciones.hidden = true;
+    girarBtn.hidden = true;
     let reto: Reto;
     try {
       reto = await sortear();
     } catch {
       reiniciarRuletaUi();
       girarBtn.disabled = false;
+      girarBtn.hidden = false;
       if (s === sesion) mostrarAviso(s, 'carga');
       return;
     }
@@ -343,13 +394,20 @@ export function crearControladorReto(
       .catch(() => undefined);
     const tipo = tipoDe(reto);
     try {
-      await ruleta.girarHasta(tipo, instantaneo || movimientoReducido());
+      const enSerie = s.rondas > 1;
+      await ruleta.girarHasta(tipo, instantaneo || movimientoReducido(), {
+        duracionMs: enSerie && s.ronda > 1 ? 2200 : 3800,
+        vueltas: enSerie && s.ronda > 1 ? 2 : 4,
+      });
     } catch {
       ruleta.detener();
     }
+    girarBtn.hidden = false;
     if (s !== sesion || s.reto !== reto || !dialogo.open) return;
-    const rotulo = ruleta.rotuloDe(tipo);
+    const rotulo = ruleta.rotuloSelloDe(tipo);
     ruletaResultado.textContent = `¡${rotulo}!`;
+    ruletaResultado.dataset.tipo = tipo;
+    ruletaLinea.textContent = 'Te tocó:';
     ruletaResultado.hidden = false;
     const espera = instantaneo ? 0 : movimientoReducido() ? 500 : 950;
     if (espera > 0) await new Promise((r) => setTimeout(r, espera));
@@ -361,7 +419,9 @@ export function crearControladorReto(
   async function presentar(s: Sesion, repetir = false): Promise<void> {
     limpiarJuego();
     ultimoAviso = null;
+    seriePerdidaAlcanzado = null;
     pintarSerie(s);
+    actualizarBotonesCerrar(s);
     tituloEl.textContent = tituloDialogo(s);
 
     if (repetir && s.reto) {
@@ -470,20 +530,30 @@ export function crearControladorReto(
     registrarIntentoFallido(s.dia);
   }
 
-  function motivoAviso(s: Sesion, tipo: TipoAviso, base: string, infraccion?: MotivoInfraccion): string {
+  function motivoAviso(
+    s: Sesion,
+    tipo: TipoAviso,
+    base: string,
+    infraccion?: MotivoInfraccion,
+    omitirColaSerie = false,
+  ): string {
     let t = infraccion ? `${INFRACCION[infraccion]} ${base}` : base;
-    if (tipo !== 'carga' && s.rondas > 1) t += COLA_SERIE;
+    if (tipo !== 'carga' && s.rondas > 1 && !omitirColaSerie) t += COLA_SERIE;
     return t;
   }
 
   function mostrarAviso(s: Sesion, tipo: TipoAviso, infraccion?: MotivoInfraccion): void {
     if (s !== sesion) return;
+    const alcanzado = tipo !== 'carga' && s.rondas > 1 ? s.ronda : null;
     reiniciarSerieSiAplica(s, tipo);
+    seriePerdidaAlcanzado = alcanzado;
+    pintarSerie(s);
     const aviso = AVISOS[tipo];
     ultimoAviso = tipo;
     ponerFase('aviso', tipo);
     onomatopeya.textContent = aviso.onomatopeya;
     avisoTitulo.textContent = aviso.titulo;
+    // El marcador dice hasta dónde llegó; el motivo dice, además, que la serie se reinicia.
     avisoMotivo.textContent = motivoAviso(s, tipo, aviso.motivo, infraccion);
     otroTexto.textContent = tipo === 'carga' ? 'Reintentar' : 'Otro reto';
     otroBtn.disabled = false;
@@ -540,6 +610,10 @@ export function crearControladorReto(
   });
 
   ruletaRaiz.addEventListener('click', () => {
+    if (ruleta.girando()) {
+      ruleta.acelerarGiro();
+      return;
+    }
     if (!sesion || fase !== 'ruleta' || sesion.reto || girarBtn.disabled) return;
     void girar(sesion);
   });
@@ -584,6 +658,8 @@ export function crearControladorReto(
       rondas,
       factor,
     };
+    rondaSerieAnterior = 0;
+    seriePerdidaAlcanzado = null;
     sesion = s;
     diaEl.textContent = String(dia);
     tiempoEl.textContent = '';

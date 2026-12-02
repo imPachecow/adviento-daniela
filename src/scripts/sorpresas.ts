@@ -45,13 +45,26 @@ const QUE_SUENA: Record<De<'cancion'>['clase'], string> = {
   episode: 'Un episodio para ti',
 };
 
+const ALTO_SPOTIFY_ESCRITORIO = 352;
+const ALTO_SPOTIFY_ESTRECHO = 152;
+const CONSULTA_SPOTIFY_ESTRECHO = '(max-width: 600px)';
+
+function alturaReproductorSpotify(): number {
+  return window.matchMedia(CONSULTA_SPOTIFY_ESTRECHO).matches ? ALTO_SPOTIFY_ESTRECHO : ALTO_SPOTIFY_ESCRITORIO;
+}
+
 function cancion(s: De<'cancion'>): HTMLElement[] {
   const reproductor = document.createElement('iframe');
   reproductor.src = `https://open.spotify.com/embed/${s.clase}/${s.id}`;
   reproductor.title = 'Reproductor de Spotify';
   reproductor.loading = 'lazy';
   reproductor.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
-  reproductor.height = '352';
+  reproductor.className = 'cancion__iframe';
+  const fijarAlto = (): void => {
+    reproductor.height = String(alturaReproductorSpotify());
+  };
+  fijarAlto();
+  window.matchMedia(CONSULTA_SPOTIFY_ESTRECHO).addEventListener('change', fijarAlto);
 
   const imagen = el('img', '');
   imagen.src = `https://scannables.scdn.co/uri/plain/svg/e7e1cf/black/640/spotify:${s.clase}:${s.id}`;
@@ -65,8 +78,8 @@ function cancion(s: De<'cancion'>): HTMLElement[] {
   return [
     rotulo(QUE_SUENA[s.clase]),
     el('div', 'cancion__reproductor', reproductor),
-    codigo,
     acciones(enlace('Escuchar en Spotify', `https://open.spotify.com/${s.clase}/${s.id}`)),
+    codigo,
   ];
 }
 
@@ -87,7 +100,22 @@ function vale(s: De<'vale'>, dia: number): HTMLElement[] {
   }
   pintar(estadoSorpresa(dia).canjeado);
 
+  let pideConfirmacion = false;
+  let vuelveCanjear: ReturnType<typeof setTimeout> | undefined;
+
   canjear.addEventListener('click', () => {
+    if (!pideConfirmacion) {
+      pideConfirmacion = true;
+      canjear.textContent = '¿Seguro? Toca otra vez';
+      vuelveCanjear = setTimeout(() => {
+        pideConfirmacion = false;
+        canjear.textContent = 'Canjear';
+      }, 3000);
+      return;
+    }
+    if (vuelveCanjear !== undefined) clearTimeout(vuelveCanjear);
+    pideConfirmacion = false;
+    canjear.textContent = 'Canjear';
     // Solo se muestra: la fecha del dispositivo basta aquí, no desbloquea nada.
     const fecha = new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long' });
     marcarSorpresa(dia, { canjeado: fecha });
@@ -132,7 +160,8 @@ function rasca(s: De<'rasca'>, dia: number): HTMLElement[] {
   const caja = el('div', 'rasca', el('p', 'rasca__mensaje', s.mensaje), capa);
   const destapar = boton('Destapar', 'boton boton--cartela boton--chico');
   const pie = acciones(destapar);
-  const partes = [rotulo('Rasca con el dedo'), caja, pie];
+  const tactil = window.matchMedia('(pointer: coarse)').matches;
+  const partes = [rotulo(tactil ? 'Rasca con el dedo' : 'Rasca con el ratón'), caja, pie];
   const ctx = capa.getContext('2d', { willReadFrequently: true });
   let listo = estadoSorpresa(dia).rascado === true;
 
@@ -190,6 +219,7 @@ function rasca(s: De<'rasca'>, dia: number): HTMLElement[] {
   }
   const observador = new ResizeObserver(cubrir);
   observador.observe(capa);
+  void document.fonts.ready.then(cubrir);
 
   function rascado(): number {
     if (!ctx) return 1;
@@ -203,7 +233,13 @@ function rasca(s: De<'rasca'>, dia: number): HTMLElement[] {
     return total ? claros / total : 0;
   }
 
+  const RETRASO_RASCA_MS = 120;
   let anterior: { x: number; y: number } | null = null;
+  let origen: { x: number; y: number } | null = null;
+  let inicioMs = 0;
+  let activo = false;
+  let rascando = false;
+  let captura: number | null = null;
   let movimientos = 0;
   const punto = (e: PointerEvent) => {
     const r = capa.getBoundingClientRect();
@@ -222,21 +258,48 @@ function rasca(s: De<'rasca'>, dia: number): HTMLElement[] {
   }
   capa.addEventListener('pointerdown', (e) => {
     if (listo) return;
-    capa.setPointerCapture(e.pointerId);
-    anterior = punto(e);
-    trazar(anterior, anterior);
+    activo = true;
+    rascando = false;
+    inicioMs = performance.now();
+    origen = punto(e);
+    anterior = null;
+    captura = null;
   });
   capa.addEventListener('pointermove', (e) => {
-    if (!anterior || listo) return;
+    if (!activo || listo || !origen) return;
     const p = punto(e);
+    if (!rascando) {
+      const dx = p.x - origen.x;
+      const dy = p.y - origen.y;
+      const horizontal = Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8;
+      const sostenido = performance.now() - inicioMs >= RETRASO_RASCA_MS;
+      if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 10 && !sostenido) {
+        activo = false;
+        origen = null;
+        anterior = null;
+        return;
+      }
+      if (!horizontal && !sostenido) return;
+      rascando = true;
+      capa.setPointerCapture(e.pointerId);
+      captura = e.pointerId;
+      anterior = origen;
+    }
+    if (!anterior) return;
     trazar(anterior, p);
     anterior = p;
     if (++movimientos % 12 === 0 && rascado() > 0.5) revelar();
   });
-  const soltar = (): void => {
-    if (!anterior) return;
+  const soltar = (_e: PointerEvent): void => {
+    if (captura !== null && capa.hasPointerCapture(captura)) capa.releasePointerCapture(captura);
+    captura = null;
+    if (!activo) return;
+    activo = false;
+    rascando = false;
+    const habiaTrazo = anterior !== null;
+    origen = null;
     anterior = null;
-    if (rascado() > 0.5) revelar();
+    if (habiaTrazo && rascado() > 0.5) revelar();
   };
   capa.addEventListener('pointerup', soltar);
   capa.addEventListener('pointercancel', soltar);
@@ -280,16 +343,36 @@ function pista(s: De<'pista'>): HTMLElement[] {
   return [...partes, ayuda, acciones(pedir)];
 }
 
+function claveBorradorPregunta(dia: number): string {
+  const hoy = new Date().toLocaleDateString('es-CO');
+  return `adviento:borrador-pregunta:${dia}:${hoy}`;
+}
+
 function pregunta(s: De<'pregunta'>, dia: number): HTMLElement[] {
   const campo = el('textarea', 'pregunta__campo');
   campo.id = `respuesta-${dia}`;
   campo.rows = 4;
+  const borrador = sessionStorage.getItem(claveBorradorPregunta(dia));
+  if (borrador !== null) campo.value = borrador;
   const etiqueta = el('label', 'pregunta__etiqueta', 'Tu respuesta');
   etiqueta.htmlFor = campo.id;
-  const enviar = enlace('Enviarle mi respuesta por WhatsApp', '');
+  const enviar = enlace('Enviarle mi respuesta por WhatsApp', '#');
   const actualizar = (): void => {
-    enviar.href = whatsapp(`Pregunta: ${s.pregunta}\nMi respuesta: ${campo.value.trim()}`, s.telefono);
+    const texto = campo.value.trim();
+    sessionStorage.setItem(claveBorradorPregunta(dia), campo.value);
+    if (!texto) {
+      enviar.href = '#';
+      enviar.setAttribute('aria-disabled', 'true');
+      enviar.tabIndex = -1;
+      return;
+    }
+    enviar.removeAttribute('aria-disabled');
+    enviar.tabIndex = 0;
+    enviar.href = whatsapp(`Pregunta: ${s.pregunta}\nMi respuesta: ${texto}`, s.telefono);
   };
+  enviar.addEventListener('click', (e) => {
+    if (enviar.getAttribute('aria-disabled') === 'true') e.preventDefault();
+  });
   campo.addEventListener('input', actualizar);
   actualizar();
   return [rotulo('Una pregunta para los dos'), el('p', 'pregunta__texto', s.pregunta), etiqueta, campo, acciones(enviar)];

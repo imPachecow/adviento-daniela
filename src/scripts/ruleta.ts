@@ -18,6 +18,14 @@ const ROTULOS: Record<TipoReto, string> = {
   deslizante: 'La tira',
 };
 
+const ROTULOS_SELLO: Record<TipoReto, string> = {
+  matematicas: 'Matemáticas',
+  cultura: 'Cultura general',
+  memoria: 'Memoria de viñetas',
+  atrapar: 'Lluvia de estrellas',
+  deslizante: 'La tira desordenada',
+};
+
 const PLANCHA: Record<TipoReto, string> = {
   matematicas: 'var(--amarillo)',
   cultura: 'var(--naranja)',
@@ -26,10 +34,19 @@ const PLANCHA: Record<TipoReto, string> = {
   deslizante: 'var(--verde)',
 };
 
+export interface OpcionesGiro {
+  duracionMs?: number;
+  vueltas?: number;
+}
+
 export interface Ruleta {
   preparar(): void;
-  girarHasta(tipo: TipoReto, instantaneo: boolean): Promise<void>;
+  girarHasta(tipo: TipoReto, instantaneo: boolean, opciones?: OpcionesGiro): Promise<void>;
   rotuloDe(tipo: TipoReto): string;
+  rotuloSelloDe(tipo: TipoReto): string;
+  planchaDe(tipo: TipoReto): string;
+  girando(): boolean;
+  acelerarGiro(): void;
   detener(): void;
 }
 
@@ -37,13 +54,13 @@ function indiceDe(tipo: TipoReto): number {
   return ORDEN.indexOf(tipo);
 }
 
-function destinoAngulo(actual: number, indice: number, azar: number): number {
+function destinoAngulo(actual: number, indice: number, azar: number, vueltas = 4): number {
   const centro = indice * GAJO + GAJO / 2;
   const desvio = azar * 54 - 27;
   const objetivo = centro + desvio;
   let falta = (360 - ((actual + objetivo) % 360)) % 360;
   if (falta < 0) falta += 360;
-  return actual + 4 * 360 + falta;
+  return actual + vueltas * 360 + falta;
 }
 
 function ease(t: number): number {
@@ -207,8 +224,9 @@ export function crearRuleta(raiz: HTMLElement): Ruleta {
       x: '0',
       y: '-70',
       'text-anchor': 'middle',
+      class: 'ruleta__rotulo',
       'font-family': 'var(--f-versal)',
-      'font-size': '11',
+      'font-size': '12',
       fill: 'var(--tinta)',
       'letter-spacing': '0.08em',
     });
@@ -252,6 +270,11 @@ export function crearRuleta(raiz: HTMLElement): Ruleta {
   let ultimaClavija = -1;
   let inclinacion = 0;
   let inclinacionFin = 0;
+  let giroActivo = false;
+  let giroT0 = 0;
+  let giroA0 = 0;
+  let giroA1 = 0;
+  let giroDuracion = DURACION_MS;
 
   function aplicarAngulo(a: number): void {
     angulo = a;
@@ -269,8 +292,20 @@ export function crearRuleta(raiz: HTMLElement): Ruleta {
   function resaltar(indice: number): void {
     quitarResaltado();
     const tipo = ORDEN[indice];
-    grupoGira.querySelector(`[data-tipo="${tipo}"]`)?.classList.add('ruleta__gajo--elegido');
+    const gajo = grupoGira.querySelector(`[data-tipo="${tipo}"]`);
+    if (gajo) {
+      gajo.classList.add('ruleta__gajo--elegido');
+      grupoGira.appendChild(gajo);
+    }
     grupoGira.classList.add('ruleta__gira--resuelta');
+    if (gajo && !movimientoReducido()) {
+      gajo.classList.add('ruleta__gajo--cae');
+      gajo.addEventListener(
+        'animationend',
+        () => gajo.classList.remove('ruleta__gajo--cae'),
+        { once: true },
+      );
+    }
   }
 
   // En reposo la aguja señala el centro de un gajo, nunca una frontera.
@@ -284,26 +319,52 @@ export function crearRuleta(raiz: HTMLElement): Ruleta {
     r?.();
   }
 
+  function acelerarGiro(): void {
+    if (!giroActivo || !resolver) return;
+    const now = performance.now();
+    const t = Math.min(1, (now - giroT0) / giroDuracion);
+    giroA0 = giroA0 + (giroA1 - giroA0) * ease(t);
+    giroT0 = now;
+    giroDuracion = 400;
+  }
+
   return {
     rotuloDe(tipo: TipoReto): string {
       return ROTULOS[tipo];
     },
+
+    rotuloSelloDe(tipo: TipoReto): string {
+      return ROTULOS_SELLO[tipo];
+    },
+
+    planchaDe(tipo: TipoReto): string {
+      return PLANCHA[tipo];
+    },
+
+    girando(): boolean {
+      return giroActivo;
+    },
+
+    acelerarGiro,
 
     preparar(): void {
       quitarResaltado();
     },
 
     detener(): void {
+      giroActivo = false;
       resolverSiHay();
     },
 
-    girarHasta(tipo: TipoReto, instantaneo: boolean): Promise<void> {
+    girarHasta(tipo: TipoReto, instantaneo: boolean, opciones: OpcionesGiro = {}): Promise<void> {
       this.detener();
       const indice = indiceDe(tipo);
       const reducido = instantaneo || movimientoReducido();
+      const vueltas = opciones.vueltas ?? 4;
+      const duracionMs = opciones.duracionMs ?? DURACION_MS;
 
       if (reducido) {
-        const fin = destinoAngulo(angulo, indice, 0.5);
+        const fin = destinoAngulo(angulo, indice, 0.5, vueltas);
         aplicarAngulo(fin);
         resaltar(indice);
         inclinacion = 0;
@@ -313,35 +374,37 @@ export function crearRuleta(raiz: HTMLElement): Ruleta {
 
       return new Promise<void>((resolve) => {
         resolver = resolve;
-
-        const t0 = performance.now();
-        const a0 = angulo;
-        const a1 = destinoAngulo(angulo, indice, Math.random());
-        ultimaClavija = Math.floor((a0 % 360) / GAJO);
+        giroActivo = true;
+        giroT0 = performance.now();
+        giroA0 = angulo;
+        giroA1 = destinoAngulo(angulo, indice, Math.random(), vueltas);
+        giroDuracion = duracionMs;
+        ultimaClavija = Math.floor((giroA0 % 360) / GAJO);
 
         const bucle = (now: number): void => {
           if (!resolver) return;
-          const t = Math.min(1, (now - t0) / DURACION_MS);
-          const a = a0 + (a1 - a0) * ease(t);
+          const t = Math.min(1, (now - giroT0) / giroDuracion);
+          const a = giroA0 + (giroA1 - giroA0) * ease(t);
           aplicarAngulo(a);
 
           const clavija = Math.floor((a % 360) / GAJO);
           if (clavija !== ultimaClavija) {
             ultimaClavija = clavija;
-            inclinacionFin = now + 150;
-            inclinacion = -16;
+            inclinacionFin = now + 130;
+            inclinacion = -13;
           }
           if (inclinacion !== 0) {
-            const f = Math.max(0, 1 - (inclinacionFin - now) / 150);
-            inclinacion = -16 * (1 - f);
+            const f = Math.max(0, 1 - (inclinacionFin - now) / 130);
+            inclinacion = -13 * (1 - f);
             agujaG.setAttribute('transform', `rotate(${inclinacion} 0 ${yBase})`);
           }
 
           if (t >= 1) {
-            aplicarAngulo(a1);
+            aplicarAngulo(giroA1);
             resaltar(indice);
             inclinacion = 0;
             agujaG.setAttribute('transform', '');
+            giroActivo = false;
             resolverSiHay();
             return;
           }

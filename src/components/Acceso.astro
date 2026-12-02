@@ -2,8 +2,17 @@
 /** Pantalla de entrada: una sola vez por dispositivo, antes del calendario. */
 ---
 <div class="acceso" data-acceso-pantalla>
+  <div class="acceso__trama" aria-hidden="true"></div>
   <div class="acceso__hoja" role="dialog" aria-modal="true" aria-labelledby="acceso-titulo">
-    <h2 class="acceso__rotulo" id="acceso-titulo">Edición privada</h2>
+    <div class="acceso__cabecera">
+      <div class="acceso__filete">
+        <p class="acceso__mancheta">Suplemento de Adviento · Diciembre de 2026</p>
+      </div>
+      <h2 class="acceso__rotulo" id="acceso-titulo">Edición privada</h2>
+      <p class="acceso__sello" data-acceso-sello aria-hidden="true">
+        <span class="acceso__sello-texto">SOLO PARA DANIELA</span>
+      </p>
+    </div>
     <div class="acceso__globo">
       <p class="acceso__pregunta">¿Qué día empezó lo nuestro?</p>
       <svg class="acceso__rabillo" viewBox="0 0 40 34" aria-hidden="true" focusable="false">
@@ -34,5 +43,6 @@
         <span class="boton__texto">¡Entrar!</span>
       </button>
     </form>
+    <p class="acceso__exito onomatopeya onomatopeya--exito" data-acceso-exito hidden aria-hidden="true">¡SÍ!</p>
   </div>
 </div>

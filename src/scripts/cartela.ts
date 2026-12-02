@@ -22,6 +22,7 @@ export function crearCartela(el: HTMLElement, zona: HTMLElement): Cartela {
   const plazo = el.querySelector<HTMLElement>('[data-cartela-plazo]')!;
   const oferta = el.querySelector<HTMLElement>('[data-cartela-oferta]');
   const accionBtn = el.querySelector<HTMLButtonElement>('[data-cartela-accion]');
+  const accionTexto = el.querySelector<HTMLElement>('[data-cartela-accion-texto]');
   let temporizador: ReturnType<typeof setTimeout> | undefined;
   let control: AbortController | null = null;
   let actual: HTMLElement | null = null;
@@ -64,18 +65,29 @@ export function crearCartela(el: HTMLElement, zona: HTMLElement): Cartela {
     plazo.textContent = contenido.plazo;
     if (oferta) {
       if (contenido.oferta) {
-        oferta.textContent = contenido.oferta;
+        const serie = contenido.oferta.match(/Gana (\d+) retos/);
+        if (serie) {
+          oferta.innerHTML = contenido.oferta.replace(
+            serie[0],
+            `Gana <span class="cartela__destaque">${serie[1]}</span> retos`,
+          );
+        } else {
+          oferta.textContent = contenido.oferta;
+        }
         oferta.hidden = false;
+        el.classList.add('cartela--con-oferta');
       } else {
         oferta.textContent = '';
         oferta.hidden = true;
+        el.classList.remove('cartela--con-oferta');
       }
     }
     conAccion = Boolean(contenido.accion);
     if (accionBtn) {
       if (contenido.accion) {
         accionBtn.hidden = false;
-        accionBtn.textContent = contenido.accion.texto;
+        if (accionTexto) accionTexto.textContent = contenido.accion.texto;
+        else accionBtn.textContent = contenido.accion.texto;
         accionBtn.onclick = () => contenido.accion!.alPulsar();
       } else {
         accionBtn.hidden = true;

@@ -6,9 +6,40 @@
   overflow-wrap: anywhere;
 }
 
+.respaldo--cartela {
+  margin-top: var(--e-5);
+  padding: var(--e-4) var(--e-3);
+  text-align: left;
+  background: var(--papel-claro);
+}
+
+.respaldo--cartela::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--trazo-medio) solid var(--tinta);
+  filter: url(#pulso-2);
+  pointer-events: none;
+}
+
+.respaldo--cartela {
+  position: relative;
+}
+
+.respaldo--cartela > .respaldo__texto::before {
+  content: "Guardar mi progreso";
+  display: block;
+  margin-bottom: var(--e-2);
+  font-family: var(--f-versal);
+  font-size: var(--t-1);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
 .respaldo__texto {
   margin: 0 0 var(--e-2);
-  font-family: var(--f-cuerpo);
+  font-family: var(--f-mano);
   font-size: var(--t-2);
   line-height: 1.45;
   color: var(--tinta-suave);
@@ -16,7 +47,7 @@
 
 .respaldo__aviso {
   margin: var(--e-2) 0 0;
-  font-family: var(--f-cuerpo);
+  font-family: var(--f-mano);
   font-size: var(--t-2);
   line-height: 1.4;
   color: var(--tinta);
@@ -26,12 +57,29 @@
   display: none;
 }
 
+.respaldo__aviso[data-estado='copiado']::after {
+  content: "OK";
+  display: inline-block;
+  margin-left: var(--e-2);
+  padding: 0.1em 0.45em;
+  border: var(--trazo-fino) solid var(--rojo-tinta);
+  font-family: var(--f-rotulo);
+  font-size: var(--t-1);
+  line-height: 1;
+  color: var(--rojo-tinta);
+  transform: rotate(-4deg);
+}
+
 .respaldo__nota {
   margin: var(--e-2) 0 0;
-  font-family: var(--f-versal);
-  font-size: var(--t-1);
-  letter-spacing: 0.03em;
+  font-family: var(--f-mano);
+  font-size: var(--t-2);
+  line-height: 1.4;
   color: var(--tinta-suave);
+}
+
+.respaldo__nota[hidden] {
+  display: none;
 }
 
 .respaldo__enlace {
@@ -53,7 +101,62 @@
   border-radius: var(--radio);
   background: var(--papel-claro);
   color: var(--tinta);
-  font-family: var(--f-cuerpo);
+  font-family: var(--f-mano);
   font-size: var(--t-1);
   line-height: 1.35;
+}
+
+/* Cartela fija arriba de la plana (debajo de la clave). */
+.respaldo-tope {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  margin: 0 calc(-1 * var(--margen-plana)) var(--e-4);
+  padding: var(--e-3) var(--e-4);
+  background: var(--amarillo);
+  color: var(--tinta);
+  font-family: var(--f-mano);
+  font-size: var(--t-3);
+  line-height: 1.35;
+  text-align: left;
+  box-shadow: 0 4px 0 var(--tinta);
+}
+
+html[data-acceso='cerrado'] .respaldo-tope {
+  display: none;
+}
+
+.respaldo-tope[hidden] {
+  display: none;
+}
+
+.respaldo-tope::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--trazo-medio) solid var(--tinta);
+  filter: url(#pulso-3);
+  pointer-events: none;
+}
+
+.respaldo-tope__crac {
+  margin: 0 0 var(--e-1);
+  font-family: var(--f-rotulo);
+  font-size: var(--t-5);
+  line-height: 1;
+  color: var(--rojo-tinta);
+}
+
+.respaldo-tope__crac[hidden] {
+  display: none;
+}
+
+.respaldo-tope__texto {
+  margin: 0;
+  position: relative;
+}
+
+.respaldo-tope__cerrar {
+  position: relative;
+  margin-top: var(--e-2);
 }

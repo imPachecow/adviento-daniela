@@ -319,6 +319,19 @@
   display: none;
 }
 
+.cartela--con-oferta .cartela__linea--oferta {
+  margin-top: var(--e-3);
+  padding-top: var(--e-2);
+  border-top: var(--trazo-fino) dashed var(--tinta);
+}
+
+.cartela__destaque {
+  font-family: var(--f-rotulo);
+  font-size: 1.15em;
+  color: var(--rojo-tinta);
+  line-height: 1;
+}
+
 .cartela--activa {
   pointer-events: auto;
 }
@@ -331,6 +344,21 @@
 
 .cartela__accion[hidden] {
   display: none;
+}
+
+.cartela__accion--estallido {
+  min-width: 8.75rem;
+  min-height: 3.25rem;
+  margin-top: var(--e-3);
+  margin-inline: calc(-1 * var(--e-2));
+  padding: var(--e-2) var(--e-5);
+  font-size: var(--t-4);
+}
+
+.cartela__accion--estallido .boton__fondo {
+  inset: -0.3rem -0.55rem;
+  width: calc(100% + 1.1rem);
+  height: calc(100% + 0.6rem);
 }
 
 /* ── Pie de plana ──────────────────────────────────────────── */

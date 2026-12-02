@@ -118,8 +118,9 @@
 }
 
 .reto__serie-texto {
+  margin: 0;
   font-family: var(--f-versal);
-  font-size: var(--t-2);
+  font-size: max(var(--t-2), 1.0625rem);
   letter-spacing: 0.03em;
   line-height: 1.25;
 }
@@ -127,18 +128,49 @@
 .reto__serie-casillas {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--e-1);
+  align-items: center;
+  gap: var(--canal);
+  max-width: 100%;
 }
 
 .reto__serie-casilla {
-  width: 1.1rem;
-  height: 1.1rem;
+  position: relative;
+  display: grid;
+  place-items: center;
   box-sizing: border-box;
+  width: 2rem;
+  height: 1.5rem;
+  flex: none;
+  filter: url(#pulso-2);
+  transition:
+    background-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reto__serie-num {
+  position: relative;
+  z-index: 1;
+  font-family: var(--f-rotulo);
+  font-size: var(--t-2);
+  line-height: 1;
+}
+
+.reto__serie-visto {
+  position: absolute;
+  width: 62%;
+  height: auto;
+  z-index: 2;
 }
 
 .reto__serie-casilla--ganada {
   background: var(--amarillo);
   border: var(--trazo-medio) solid var(--tinta);
+  box-shadow: 2px 1.5px 0 var(--rojo);
+}
+
+.reto__serie-casilla--ganada .reto__serie-num {
+  opacity: 0.15;
 }
 
 .reto__serie-casilla--actual {
@@ -147,8 +179,52 @@
 }
 
 .reto__serie-casilla--pendiente {
-  border: 2px dashed var(--lapiz);
+  border: var(--trazo-fino) solid var(--boceto);
   background: transparent;
+}
+
+.reto__serie-casilla--pendiente .reto__serie-num {
+  color: var(--lapiz);
+  opacity: 0.9;
+}
+
+.reto__serie-casilla--ganada.reto__serie-casilla--imprime {
+  animation: sello var(--d-lenta) var(--salida) both;
+}
+
+.reto__serie--perdida .reto__serie-casilla--ganada {
+  background: transparent;
+  border: var(--trazo-fino) solid var(--boceto);
+  box-shadow: none;
+}
+
+.reto__serie--perdida .reto__serie-casilla--ganada .reto__serie-visto {
+  opacity: 0.35;
+}
+
+@media (max-width: 30rem) {
+  .reto__serie-num {
+    font-size: var(--t-1);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 26rem) {
+  .reto__serie {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--e-2) var(--e-3);
+  }
+
+  .reto__serie-casillas {
+    gap: var(--canal);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reto__serie-casilla--ganada.reto__serie-casilla--imprime {
+    animation: none;
+  }
 }
 
 .reto[data-fase="curso"] .reto__serie {
@@ -232,24 +308,100 @@
 
 .reto__ruleta-resultado:not([hidden]) {
   animation: sello var(--d-lenta) var(--salida) both;
+  -webkit-text-stroke: 0.06em var(--tinta);
+  text-shadow: 0.06em 0.06em 0 var(--tinta);
+}
+
+.reto__ruleta-resultado[data-tipo='matematicas'] {
+  color: var(--amarillo);
+}
+
+.reto__ruleta-resultado[data-tipo='cultura'] {
+  color: var(--naranja);
+}
+
+.reto__ruleta-resultado[data-tipo='memoria'] {
+  color: var(--cian);
+}
+
+.reto__ruleta-resultado[data-tipo='atrapar'] {
+  color: var(--rojo);
+}
+
+.reto__ruleta-resultado[data-tipo='deslizante'] {
+  color: var(--verde);
 }
 
 .reto__acciones--ruleta[hidden] {
   display: none;
 }
 
-/* Al caer, los gajos que no salieron se apagan contra el papel; el elegido queda impreso. */
-.ruleta__gajo {
-  transition: opacity var(--d-media) linear;
+.reto__acciones--ruleta [data-accion="girar"][hidden] {
+  display: none;
 }
 
-.ruleta__gira--resuelta .ruleta__gajo:not(.ruleta__gajo--elegido) {
-  opacity: 0.32;
+/* Al caer, los gajos que no salieron vuelven a lápiz; el elegido queda impreso. */
+.ruleta__gajo :is(path, rect, polygon) {
+  transition:
+    fill 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    stroke 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ruleta__rotulo {
+  transition: fill 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ruleta__gira--resuelta .ruleta__gajo:not(.ruleta__gajo--elegido) :is(path, rect, polygon) {
+  fill: var(--papel);
+  stroke: var(--boceto);
+}
+
+.ruleta__gira--resuelta .ruleta__gajo:not(.ruleta__gajo--elegido) .ruleta__rotulo {
+  fill: var(--lapiz);
+}
+
+.ruleta__gajo--elegido .ruleta__rotulo {
+  font-weight: 700;
+  paint-order: stroke fill;
+  stroke: var(--tinta);
+  stroke-width: 0.35px;
+}
+
+.ruleta__rotulo {
+  font-size: 12px;
+}
+
+.ruleta__gajo--cae {
+  transform-box: fill-box;
+  transform-origin: 0 0;
+  animation: ruleta-gajo-salta var(--d-media) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes ruleta-gajo-salta {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+@media (max-width: 30rem) {
+  .ruleta__rotulo {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ruleta__gajo {
+  .ruleta__gajo :is(path, rect, polygon),
+  .ruleta__rotulo {
     transition: none;
+  }
+
+  .ruleta__gajo--cae {
+    animation: none;
   }
 }
 
@@ -259,6 +411,16 @@
   align-items: center;
   gap: var(--e-6);
   padding-block: var(--e-2) var(--e-4);
+}
+
+.reto[data-fase='antesala'] .reto__antesala {
+  animation: reto-estampa var(--d-media) var(--salida);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reto[data-fase='antesala'] .reto__antesala {
+    animation: none;
+  }
 }
 
 .globo {
