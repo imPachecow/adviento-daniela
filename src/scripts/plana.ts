@@ -55,6 +55,13 @@ async function arrancar(): Promise<void> {
   const tiras = $<HTMLElement>('[data-tiras]');
   const botones = new Map<number, HTMLButtonElement>();
   tiras.querySelectorAll<HTMLButtonElement>('button.vineta').forEach((b) => botones.set(Number(b.dataset.dia), b));
+  // Días con algo todavía por escribir (lo calcula la compilación): no se ofrecen para adelantar.
+  const porEscribir = new Set(
+    (document.getElementById('cartas-selladas')?.dataset.porEscribir ?? '')
+      .split(',')
+      .map(Number)
+      .filter((n) => Number.isInteger(n) && n > 0),
+  );
 
   const cartela = crearCartela($<HTMLElement>('[data-cartela]'), $<HTMLElement>('.tiras-zona'));
   const lector = crearLectorCartas($<HTMLDialogElement>('[data-carta]'), () => undefined);
@@ -201,7 +208,7 @@ async function arrancar(): Promise<void> {
 
   // ── Viñetas ──────────────────────────────────────────────────
   function serieDe(dia: number): Serie | null {
-    if (!reloj?.verificado) return null;
+    if (!reloj?.verificado || porEscribir.has(dia)) return null;
     const ms = faltaParaDia(dia, reloj.ahoraMs());
     if (ms === null || ms <= 0) return null;
     const distancia = Math.ceil(ms / DIA_MS);
@@ -225,6 +232,9 @@ async function arrancar(): Promise<void> {
     }
     const serie = serieDe(dia);
     const extras: { oferta?: string; accion?: { texto: string; alPulsar: () => void; enfocar?: boolean } } = {};
+    if (porEscribir.has(dia) && reloj?.verificado) {
+      extras.oferta = 'Esta viñeta todavía se está dibujando: podrás adelantarla cuando esté lista.';
+    }
     if (serie) {
       let oferta = `¿No quieres esperar? Gana ${serie.rondas} retos seguidos`;
       oferta += serie.factor < 1 ? ', con menos tiempo, y ábrelo ya.' : ' y ábrelo ya.';

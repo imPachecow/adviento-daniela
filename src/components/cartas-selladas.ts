@@ -67,6 +67,11 @@ function tieneMarcador(c: Carta): boolean {
   return propios.some((t) => typeof t === 'string' && t.includes(MARCADOR));
 }
 
+/** Días que todavía tienen algo por escribir (✎): no se ofrecen para adelantar. */
+export function diasPorEscribir(): number[] {
+  return CARTAS.filter(tieneMarcador).map((c) => c.dia);
+}
+
 let avisado = false;
 
 /** Bloques sellados por día ({"1": "…", …}) y avisos de compilación, una vez por proceso. */

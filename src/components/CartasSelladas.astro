@@ -1,7 +1,9 @@
 ---
 /** Las 24 cartas, selladas, como datos JSON. Ninguna aparece en claro en el HTML. */
-import { cartasSelladas } from './cartas-selladas';
+import { cartasSelladas, diasPorEscribir } from './cartas-selladas';
 
 const datos = JSON.stringify(cartasSelladas());
+// Solo números de día: dice qué viñetas no se pueden adelantar todavía, sin revelar nada de su contenido.
+const porEscribir = diasPorEscribir().join(',');
 ---
-<script is:inline type="application/json" id="cartas-selladas" set:html={datos}></script>
+<script is:inline type="application/json" id="cartas-selladas" data-por-escribir={porEscribir} set:html={datos}></script>

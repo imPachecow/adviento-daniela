@@ -116,18 +116,22 @@ Tus ojos me tienen muy enamorado amor mio, no solo porque son lindos, si no porq
     sorpresa: { tipo: 'cancion', spotify: 'https://open.spotify.com/intl-es/track/3V1jBnDI3zCn25ONFiqwN8?si=39dfcfc652b040fd' },
   },
   {
+    // Día con vale canjeable. Rellena los ✎.
     dia: 4,
-    titulo: '✎ Título de la carta del día 4',
+    titulo: '✎ Título del día 4',
     texto: `
-✎ Escribe aquí la carta del día 4.
+✎ Unas líneas para acompañar la sorpresa (o borra este texto entero, desde «texto:» hasta la coma).
 `,
+    sorpresa: { tipo: 'vale', titulo: '✎ Vale por …', detalle: '✎ Detalle o condiciones (o borra este campo)' },
   },
   {
+    // Día con invitación a una cita. Rellena los ✎.
     dia: 5,
-    titulo: '✎ Título de la carta del día 5',
+    titulo: '✎ Título del día 5',
     texto: `
-✎ Escribe aquí la carta del día 5.
+✎ Unas líneas para acompañar la sorpresa (o borra este texto entero, desde «texto:» hasta la coma).
 `,
+    sorpresa: { tipo: 'cita', plan: '✎ Qué haremos', cuando: '✎ Día y hora', donde: '✎ Lugar (nombre y ciudad)' },
   },
   {
     dia: 6,
@@ -144,53 +148,67 @@ Tus ojos me tienen muy enamorado amor mio, no solo porque son lindos, si no porq
 `,
   },
   {
+    // Día con lista que se destapa (agrega o quita elementos). Rellena los ✎.
     dia: 8,
-    titulo: '✎ Título de la carta del día 8',
+    titulo: '✎ Título del día 8',
     texto: `
-✎ Escribe aquí la carta del día 8.
+✎ Unas líneas para acompañar la sorpresa (o borra este texto entero, desde «texto:» hasta la coma).
 `,
+    sorpresa: { tipo: 'lista', titulo: '✎ Título de la lista', elementos: ['✎ Primera cosa', '✎ Segunda cosa', '✎ Tercera cosa'] },
   },
   {
+    // Día con pista de un regalo escondido. Rellena los ✎.
     dia: 9,
-    titulo: '✎ Título de la carta del día 9',
+    titulo: '✎ Título del día 9',
     texto: `
-✎ Escribe aquí la carta del día 9.
+✎ Unas líneas para acompañar la sorpresa (o borra este texto entero, desde «texto:» hasta la coma).
 `,
+    sorpresa: { tipo: 'pista', acertijo: '✎ El acertijo', ayuda: '✎ Una ayudita (o borra este campo)' },
   },
   {
+    // Día con pregunta para los dos. Rellena los ✎.
     dia: 10,
-    titulo: '✎ Título de la carta del día 10',
+    titulo: '✎ Título del día 10',
     texto: `
-✎ Escribe aquí la carta del día 10.
+✎ Unas líneas para acompañar la sorpresa (o borra este texto entero, desde «texto:» hasta la coma).
 `,
+    sorpresa: { tipo: 'pregunta', pregunta: '✎ La pregunta para los dos' },
   },
   {
+    // Día con canción: pega el enlace de Spotify. Rellena los ✎.
     dia: 11,
-    titulo: '✎ Título de la carta del día 11',
+    titulo: '✎ Título del día 11',
     texto: `
-✎ Escribe aquí la carta del día 11.
+✎ Unas líneas para acompañar la sorpresa (o borra este texto entero, desde «texto:» hasta la coma).
 `,
+    sorpresa: { tipo: 'cancion', spotify: '✎ Pega aquí el enlace de Spotify' },
   },
   {
+    // Día con pista de un regalo escondido. Rellena los ✎.
     dia: 12,
-    titulo: '✎ Título de la carta del día 12',
+    titulo: '✎ Título del día 12',
     texto: `
-✎ Escribe aquí la carta del día 12.
+✎ Unas líneas para acompañar la sorpresa (o borra este texto entero, desde «texto:» hasta la coma).
 `,
+    sorpresa: { tipo: 'pista', acertijo: '✎ El acertijo', ayuda: '✎ Una ayudita (o borra este campo)' },
   },
   {
+    // Día con canción: pega el enlace de Spotify. Rellena los ✎.
     dia: 13,
-    titulo: '✎ Título de la carta del día 13',
+    titulo: '✎ Título del día 13',
     texto: `
-✎ Escribe aquí la carta del día 13.
+✎ Unas líneas para acompañar la sorpresa (o borra este texto entero, desde «texto:» hasta la coma).
 `,
+    sorpresa: { tipo: 'cancion', spotify: '✎ Pega aquí el enlace de Spotify' },
   },
   {
+    // Día con rasca y gana. Rellena los ✎.
     dia: 14,
-    titulo: '✎ Título de la carta del día 14',
+    titulo: '✎ Título del día 14',
     texto: `
-✎ Escribe aquí la carta del día 14.
+✎ Unas líneas para acompañar la sorpresa (o borra este texto entero, desde «texto:» hasta la coma).
 `,
+    sorpresa: { tipo: 'rasca', mensaje: '✎ El mensaje escondido' },
   },
   {
     dia: 15,
@@ -200,18 +218,22 @@ Tus ojos me tienen muy enamorado amor mio, no solo porque son lindos, si no porq
 `,
   },
   {
+    // Día con vale canjeable. Rellena los ✎.
     dia: 16,
-    titulo: '✎ Título de la carta del día 16',
+    titulo: '✎ Título del día 16',
     texto: `
-✎ Escribe aquí la carta del día 16.
+✎ Unas líneas para acompañar la sorpresa (o borra este texto entero, desde «texto:» hasta la coma).
 `,
+    sorpresa: { tipo: 'vale', titulo: '✎ Vale por …', detalle: '✎ Detalle o condiciones (o borra este campo)' },
   },
   {
+    // Día con lista que se destapa (agrega o quita elementos). Rellena los ✎.
     dia: 17,
-    titulo: '✎ Título de la carta del día 17',
+    titulo: '✎ Título del día 17',
     texto: `
-✎ Escribe aquí la carta del día 17.
+✎ Unas líneas para acompañar la sorpresa (o borra este texto entero, desde «texto:» hasta la coma).
 `,
+    sorpresa: { tipo: 'lista', titulo: '✎ Título de la lista', elementos: ['✎ Primera cosa', '✎ Segunda cosa', '✎ Tercera cosa'] },
   },
   {
     dia: 18,
@@ -242,24 +264,30 @@ Tus ojos me tienen muy enamorado amor mio, no solo porque son lindos, si no porq
 `,
   },
   {
+    // Día con invitación a una cita. Rellena los ✎.
     dia: 22,
-    titulo: '✎ Título de la carta del día 22',
+    titulo: '✎ Título del día 22',
     texto: `
-✎ Escribe aquí la carta del día 22.
+✎ Unas líneas para acompañar la sorpresa (o borra este texto entero, desde «texto:» hasta la coma).
 `,
+    sorpresa: { tipo: 'cita', plan: '✎ Qué haremos', cuando: '✎ Día y hora', donde: '✎ Lugar (nombre y ciudad)' },
   },
   {
+    // Día con pregunta para los dos. Rellena los ✎.
     dia: 23,
-    titulo: '✎ Título de la carta del día 23',
+    titulo: '✎ Título del día 23',
     texto: `
-✎ Escribe aquí la carta del día 23.
+✎ Unas líneas para acompañar la sorpresa (o borra este texto entero, desde «texto:» hasta la coma).
 `,
+    sorpresa: { tipo: 'pregunta', pregunta: '✎ La pregunta para los dos' },
   },
   {
+    // Día con rasca y gana. Rellena los ✎.
     dia: 24,
-    titulo: '✎ Título de la carta del día 24',
+    titulo: '✎ Título del día 24',
     texto: `
-✎ Escribe aquí la carta del día 24.
+✎ Unas líneas para acompañar la sorpresa (o borra este texto entero, desde «texto:» hasta la coma).
 `,
+    sorpresa: { tipo: 'rasca', mensaje: '✎ El mensaje escondido' },
   },
 ];

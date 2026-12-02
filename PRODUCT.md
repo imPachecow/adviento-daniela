@@ -33,8 +33,11 @@ Las cartas no son contenido genérico: las escribe una persona concreta para otr
 
 ## Capabilities and Constraints
 
-- Antes de cada carta, un reto sorteado al azar entre tres categorías: matemáticas básicas, cultura general de opción múltiple y minijuegos en canvas (memoria de secuencia, reflejos, puzle deslizante).
+- Antes de cada carta, una ruleta de cinco gajos sortea el reto: matemáticas básicas, cultura general de opción múltiple o uno de tres minijuegos en canvas (memoria de secuencia, reflejos, puzle deslizante).
 - Si falla o abandona, no hay carta; el siguiente intento sortea un reto distinto.
+- Adelantar un día: serie de 2 a 7 retos seguidos según la distancia y lo ya adelantado, con menos tiempo cuanto más lejos. Solo se ofrece para días ya escritos (sin ✎).
+- Cada día puede traer una sorpresa además de la carta: canción de Spotify, vale canjeable, lista, rasca y gana, invitación a una cita, pista de un regalo o pregunta para los dos.
+- El progreso no se pierde con las actualizaciones (clave fija, campos aditivos, copia espejo, días que solo crecen) y viaja entre dispositivos con un enlace de respaldo. Daniela usa iPhone y PC.
 - Capa anti-trampas activa solo durante el reto: salir de la pantalla anula el intento; temporizador de 12 a 15 segundos por pregunta; enunciados y opciones pintados en `<canvas>`, nunca como texto del DOM; sin clic derecho, selección ni atajos de copia o inspección; desenfoque inmediato del reto ante Impr Pant o pérdida de foco.
 - Sitio totalmente estático: no hay servidor ni secretos. Las protecciones son disuasión, no seguridad.
 - Las cartas se guardan en claro en `src/data/cartas.ts`, en un repositorio público.
@@ -55,7 +58,7 @@ Las cartas no son contenido genérico: las escribe una persona concreta para otr
 ## Product Principles
 
 1. La carta es el regalo; todo lo demás existe para que llegar a ella se sienta ganado.
-2. Un día, una apertura: el calendario no se puede adelantar ni resolver por delegación.
+2. Un día, una apertura, salvo que se gane: un día que aún no llega solo se adelanta superando una serie de retos seguidos, más larga cuanto más lejos esté. No se resuelve por delegación.
 3. El reto es un juego, no un examen: breve, justo y distinto cada vez.
 4. Hecho para una persona: nada debe parecer una plantilla reutilizable.
 5. El autor edita un solo archivo para personalizarlo todo.
