@@ -25,6 +25,10 @@ import CartasSelladas from '../components/CartasSelladas.astro';
   <CartasSelladas />
   <script>
     import { iniciarPlana } from '../scripts/plana';
+    import { restaurarDesdeEnlace, pedirAlmacenPersistente, enlazarGuardadoRespaldo } from '../scripts/respaldo';
+    restaurarDesdeEnlace();
+    pedirAlmacenPersistente();
+    enlazarGuardadoRespaldo();
     iniciarPlana();
   </script>
 </Plana>

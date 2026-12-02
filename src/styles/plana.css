@@ -314,6 +314,25 @@
   display: none;
 }
 
+.cartela__linea--oferta:empty,
+.cartela__linea--oferta[hidden] {
+  display: none;
+}
+
+.cartela--activa {
+  pointer-events: auto;
+}
+
+.cartela__accion {
+  position: relative;
+  display: block;
+  margin-top: var(--e-2);
+}
+
+.cartela__accion[hidden] {
+  display: none;
+}
+
 /* ── Pie de plana ──────────────────────────────────────────── */
 .pie {
   position: relative;

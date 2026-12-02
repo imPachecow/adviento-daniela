@@ -18,6 +18,7 @@ import {
   sincronizarReloj,
   type Reloj,
 } from '../lib/tiempo';
+import { serieParaAdelantar, type Serie } from '../lib/adelanto';
 import { leerProgreso } from '../lib/progreso';
 import { cuantoFalta, cuentaLeidas, fechaLarga } from './formato';
 import { crearCartela } from './cartela';
@@ -199,7 +200,20 @@ async function arrancar(): Promise<void> {
   }
 
   // ── Viñetas ──────────────────────────────────────────────────
-  function explicarBoceto(boton: HTMLElement, dia: number): void {
+  function serieDe(dia: number): Serie | null {
+    if (!reloj?.verificado) return null;
+    const ms = faltaParaDia(dia, reloj.ahoraMs());
+    if (ms === null || ms <= 0) return null;
+    const distancia = Math.ceil(ms / DIA_MS);
+    const hoy = reloj.hoy();
+    let adelantados = 0;
+    for (const d of leidas()) {
+      if (!diaDisponible(d, hoy)) adelantados++;
+    }
+    return serieParaAdelantar(distancia, adelantados);
+  }
+
+  function explicarBoceto(boton: HTMLButtonElement, dia: number, porTeclado = false): void {
     const principal = `Todavía en boceto. Se entinta el ${dia} de diciembre.`;
     let plazo = '';
     if (!reloj) plazo = 'Estoy comprobando la fecha de hoy…';
@@ -209,10 +223,45 @@ async function arrancar(): Promise<void> {
       const ms = faltaParaDia(dia, reloj.ahoraMs());
       if (ms !== null && ms > 0) plazo = cuantoFalta(ms);
     }
-    cartela.mostrar(boton, principal, plazo);
+    const serie = serieDe(dia);
+    const extras: { oferta?: string; accion?: { texto: string; alPulsar: () => void; enfocar?: boolean } } = {};
+    if (serie) {
+      let oferta = `¿No quieres esperar? Gana ${serie.rondas} retos seguidos`;
+      oferta += serie.factor < 1 ? ', con menos tiempo, y ábrelo ya.' : ' y ábrelo ya.';
+      extras.oferta = oferta;
+      extras.accion = {
+        texto: '¡Adelantarlo!',
+        alPulsar: () => void adelantar(boton, dia),
+        ...(porTeclado ? { enfocar: true } : {}),
+      };
+    }
+    cartela.mostrar(boton, { principal, plazo, ...extras });
   }
 
-  async function pulsar(boton: HTMLButtonElement): Promise<void> {
+  async function adelantar(boton: HTMLButtonElement, dia: number): Promise<void> {
+    cartela.ocultar();
+    if (leidas().has(dia)) return;
+    if (!reloj || performance.now() - ultimaSync > CINCO_MINUTOS) {
+      boton.setAttribute('aria-busy', 'true');
+      try {
+        await sincronizar();
+      } finally {
+        boton.removeAttribute('aria-busy');
+      }
+    }
+    if (estadoDe(dia, leidas()) !== 'boceto') {
+      await pulsar(boton, false);
+      return;
+    }
+    const serie = serieDe(dia);
+    if (!serie) {
+      explicarBoceto(boton, dia);
+      return;
+    }
+    await retos.abrir(dia, boton, { serie });
+  }
+
+  async function pulsar(boton: HTMLButtonElement, porTeclado = false): Promise<void> {
     const dia = Number(boton.dataset.dia);
     if (boton.dataset.imprimiendo || boton.getAttribute('aria-busy') === 'true') return;
     const estado = boton.dataset.estado as Estado;
@@ -223,7 +272,7 @@ async function arrancar(): Promise<void> {
       return;
     }
     if (estado === 'boceto') {
-      explicarBoceto(boton, dia);
+      explicarBoceto(boton, dia, porTeclado);
       return;
     }
 
@@ -236,7 +285,7 @@ async function arrancar(): Promise<void> {
         boton.removeAttribute('aria-busy');
       }
       if (estadoDe(dia, leidas()) === 'boceto') {
-        explicarBoceto(boton, dia);
+        explicarBoceto(boton, dia, porTeclado);
         return;
       }
     }
@@ -273,7 +322,7 @@ async function arrancar(): Promise<void> {
 
   tiras.addEventListener('click', (e) => {
     const boton = (e.target as Element).closest<HTMLButtonElement>('button.vineta');
-    if (boton) void pulsar(boton);
+    if (boton) void pulsar(boton, e.detail === 0);
   });
 
   // El código del sorteo se pide en cuanto la mano se acerca a una viñeta jugable.
@@ -319,6 +368,9 @@ async function arrancar(): Promise<void> {
         ...(dev.aviso ? { aviso: dev.aviso } : {}),
       });
     }
+  } else if (dev?.adelantar) {
+    const boton = botones.get(dev.adelantar);
+    if (boton) void adelantar(boton, dev.adelantar);
   } else if (dev?.cartela) {
     const boton = botones.get(dev.cartela);
     if (boton) {

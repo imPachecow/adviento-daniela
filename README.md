@@ -69,8 +69,9 @@ En desarrollo, la URL acepta parámetros de consulta que fuerzan estados concret
 | `hoy` | `AAAA-MM-DD`, p. ej. `2026-12-09` | Fija la fecha de hoy (mediodía en Bogotá) como hora verificada. |
 | `leidas` | números o rangos separados por comas, p. ej. `1-7,10` | Marca esos días como leídos, solo en esta sesión. No escribe en `localStorage`. |
 | `abrir` | `1` a `24` | Abre el reto de ese día al cargar la página. |
-| `reto` | `matematicas`, `cultura`, `memoria`, `atrapar`, `deslizante` | Fuerza el tipo de reto. |
-| `empezar` | `1` | Salta la antesala. |
+| `reto` | `matematicas`, `cultura`, `memoria`, `atrapar`, `deslizante` | Fuerza el tipo de reto (en cada ronda de una serie). |
+| `empezar` | `1` | Salta la ruleta (giro instantáneo) y la antesala. |
+| `adelantar` | `1` a `24` | Abre la serie de retos para adelantar ese día, como el botón «¡Adelantarlo!». Necesita `hoy`. |
 | `carta` | `1` a `24` | Abre directamente esa carta. |
 | `aviso` | `fallo`, `tiempo`, `trampa` | Muestra ese aviso de fallo. |
 | `cartela` | `1` a `24` | Muestra la cartela de esa viñeta en boceto. |
@@ -105,7 +106,7 @@ Recarga la página después. El sitio no tiene botón de reinicio.
 
 ## Los retos
 
-Antes de cada intento se sortea un reto entre tres familias:
+Antes de cada intento, Daniela gira una ruleta de cinco gajos (Cuentas, Cultura, Memoria, Estrellas y La tira). El reto se sortea primero y la rueda gira hasta caer en él (`src/scripts/ruleta.ts`); los cinco tipos tienen la misma probabilidad. Las familias son:
 
 - **Matemáticas.** Ocho variantes de cálculo mental: suma, resta, multiplicación, división, porcentajes, secuencias, operaciones combinadas y número faltante. El tiempo va de 12 segundos (suma, resta, multiplicación, división y número faltante) a 15 segundos (secuencias), con 14 para porcentajes y operaciones combinadas.
 - **Cultura general.** Preguntas de opción múltiple de un banco de 150 entradas en `src/data/trivia.ts`. Tiempo límite de 13 o 15 segundos según la longitud de la pregunta.
@@ -124,6 +125,47 @@ Mientras hay un reto en curso, `src/lib/guardia.ts` vigila lo siguiente:
 - **Bloqueo de atajos y menús.** Se bloquean el menú contextual, copiar, cortar, seleccionar, arrastrar, F12 y los atajos de copia e inspección habituales.
 
 Al anular un intento, el contenido del reto se desenfoca de inmediato.
+
+En desarrollo, `__ganarReto()` en la consola gana el reto en curso (sirve para probar series enteras). No existe en la versión publicada.
+
+## Adelantar un día
+
+El candado por fecha sigue igual: un día que ya llegó se abre con un solo reto. Un día que aún no llega se puede **adelantar**: al tocar su viñeta en boceto, la cartela ofrece «¡Adelantarlo!» y Daniela tiene que ganar una serie de retos seguidos (cada uno sale de la ruleta). Si pierde uno, abandona o sale de la pantalla, la serie vuelve a empezar desde el primero.
+
+El coste depende solo de cuánto falta, nunca de qué día es (`src/lib/adelanto.ts`):
+
+| Faltan | Retos seguidos | Tiempo de cada reto |
+|---|---|---|
+| 1 día | 2 | normal |
+| 2–3 días | 3 | 90 % |
+| 4–7 días | 4 | 85 % |
+| 8 o más | 5 | 80 % |
+
+Además, por cada 2 días ya adelantados que todavía no llegan, la serie suma un reto más (máximo +2). Sin hora de red verificada no se ofrece adelantar.
+
+## Sorpresas
+
+Cada carta puede llevar una `sorpresa` además del texto (o en lugar de él). Los ejemplos para copiar están en la cabecera de `src/data/cartas.ts`:
+
+- `cancion`: enlace de Spotify (`open.spotify.com/...`, no `spotify.link/...`). Se ve el reproductor, el código para escanear y un botón para abrirla en Spotify.
+- `vale`: un vale canjeable; al canjearlo queda sellado y ofrece avisarte por WhatsApp.
+- `lista`: elementos que se destapan uno a uno.
+- `rasca`: un mensaje que se raspa con el dedo.
+- `cita`: plan, cuándo y dónde, con botón al mapa.
+- `pista`: un acertijo con una ayuda opcional.
+- `pregunta`: ella responde y te lo manda por WhatsApp.
+
+Si pones `telefono` en un vale o una pregunta, ese número queda en el repositorio público. Sin él, WhatsApp se abre y ella elige tu chat.
+
+## Que Daniela no pierda su progreso
+
+- La clave de guardado (`adviento-daniela:progreso:v1`) no cambia y todo campo nuevo es aditivo: las actualizaciones nunca borran lo ya abierto.
+- Cada guardado escribe también una copia (`…:v1:copia`); si el guardado principal se daña, se usa la copia y el original dañado se conserva en `…:v1:rescate`.
+- Los días abiertos solo crecen: al guardar se suman siempre los que ya estaban guardados.
+- El pie de la página tiene **«Guardar mi progreso»**: genera un enlace `#respaldo=…` para mandárselo por WhatsApp. Abrirlo en cualquier navegador suma ese progreso al que ya haya ahí, sin quitar nada. Sirve para pasar el progreso entre su iPhone y su PC.
+- El sitio pide al navegador almacenamiento persistente.
+
+Lo que no se puede evitar sin un servidor: borrar los datos del navegador, el modo incógnito, cambiar de navegador o abrir el enlace dentro de Instagram o TikTok, que tienen su propio almacenamiento. En iPhone, Safari borra los datos de un sitio que no se visita en 7 días, y la versión «añadida a pantalla de inicio» guarda su progreso aparte. Para todos esos casos está el enlace de respaldo. Tampoco cambies el usuario de GitHub ni el nombre del repositorio: la dirección cambiaría y el navegador no vería el progreso guardado.
 
 ## Límites que conviene conocer
 

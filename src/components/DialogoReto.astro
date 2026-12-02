@@ -1,14 +1,14 @@
 ---
 /**
  * El reto, presentado como una viñeta grande dentro de un <dialog> modal
- * (protege el foco y la capa anti-trampas). Cuatro fases: antesala, en curso,
+ * (protege el foco y la capa anti-trampas). Fases: ruleta, antesala, en curso,
  * aviso y éxito. El enunciado de las preguntas solo existe dentro del lienzo.
  */
 import { avisarRetosAusentes } from './retos-presentes';
 
 avisarRetosAusentes();
 ---
-<dialog class="reto" id="reto" data-reto data-fase="antesala" aria-labelledby="reto-titulo">
+<dialog class="reto" id="reto" data-reto data-fase="ruleta" aria-labelledby="reto-titulo">
   <div class="reto__vineta">
     <span class="reto__marco" aria-hidden="true"></span>
 
@@ -16,7 +16,28 @@ avisarRetosAusentes();
       <span class="reto__dia" aria-hidden="true" data-reto-dia></span>
       <h2 class="reto__titulo" id="reto-titulo" data-reto-titulo>Reto del día</h2>
       <p class="reto__etiqueta" data-reto-etiqueta hidden></p>
+      <div class="reto__serie" data-serie hidden>
+        <p class="reto__serie-texto" data-serie-texto></p>
+        <div class="reto__serie-casillas" data-serie-casillas aria-hidden="true"></div>
+      </div>
     </div>
+
+    <section class="reto__ruleta" data-solo="ruleta">
+      <div class="reto__ruleta-cuerpo">
+        <div class="reto__rueda" data-ruleta role="presentation"></div>
+        <div class="reto__ruleta-derecha">
+          <p class="reto__ruleta-linea" data-ruleta-linea></p>
+          <p class="reto__ruleta-resultado onomatopeya" data-ruleta-resultado aria-live="polite" hidden></p>
+          <div class="reto__acciones reto__acciones--ruleta" data-ruleta-acciones>
+            <button type="button" class="boton boton--estallido" data-accion="girar">
+              <svg class="boton__fondo" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#estallido-boton" /></svg>
+              <span class="boton__texto">¡Girar!</span>
+            </button>
+            <button type="button" class="boton boton--cartela" data-accion="cerrar">Ahora no</button>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <section class="reto__antesala" data-solo="antesala">
       <div class="globo">

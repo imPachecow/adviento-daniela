@@ -9,13 +9,24 @@ export interface Progreso {
   ultimoReto: string | null;
   /** Intentos fallidos por día: { "3": 2 }. */
   intentos: Record<string, number>;
+  /** Estado de las sorpresas por día: { "5": { canjeado: "5 de diciembre" } }. */
+  sorpresas: Record<string, EstadoSorpresa>;
+}
+
+export interface EstadoSorpresa {
+  /** Fecha legible en que se canjeó el vale. */
+  canjeado?: string;
+  /** El rasca y gana ya se destapó. */
+  rascado?: true;
 }
 
 const CLAVE = 'adviento-daniela:progreso:v1';
+const CLAVE_COPIA = 'adviento-daniela:progreso:v1:copia';
+const CLAVE_RESCATE = 'adviento-daniela:progreso:v1:rescate';
 const MAX_VISTOS = 240;
 
 function vacio(): Progreso {
-  return { abiertos: [], vistos: [], ultimoReto: null, intentos: {} };
+  return { abiertos: [], vistos: [], ultimoReto: null, intentos: {}, sorpresas: {} };
 }
 
 // Respaldo si localStorage no está disponible.
@@ -25,7 +36,7 @@ function diaValido(d: unknown): d is number {
   return typeof d === 'number' && Number.isInteger(d) && d >= 1 && d <= 24;
 }
 
-function validar(bruto: unknown): Progreso {
+export function validarProgreso(bruto: unknown): Progreso {
   const p = vacio();
   if (typeof bruto !== 'object' || bruto === null || Array.isArray(bruto)) return p;
   const o = bruto as Record<string, unknown>;
@@ -41,6 +52,16 @@ function validar(bruto: unknown): Progreso {
       if (diaValido(Number(k)) && typeof v === 'number' && Number.isInteger(v) && v > 0) p.intentos[k] = v;
     }
   }
+  if (typeof o.sorpresas === 'object' && o.sorpresas !== null && !Array.isArray(o.sorpresas)) {
+    for (const [k, v] of Object.entries(o.sorpresas as Record<string, unknown>)) {
+      if (!diaValido(Number(k)) || typeof v !== 'object' || v === null) continue;
+      const e = v as Record<string, unknown>;
+      const estado: EstadoSorpresa = {};
+      if (typeof e.canjeado === 'string') estado.canjeado = e.canjeado;
+      if (e.rascado === true) estado.rascado = true;
+      if (Object.keys(estado).length > 0) p.sorpresas[k] = estado;
+    }
+  }
   return p;
 }
 
@@ -52,26 +73,162 @@ function almacen(): Storage | null {
   }
 }
 
+function intentarParsear(cadena: string): Progreso | null {
+  try {
+    return validarProgreso(JSON.parse(cadena));
+  } catch {
+    return null;
+  }
+}
+
+function reescribirPrincipal(a: Storage, p: Progreso): void {
+  try {
+    a.setItem(CLAVE, JSON.stringify(p));
+  } catch {
+    /* sin espacio */
+  }
+}
+
+function rescatarPrincipalRoto(a: Storage, cadena: string): void {
+  try {
+    if (a.getItem(CLAVE_RESCATE) !== null) return;
+    a.setItem(CLAVE_RESCATE, cadena);
+  } catch {
+    /* ignorar */
+  }
+}
+
+function leerDesdeAlmacen(a: Storage): Progreso {
+  const principal = a.getItem(CLAVE);
+  const copia = a.getItem(CLAVE_COPIA);
+
+  if (principal !== null) {
+    const valido = intentarParsear(principal);
+    if (valido) {
+      // Un progreso guardado antes de existir la copia espejo la estrena aquí, sin esperar a otra escritura.
+      if (copia === null) {
+        try {
+          a.setItem(CLAVE_COPIA, principal);
+        } catch {
+          /* sin espacio */
+        }
+      }
+      return valido;
+    }
+    rescatarPrincipalRoto(a, principal);
+    if (copia !== null) {
+      const desdeCopia = intentarParsear(copia);
+      if (desdeCopia) {
+        reescribirPrincipal(a, desdeCopia);
+        return desdeCopia;
+      }
+    }
+    return vacio();
+  }
+
+  if (copia !== null) {
+    const desdeCopia = intentarParsear(copia);
+    if (desdeCopia) {
+      reescribirPrincipal(a, desdeCopia);
+      return desdeCopia;
+    }
+  }
+  return vacio();
+}
+
 export function leerProgreso(): Progreso {
   try {
     const a = almacen();
-    if (!a) return validar(enMemoria);
-    const bruto = a.getItem(CLAVE);
-    if (bruto === null) return vacio();
-    return validar(JSON.parse(bruto));
+    if (!a) return validarProgreso(enMemoria);
+    return leerDesdeAlmacen(a);
   } catch {
     return vacio();
   }
 }
 
-function guardar(p: Progreso): Progreso {
-  enMemoria = p;
+/** Los días abiertos solo crecen: lo ya guardado se suma siempre a lo que se escribe. */
+function sinPerderAbiertos(a: Storage | null, p: Progreso): Progreso {
+  if (!a) return p;
+  const previo = leerDesdeAlmacen(a);
+  if (previo.abiertos.every((d) => p.abiertos.includes(d))) return p;
+  return { ...p, abiertos: [...new Set([...previo.abiertos, ...p.abiertos])].sort((x, y) => x - y) };
+}
+
+function guardar(nuevo: Progreso): Progreso {
+  let p = nuevo;
   try {
-    almacen()?.setItem(CLAVE, JSON.stringify(p));
+    p = sinPerderAbiertos(almacen(), nuevo);
+  } catch {
+    /* sin almacenamiento legible: se guarda tal cual */
+  }
+  enMemoria = p;
+  const cadena = JSON.stringify(p);
+  try {
+    const a = almacen();
+    a?.setItem(CLAVE, cadena);
+    a?.setItem(CLAVE_COPIA, cadena);
   } catch {
     /* sin almacenamiento: queda en memoria */
   }
   return p;
+}
+
+function fusionarSorpresa(a: EstadoSorpresa, b: EstadoSorpresa): EstadoSorpresa {
+  const estado: EstadoSorpresa = {};
+  const ca = a.canjeado;
+  const cb = b.canjeado;
+  if (ca && cb) {
+    estado.canjeado = ca <= cb ? ca : cb;
+  } else if (ca || cb) {
+    estado.canjeado = ca ?? cb;
+  }
+  if (a.rascado || b.rascado) estado.rascado = true;
+  return estado;
+}
+
+function fusionarVistos(a: string[], b: string[]): string[] {
+  const out: string[] = [];
+  const vistos = new Set<string>();
+  for (const id of [...a, ...b]) {
+    if (vistos.has(id)) continue;
+    vistos.add(id);
+    out.push(id);
+  }
+  return out.slice(-MAX_VISTOS);
+}
+
+export function fusionarProgreso(a: Progreso, b: Progreso): Progreso {
+  const abiertos = [...new Set([...a.abiertos, ...b.abiertos])].sort((x, y) => x - y);
+  const intentos: Record<string, number> = {};
+  for (const k of new Set([...Object.keys(a.intentos), ...Object.keys(b.intentos)])) {
+    const m = Math.max(a.intentos[k] ?? 0, b.intentos[k] ?? 0);
+    if (m > 0) intentos[k] = m;
+  }
+  const sorpresas: Record<string, EstadoSorpresa> = {};
+  for (const k of new Set([...Object.keys(a.sorpresas), ...Object.keys(b.sorpresas)])) {
+    const fusion = fusionarSorpresa(a.sorpresas[k] ?? {}, b.sorpresas[k] ?? {});
+    if (Object.keys(fusion).length > 0) sorpresas[k] = fusion;
+  }
+  return {
+    abiertos,
+    vistos: fusionarVistos(a.vistos, b.vistos),
+    ultimoReto: a.ultimoReto ?? b.ultimoReto,
+    intentos,
+    sorpresas,
+  };
+}
+
+export function importarProgreso(p: Progreso): Progreso {
+  const fusionado = fusionarProgreso(leerProgreso(), validarProgreso(p));
+  return guardar(fusionado);
+}
+
+export function pedirAlmacenPersistente(): void {
+  try {
+    void navigator.storage?.persist?.();
+  } catch {
+    /* el navegador puede no exponer la API */
+  }
 }
 
 export function estaAbierto(dia: number): boolean {
@@ -100,10 +257,23 @@ export function registrarIntentoFallido(dia: number): Progreso {
   return guardar(p);
 }
 
+export function estadoSorpresa(dia: number): EstadoSorpresa {
+  return leerProgreso().sorpresas[String(dia)] ?? {};
+}
+
+export function marcarSorpresa(dia: number, cambio: EstadoSorpresa): Progreso {
+  const p = leerProgreso();
+  if (!diaValido(dia)) return p;
+  p.sorpresas[String(dia)] = { ...p.sorpresas[String(dia)], ...cambio };
+  return guardar(p);
+}
+
 export function reiniciarProgreso(): void {
   enMemoria = vacio();
   try {
-    almacen()?.removeItem(CLAVE);
+    const a = almacen();
+    a?.removeItem(CLAVE);
+    a?.removeItem(CLAVE_COPIA);
   } catch {
     /* ignorar */
   }

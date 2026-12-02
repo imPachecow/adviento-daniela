@@ -1,10 +1,17 @@
 /**
  * Cartela de narración junto a una viñeta en boceto: «Todavía en boceto…».
- * Se cierra sola, con Escape, o al tocar cualquier otra cosa.
+ * Se cierra sola, con Escape, o al tocar fuera (salvo acción interactiva).
  */
 
+export interface ContenidoCartela {
+  principal: string;
+  plazo: string;
+  oferta?: string;
+  accion?: { texto: string; alPulsar: () => void; enfocar?: boolean };
+}
+
 export interface Cartela {
-  mostrar(junto: HTMLElement, principal: string, plazo: string): void;
+  mostrar(junto: HTMLElement, contenido: ContenidoCartela): void;
   ocultar(): void;
 }
 
@@ -13,18 +20,26 @@ const VISIBLE_MS = 5200;
 export function crearCartela(el: HTMLElement, zona: HTMLElement): Cartela {
   const principal = el.querySelector<HTMLElement>('[data-cartela-principal]')!;
   const plazo = el.querySelector<HTMLElement>('[data-cartela-plazo]')!;
+  const oferta = el.querySelector<HTMLElement>('[data-cartela-oferta]');
+  const accionBtn = el.querySelector<HTMLButtonElement>('[data-cartela-accion]');
   let temporizador: ReturnType<typeof setTimeout> | undefined;
   let control: AbortController | null = null;
   let actual: HTMLElement | null = null;
+  let conAccion = false;
 
   function ocultar(): void {
     if (temporizador !== undefined) clearTimeout(temporizador);
     temporizador = undefined;
     control?.abort();
     control = null;
+    const junto = actual;
+    const focoDentro = junto && el.contains(document.activeElement);
     if (actual) delete actual.dataset.senalada;
     actual = null;
+    conAccion = false;
     el.hidden = true;
+    el.classList.remove('cartela--activa');
+    if (focoDentro && junto) junto.focus({ preventScroll: true });
   }
 
   function colocar(junto: HTMLElement): void {
@@ -33,10 +48,8 @@ export function crearCartela(el: HTMLElement, zona: HTMLElement): Cartela {
     const ancho = el.offsetWidth;
     const alto = el.offsetHeight;
     const calle = 10;
-    // A la izquierda alineada con la viñeta, sin salirse de la plana.
     let x = v.left - caja.left + Math.min(16, v.width * 0.1);
     x = Math.max(0, Math.min(x, caja.width - ancho));
-    // Debajo si cabe en la ventana; si no, encima.
     let y = v.bottom - caja.top + calle;
     if (v.bottom + calle + alto > window.innerHeight && v.top - calle - alto > 0) {
       y = v.top - caja.top - calle - alto;
@@ -44,12 +57,34 @@ export function crearCartela(el: HTMLElement, zona: HTMLElement): Cartela {
     el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
   }
 
-  function mostrar(junto: HTMLElement, textoPrincipal: string, textoPlazo: string): void {
+  function mostrar(junto: HTMLElement, contenido: ContenidoCartela): void {
     const misma = actual === junto && !el.hidden;
     ocultar();
-    principal.textContent = textoPrincipal;
-    plazo.textContent = textoPlazo;
+    principal.textContent = contenido.principal;
+    plazo.textContent = contenido.plazo;
+    if (oferta) {
+      if (contenido.oferta) {
+        oferta.textContent = contenido.oferta;
+        oferta.hidden = false;
+      } else {
+        oferta.textContent = '';
+        oferta.hidden = true;
+      }
+    }
+    conAccion = Boolean(contenido.accion);
+    if (accionBtn) {
+      if (contenido.accion) {
+        accionBtn.hidden = false;
+        accionBtn.textContent = contenido.accion.texto;
+        accionBtn.onclick = () => contenido.accion!.alPulsar();
+      } else {
+        accionBtn.hidden = true;
+        accionBtn.onclick = null;
+      }
+    }
     el.hidden = false;
+    if (conAccion) el.classList.add('cartela--activa');
+    else el.classList.remove('cartela--activa');
     actual = junto;
     junto.dataset.senalada = '';
     colocar(junto);
@@ -60,7 +95,7 @@ export function crearCartela(el: HTMLElement, zona: HTMLElement): Cartela {
         { duration: reducido ? 120 : 200, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
       );
     }
-    temporizador = setTimeout(ocultar, VISIBLE_MS);
+    if (!conAccion) temporizador = setTimeout(ocultar, VISIBLE_MS);
     control = new AbortController();
     const { signal } = control;
     document.addEventListener(
@@ -70,18 +105,21 @@ export function crearCartela(el: HTMLElement, zona: HTMLElement): Cartela {
       },
       { signal },
     );
-    // Cualquier otro toque la cierra (el de la propia viñeta la vuelve a abrir).
     setTimeout(() => {
       if (signal.aborted) return;
       document.addEventListener(
         'pointerdown',
         (e) => {
-          if (!(e.target instanceof Node) || !junto.contains(e.target)) ocultar();
+          const nodo = e.target instanceof Node ? e.target : null;
+          if (!nodo) return;
+          if (junto.contains(nodo) || el.contains(nodo)) return;
+          ocultar();
         },
         { signal },
       );
     }, 0);
     window.addEventListener('resize', () => ocultar(), { signal });
+    if (contenido.accion?.enfocar && accionBtn) accionBtn.focus({ preventScroll: true });
   }
 
   return { mostrar, ocultar };

@@ -3,4 +3,17 @@
 ---
 <footer class="pie">
   <p class="pie__linea">24 cartas · 24 retos · una por día</p>
+  <section class="respaldo" aria-labelledby="respaldo-titulo">
+    <p id="respaldo-titulo" class="respaldo__texto">
+      ¿Cambias de celular o vas a borrar el navegador? Guarda tu progreso.
+    </p>
+    <button type="button" id="respaldo-guardar" class="boton boton--cartela boton--chico">
+      Guardar mi progreso
+    </button>
+    <p id="respaldo-aviso" class="respaldo__aviso" role="status" aria-live="polite" hidden></p>
+    <div id="respaldo-enlace" class="respaldo__enlace" hidden>
+      <input type="text" id="respaldo-input" class="respaldo__input" readonly aria-label="Enlace de respaldo" />
+    </div>
+    <p class="respaldo__nota">Abre ese enlace en cualquier celular para recuperar tus cartas.</p>
+  </section>
 </footer>

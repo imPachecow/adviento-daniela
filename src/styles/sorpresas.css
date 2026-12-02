@@ -1,0 +1,374 @@
+/* Sorpresas de la carta: piezas impresas en la misma plana, entre el cuerpo y la despedida. */
+
+.carta__sorpresa {
+  margin-top: var(--e-6);
+}
+
+.sorpresa {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--e-4);
+}
+
+.sorpresa a.boton {
+  text-decoration: none;
+}
+
+/* Rótulo: cartela de narración amarilla, como la etiqueta del reto. */
+.sorpresa__rotulo {
+  position: relative;
+  padding: var(--e-1) var(--e-3);
+  background: var(--amarillo);
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  transform: rotate(-2deg);
+}
+
+.sorpresa__rotulo::before,
+.boleto::before,
+.pista__acertijo::before,
+.pista__ayuda::before,
+.vale::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--trazo-medio) solid var(--tinta);
+  filter: url(#pulso-3);
+  pointer-events: none;
+}
+
+.sorpresa__titulo {
+  font-family: var(--f-rotulo);
+  font-size: var(--t-5);
+  line-height: 1.05;
+  text-shadow: 0.05em 0.045em 0 var(--rojo);
+}
+
+.sorpresa__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-3) var(--e-4);
+}
+
+/* ── Canción ────────────────────────────────────────────────── */
+/* Las esquinas redondeadas del reproductor caen sobre tinta: el marco queda recto. */
+.cancion__reproductor {
+  align-self: stretch;
+  background: var(--tinta);
+  box-shadow: 0 0 0 var(--trazo-grueso) var(--tinta);
+}
+
+.cancion__reproductor iframe {
+  display: block;
+  width: 100%;
+  height: 352px;
+  border: 0;
+}
+
+.cancion__codigo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+  width: min(100%, 22rem);
+  margin: var(--e-2) 0 0;
+}
+
+/* Sin filtro de pulso: las barras tienen que llegar rectas a la cámara. */
+.cancion__codigo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  box-shadow: 0 0 0 var(--trazo-medio) var(--tinta);
+}
+
+.cancion__codigo figcaption {
+  font-size: var(--t-2);
+  line-height: 1.3;
+  color: var(--tinta-suave);
+}
+
+/* ── Vale: un recorte de periódico ──────────────────────────── */
+.vale {
+  position: relative;
+  align-self: stretch;
+  max-width: 30rem;
+  margin: 10px;
+  padding: var(--e-5) var(--e-5) var(--e-6);
+  background-color: var(--papel-claro);
+  background-image: var(--grano);
+  outline: 3px dashed var(--tinta);
+  outline-offset: 6px;
+  text-align: center;
+}
+
+.vale__rotulo {
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  letter-spacing: 0.3em;
+}
+
+.vale__titulo {
+  margin-top: var(--e-2);
+  font-family: var(--f-rotulo);
+  font-size: var(--t-5);
+  line-height: 1.05;
+  text-shadow: 0.05em 0.045em 0 var(--rojo);
+}
+
+.vale__detalle {
+  margin-top: var(--e-3);
+  font-size: var(--t-3);
+  line-height: 1.4;
+}
+
+/* El sello cae debajo del texto, no encima: el vale se sigue leyendo. */
+.vale__sello {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: fit-content;
+  margin: var(--e-4) auto 0;
+  padding: var(--e-2) var(--e-4);
+  border: var(--trazo-grueso) solid var(--rojo-tinta);
+  color: var(--rojo-tinta);
+  font-family: var(--f-rotulo);
+  font-size: var(--t-5);
+  line-height: 1;
+  white-space: nowrap;
+  mix-blend-mode: multiply;
+  transform: rotate(-8deg);
+  animation: sorpresa-sello var(--d-lenta) var(--salida) both;
+}
+
+.vale__fecha {
+  margin-top: var(--e-1);
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+}
+
+@keyframes sorpresa-sello {
+  from {
+    opacity: 0;
+    transform: rotate(-8deg) scale(1.35);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+/* ── Lista que se destapa ───────────────────────────────────── */
+.lista {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista__item {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--e-3);
+  min-height: 3rem;
+}
+
+.lista__numero {
+  font-family: var(--f-rotulo);
+  font-size: var(--t-5);
+  line-height: 1;
+  text-align: end;
+  text-shadow: 0.05em 0.045em 0 var(--rojo);
+}
+
+/* La tapa es una mancha de tinta; al pasar, la plancha cian se sale de registro. */
+.lista__tapa {
+  min-height: 3rem;
+  padding: var(--e-2) var(--e-4);
+  border: 0;
+  border-radius: var(--radio);
+  background: var(--tinta);
+  color: var(--papel-claro);
+  font-family: var(--f-versal);
+  font-size: var(--t-3);
+  letter-spacing: 0.04em;
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: box-shadow var(--d-rapida) var(--salida);
+}
+
+@media (hover: hover) {
+  .lista__tapa:hover {
+    box-shadow: 4px 4px 0 var(--cian);
+  }
+}
+
+.lista__texto {
+  font-size: clamp(1.3rem, 1.2rem + 0.35vw, 1.5rem);
+  line-height: 1.4;
+  animation: sorpresa-estampa var(--d-media) var(--salida) both;
+}
+
+.lista__texto:focus {
+  outline: none;
+}
+
+.lista__cuenta {
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  color: var(--tinta-suave);
+}
+
+@keyframes sorpresa-estampa {
+  from {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+
+/* ── Rasca y gana ───────────────────────────────────────────── */
+.rasca {
+  position: relative;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  max-width: 30rem;
+  min-height: 8rem;
+  margin: var(--trazo-grueso);
+  padding: var(--e-5);
+  background-color: var(--papel-claro);
+  box-shadow: 0 0 0 var(--trazo-grueso) var(--tinta);
+}
+
+.rasca__mensaje {
+  font-size: var(--t-4);
+  line-height: 1.35;
+  text-align: center;
+  white-space: pre-line;
+}
+
+.rasca__capa {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  touch-action: none;
+}
+
+/* ── Cita: un boleto ────────────────────────────────────────── */
+.boleto {
+  position: relative;
+  align-self: stretch;
+  max-width: 30rem;
+  background-color: var(--papel-claro);
+}
+
+.boleto__cabeza {
+  padding: var(--e-2) var(--e-5);
+  background: var(--cian);
+  border-bottom: var(--trazo-medio) solid var(--tinta);
+  font-family: var(--f-rotulo);
+  font-size: var(--t-4);
+  line-height: 1.1;
+}
+
+.boleto__datos {
+  display: grid;
+  gap: var(--e-3);
+  margin: 0;
+  padding: var(--e-4) var(--e-5) var(--e-5);
+}
+
+.boleto__dato {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--e-3);
+  padding-bottom: var(--e-2);
+  border-bottom: var(--trazo-fino) dashed var(--tinta-suave);
+}
+
+.boleto__dato dt {
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  color: var(--tinta-suave);
+}
+
+.boleto__dato dd {
+  margin: 0;
+  font-size: var(--t-3);
+  line-height: 1.35;
+}
+
+/* ── Pista ──────────────────────────────────────────────────── */
+.pista__acertijo,
+.pista__ayuda {
+  position: relative;
+  align-self: stretch;
+  max-width: 30rem;
+  padding: var(--e-4) var(--e-5);
+  font-size: var(--t-4);
+  line-height: 1.35;
+  white-space: pre-line;
+}
+
+.pista__acertijo {
+  background: var(--papel-claro);
+}
+
+.pista__ayuda {
+  background: var(--amarillo);
+  font-size: var(--t-3);
+  animation: sorpresa-estampa var(--d-media) var(--salida) both;
+}
+
+.pista__ayuda:focus {
+  outline: none;
+}
+
+/* ── Pregunta ───────────────────────────────────────────────── */
+.pregunta__texto {
+  font-size: var(--t-4);
+  line-height: 1.35;
+}
+
+.pregunta__etiqueta {
+  margin-bottom: calc(-1 * var(--e-2));
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+}
+
+.pregunta__campo {
+  align-self: stretch;
+  max-width: 30rem;
+  min-height: 7rem;
+  padding: var(--e-3);
+  border: var(--trazo-medio) solid var(--tinta);
+  border-radius: var(--radio);
+  background: var(--papel-claro);
+  color: var(--tinta);
+  font: inherit;
+  font-size: var(--t-3);
+  line-height: 1.4;
+  resize: vertical;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vale__sello,
+  .lista__texto,
+  .pista__ayuda {
+    animation: sorpresa-funde var(--d-media) linear both;
+  }
+  @keyframes sorpresa-funde {
+    from {
+      opacity: 0;
+    }
+  }
+}

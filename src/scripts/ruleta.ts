@@ -1,0 +1,354 @@
+/**
+ * Ruleta del reto: rueda SVG de cinco gajos; el sorteo va aparte y la rueda solo lo muestra.
+ */
+import type { TipoReto } from '../lib/retos/sorteo';
+import { movimientoReducido } from './imprenta';
+
+const SVG = 'http://www.w3.org/2000/svg';
+const GAJO = 72;
+const RADIO = 100;
+const DURACION_MS = 3800;
+const ORDEN: readonly TipoReto[] = ['matematicas', 'cultura', 'memoria', 'atrapar', 'deslizante'];
+
+const ROTULOS: Record<TipoReto, string> = {
+  matematicas: 'Cuentas',
+  cultura: 'Cultura',
+  memoria: 'Memoria',
+  atrapar: 'Estrellas',
+  deslizante: 'La tira',
+};
+
+const PLANCHA: Record<TipoReto, string> = {
+  matematicas: 'var(--amarillo)',
+  cultura: 'var(--naranja)',
+  memoria: 'var(--cian)',
+  atrapar: 'var(--rojo)',
+  deslizante: 'var(--verde)',
+};
+
+export interface Ruleta {
+  preparar(): void;
+  girarHasta(tipo: TipoReto, instantaneo: boolean): Promise<void>;
+  rotuloDe(tipo: TipoReto): string;
+  detener(): void;
+}
+
+function indiceDe(tipo: TipoReto): number {
+  return ORDEN.indexOf(tipo);
+}
+
+function destinoAngulo(actual: number, indice: number, azar: number): number {
+  const centro = indice * GAJO + GAJO / 2;
+  const desvio = azar * 54 - 27;
+  const objetivo = centro + desvio;
+  let falta = (360 - ((actual + objetivo) % 360)) % 360;
+  if (falta < 0) falta += 360;
+  return actual + 4 * 360 + falta;
+}
+
+function ease(t: number): number {
+  return 1 - (1 - t) ** 3.4;
+}
+
+function el<K extends keyof SVGElementTagNameMap>(
+  tag: K,
+  attrs: Record<string, string> = {},
+): SVGElementTagNameMap[K] {
+  const n = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  return n;
+}
+
+function sector(inicio: number, fin: number): string {
+  const a0 = ((inicio - 90) * Math.PI) / 180;
+  const a1 = ((fin - 90) * Math.PI) / 180;
+  const x0 = RADIO * Math.cos(a0);
+  const y0 = RADIO * Math.sin(a0);
+  const x1 = RADIO * Math.cos(a1);
+  const y1 = RADIO * Math.sin(a1);
+  const gran = fin - inicio > 180 ? 1 : 0;
+  return `M 0 0 L ${x0} ${y0} A ${RADIO} ${RADIO} 0 ${gran} 1 ${x1} ${y1} Z`;
+}
+
+function simboloMatematicas(g: SVGGElement): void {
+  const t = el('text', {
+    x: '0',
+    y: '8',
+    'text-anchor': 'middle',
+    'font-family': 'var(--f-rotulo)',
+    'font-size': '32',
+    fill: 'var(--tinta)',
+  });
+  t.textContent = '+';
+  g.appendChild(t);
+}
+
+function simboloCultura(g: SVGGElement): void {
+  const t = el('text', {
+    x: '0',
+    y: '10',
+    'text-anchor': 'middle',
+    'font-family': 'var(--f-rotulo)',
+    'font-size': '36',
+    fill: 'var(--tinta)',
+  });
+  t.textContent = '?';
+  g.appendChild(t);
+}
+
+function simboloMemoria(g: SVGGElement): void {
+  const s = 11;
+  const o = s + 1; // la rejilla de 2×2 queda centrada en el origen
+  for (let r = 0; r < 2; r++) {
+    for (let c = 0; c < 2; c++) {
+      const q = el('rect', {
+        x: String(-o + c * (s + 2)),
+        y: String(-o + r * (s + 2)),
+        width: String(s),
+        height: String(s),
+        fill: r === 0 && c === 0 ? 'var(--tinta)' : 'none',
+        stroke: 'var(--tinta)',
+        'stroke-width': '2',
+      });
+      g.appendChild(q);
+    }
+  }
+}
+
+function simboloAtrapar(g: SVGGElement): void {
+  const p = el('polygon', {
+    points: '0,-16 4,-5 16,-4 6,4 9,16 0,9 -9,16 -6,4 -16,-4 -4,-5',
+    fill: 'var(--amarillo)',
+    stroke: 'var(--tinta)',
+    'stroke-width': '2',
+    'stroke-linejoin': 'round',
+  });
+  g.appendChild(p);
+}
+
+function simboloDeslizante(g: SVGGElement): void {
+  // Tres viñetitas de una tira; la del medio, fuera de su sitio.
+  const w = 9;
+  const h = 13;
+  const gap = 2;
+  for (let i = 0; i < 3; i++) {
+    const dy = i === 1 ? -5 : 0;
+    const r = el('rect', {
+      x: String(-w * 1.5 - gap + i * (w + gap)),
+      y: String(-h / 2 + dy),
+      width: String(w),
+      height: String(h),
+      fill: i === 1 ? 'var(--amarillo)' : 'var(--papel-claro)',
+      stroke: 'var(--tinta)',
+      'stroke-width': '2',
+    });
+    g.appendChild(r);
+  }
+}
+
+const SIMBOLO: Record<TipoReto, (g: SVGGElement) => void> = {
+  matematicas: simboloMatematicas,
+  cultura: simboloCultura,
+  memoria: simboloMemoria,
+  atrapar: simboloAtrapar,
+  deslizante: simboloDeslizante,
+};
+
+export function crearRuleta(raiz: HTMLElement): Ruleta {
+  const svg = el('svg', {
+    viewBox: '-112 -128 224 240',
+    class: 'ruleta__svg',
+    'aria-hidden': 'true',
+    focusable: 'false',
+  });
+
+  const agujaG = el('g', { class: 'ruleta__aguja' });
+  const yBase = -108;
+  const sombra = el('polygon', {
+    points: '-10,-118 10,-118 0,-98',
+    fill: 'var(--rojo)',
+    transform: 'translate(3 2)',
+  });
+  const aguja = el('polygon', { points: '-10,-118 10,-118 0,-98', fill: 'var(--tinta)' });
+  agujaG.appendChild(sombra);
+  agujaG.appendChild(aguja);
+
+  const marco = el('circle', {
+    cx: '0',
+    cy: '0',
+    r: String(RADIO + 6),
+    fill: 'none',
+    stroke: 'var(--tinta)',
+    'stroke-width': '6',
+    filter: 'url(#pulso-2)',
+  });
+
+  const cubo = el('circle', {
+    cx: '0',
+    cy: '0',
+    r: '18',
+    fill: 'var(--papel-claro)',
+    stroke: 'var(--tinta)',
+    'stroke-width': '3',
+  });
+
+  const grupoGira = el('g', { class: 'ruleta__gira' });
+
+  ORDEN.forEach((tipo, i) => {
+    const ini = i * GAJO;
+    const fin = ini + GAJO;
+    const gajo = el('g', { class: 'ruleta__gajo', 'data-tipo': tipo });
+    const pie = el('path', { d: sector(ini, fin), fill: PLANCHA[tipo], stroke: 'var(--tinta)', 'stroke-width': '3' });
+    gajo.appendChild(pie);
+
+    const centro = ini + GAJO / 2;
+    const rotuloG = el('g', { transform: `rotate(${centro})` });
+    const rotulo = el('text', {
+      x: '0',
+      y: '-70',
+      'text-anchor': 'middle',
+      'font-family': 'var(--f-versal)',
+      'font-size': '11',
+      fill: 'var(--tinta)',
+      'letter-spacing': '0.08em',
+    });
+    rotulo.textContent = ROTULOS[tipo].toUpperCase();
+    rotuloG.appendChild(rotulo);
+    gajo.appendChild(rotuloG);
+
+    const simG = el('g', { transform: `rotate(${centro}) translate(0 -42)` });
+    SIMBOLO[tipo](simG);
+    gajo.appendChild(simG);
+
+    grupoGira.appendChild(gajo);
+  });
+
+  for (let b = 0; b < 5; b++) {
+    const ang = b * GAJO;
+    const rad = ((ang - 90) * Math.PI) / 180;
+    const cx = (RADIO - 4) * Math.cos(rad);
+    const cy = (RADIO - 4) * Math.sin(rad);
+    grupoGira.appendChild(
+      el('circle', {
+        cx: String(cx),
+        cy: String(cy),
+        r: '5',
+        fill: 'var(--papel-claro)',
+        stroke: 'var(--tinta)',
+        'stroke-width': '2',
+      }),
+    );
+  }
+
+  svg.appendChild(grupoGira);
+  svg.appendChild(marco);
+  svg.appendChild(cubo);
+  svg.appendChild(agujaG);
+  raiz.replaceChildren(svg);
+
+  let angulo = 0;
+  let marcoAnim = 0;
+  let resolver: (() => void) | null = null;
+  let ultimaClavija = -1;
+  let inclinacion = 0;
+  let inclinacionFin = 0;
+
+  function aplicarAngulo(a: number): void {
+    angulo = a;
+    grupoGira.setAttribute('transform', `rotate(${a})`);
+  }
+
+  function quitarResaltado(): void {
+    grupoGira.classList.remove('ruleta__gira--resuelta');
+    ORDEN.forEach((tipo) => {
+      grupoGira.querySelector(`[data-tipo="${tipo}"]`)?.classList.remove('ruleta__gajo--elegido');
+    });
+  }
+
+  /** El gajo elegido queda impreso; los demás se apagan contra el papel (ver reto.css). */
+  function resaltar(indice: number): void {
+    quitarResaltado();
+    const tipo = ORDEN[indice];
+    grupoGira.querySelector(`[data-tipo="${tipo}"]`)?.classList.add('ruleta__gajo--elegido');
+    grupoGira.classList.add('ruleta__gira--resuelta');
+  }
+
+  // En reposo la aguja señala el centro de un gajo, nunca una frontera.
+  aplicarAngulo(-GAJO / 2);
+
+  function resolverSiHay(): void {
+    const r = resolver;
+    resolver = null;
+    cancelAnimationFrame(marcoAnim);
+    marcoAnim = 0;
+    r?.();
+  }
+
+  return {
+    rotuloDe(tipo: TipoReto): string {
+      return ROTULOS[tipo];
+    },
+
+    preparar(): void {
+      quitarResaltado();
+    },
+
+    detener(): void {
+      resolverSiHay();
+    },
+
+    girarHasta(tipo: TipoReto, instantaneo: boolean): Promise<void> {
+      this.detener();
+      const indice = indiceDe(tipo);
+      const reducido = instantaneo || movimientoReducido();
+
+      if (reducido) {
+        const fin = destinoAngulo(angulo, indice, 0.5);
+        aplicarAngulo(fin);
+        resaltar(indice);
+        inclinacion = 0;
+        agujaG.setAttribute('transform', `rotate(${inclinacion} 0 ${yBase})`);
+        return Promise.resolve();
+      }
+
+      return new Promise<void>((resolve) => {
+        resolver = resolve;
+
+        const t0 = performance.now();
+        const a0 = angulo;
+        const a1 = destinoAngulo(angulo, indice, Math.random());
+        ultimaClavija = Math.floor((a0 % 360) / GAJO);
+
+        const bucle = (now: number): void => {
+          if (!resolver) return;
+          const t = Math.min(1, (now - t0) / DURACION_MS);
+          const a = a0 + (a1 - a0) * ease(t);
+          aplicarAngulo(a);
+
+          const clavija = Math.floor((a % 360) / GAJO);
+          if (clavija !== ultimaClavija) {
+            ultimaClavija = clavija;
+            inclinacionFin = now + 150;
+            inclinacion = -16;
+          }
+          if (inclinacion !== 0) {
+            const f = Math.max(0, 1 - (inclinacionFin - now) / 150);
+            inclinacion = -16 * (1 - f);
+            agujaG.setAttribute('transform', `rotate(${inclinacion} 0 ${yBase})`);
+          }
+
+          if (t >= 1) {
+            aplicarAngulo(a1);
+            resaltar(indice);
+            inclinacion = 0;
+            agujaG.setAttribute('transform', '');
+            resolverSiHay();
+            return;
+          }
+          marcoAnim = requestAnimationFrame(bucle);
+        };
+        marcoAnim = requestAnimationFrame(bucle);
+      });
+    },
+  };
+}

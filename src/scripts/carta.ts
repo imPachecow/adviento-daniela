@@ -5,6 +5,7 @@
  */
 import { abrir as abrirSellada, type CartaLista } from '../lib/cifrado';
 import { movimientoReducido } from './imprenta';
+import { pintarSorpresa } from './sorpresas';
 
 const SALIDA = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
@@ -32,6 +33,7 @@ export function crearLectorCartas(dialogo: HTMLDialogElement, alCerrar: (dia: nu
   const titulo = q<HTMLElement>('[data-carta-titulo]');
   const saludo = q<HTMLElement>('[data-carta-saludo]');
   const cuerpo = q<HTMLElement>('[data-carta-cuerpo]');
+  const sorpresa = q<HTMLElement>('[data-carta-sorpresa]');
   const despedida = q<HTMLElement>('[data-carta-despedida]');
   const firma = q<HTMLElement>('[data-carta-firma]');
   const posdata = q<HTMLElement>('[data-carta-posdata]');
@@ -51,6 +53,8 @@ export function crearLectorCartas(dialogo: HTMLDialogElement, alCerrar: (dia: nu
         return p;
       }),
     );
+    sorpresa.hidden = !carta.sorpresa;
+    sorpresa.replaceChildren(...(carta.sorpresa ? [pintarSorpresa(carta.sorpresa, carta.dia)] : []));
     despedida.textContent = carta.despedida;
     firma.textContent = carta.firma;
     posdata.hidden = !carta.posdata;
@@ -142,6 +146,8 @@ export function crearLectorCartas(dialogo: HTMLDialogElement, alCerrar: (dia: nu
   });
   dialogo.addEventListener('close', () => {
     cerrando = false;
+    // Un reproductor oculto seguiría sonando: la sorpresa se desmonta al cerrar.
+    sorpresa.replaceChildren();
     const dia = diaAbierto;
     diaAbierto = 0;
     origen?.focus({ preventScroll: true });

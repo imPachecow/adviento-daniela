@@ -7,7 +7,8 @@
  *   &leidas=1-7,10         días tratados como leídos en esta sesión (sin escribir en localStorage)
  *   &abrir=9               abre el reto de ese día al cargar
  *   &reto=matematicas|cultura|memoria|atrapar|deslizante
- *   &empezar=1             salta la antesala
+ *   &empezar=1             salta la ruleta (giro instantáneo) y la antesala
+ *   &adelantar=9           como pulsar «¡Adelantarlo!» en esa viñeta (pide &hoy=)
  *   &carta=3               abre esa carta
  *   &aviso=fallo|tiempo|trampa
  *   &cartela=12            muestra la cartela de esa viñeta en boceto
@@ -24,6 +25,7 @@ export interface OpcionesDesarrollo {
   empezar: boolean;
   carta?: number;
   cartela?: number;
+  adelantar?: number;
   aviso?: AvisoForzado;
   sinGuardia: boolean;
   reloj?: 'ninguna' | 'memoria';
@@ -68,6 +70,8 @@ export function leerOpcionesDesarrollo(busqueda: string): OpcionesDesarrollo {
   if (carta !== undefined) opciones.carta = carta;
   const cartela = dia(p.get('cartela'));
   if (cartela !== undefined) opciones.cartela = cartela;
+  const adelantar = dia(p.get('adelantar'));
+  if (adelantar !== undefined) opciones.adelantar = adelantar;
 
   const reto = p.get('reto') as TipoForzado | null;
   if (reto && RETOS.includes(reto)) opciones.reto = reto;

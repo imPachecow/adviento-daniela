@@ -7,6 +7,13 @@
  * página, pero el sitio es estático y quien lea este archivo puede revertirlo.
  */
 
+import type { Sorpresa } from '../data/cartas';
+
+export type ClaseSpotify = 'track' | 'album' | 'playlist' | 'episode';
+
+/** La sorpresa ya preparada: la canción llega como clase e id de Spotify, el resto tal cual. */
+export type SorpresaLista = Exclude<Sorpresa, { tipo: 'cancion' }> | { tipo: 'cancion'; clase: ClaseSpotify; id: string };
+
 export interface CartaLista {
   dia: number;
   titulo: string;
@@ -15,6 +22,7 @@ export interface CartaLista {
   despedida: string;
   firma: string;
   posdata?: string;
+  sorpresa?: SorpresaLista;
 }
 
 const SAL = 0x5ca1ab1e;

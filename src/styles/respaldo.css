@@ -1,0 +1,59 @@
+/* Utilidad de respaldo en el pie: discreta, sin desbordar a 360px. */
+.respaldo {
+  margin-top: var(--e-4);
+  padding-top: var(--e-3);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.respaldo__texto {
+  margin: 0 0 var(--e-2);
+  font-family: var(--f-cuerpo);
+  font-size: var(--t-2);
+  line-height: 1.45;
+  color: var(--tinta-suave);
+}
+
+.respaldo__aviso {
+  margin: var(--e-2) 0 0;
+  font-family: var(--f-cuerpo);
+  font-size: var(--t-2);
+  line-height: 1.4;
+  color: var(--tinta);
+}
+
+.respaldo__aviso[hidden] {
+  display: none;
+}
+
+.respaldo__nota {
+  margin: var(--e-2) 0 0;
+  font-family: var(--f-versal);
+  font-size: var(--t-1);
+  letter-spacing: 0.03em;
+  color: var(--tinta-suave);
+}
+
+.respaldo__enlace {
+  margin-top: var(--e-2);
+  width: 100%;
+}
+
+.respaldo__enlace[hidden] {
+  display: none;
+}
+
+.respaldo__input {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: var(--e-1) var(--e-2);
+  border: var(--trazo-fino) solid var(--tinta);
+  border-radius: var(--radio);
+  background: var(--papel-claro);
+  color: var(--tinta);
+  font-family: var(--f-cuerpo);
+  font-size: var(--t-1);
+  line-height: 1.35;
+}
