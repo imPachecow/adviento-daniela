@@ -47,26 +47,23 @@ export const MARCADOR = '✎';
 export const SALUDO = 'Daniela:';
 
 /** Con qué termina cada carta, justo antes de la firma. */
-export const DESPEDIDA = '✎ Tu despedida,';
+export const DESPEDIDA = 'Te amo mucho demasido vida mia';
 
 /** Tu nombre, o como ella te diga. */
-export const FIRMA = '✎ Tu firma';
+export const FIRMA = 'Tu amorcitow';
 
 export const CARTAS: Carta[] = [
   {
     dia: 1,
-    titulo: '✎ Título de la carta del día 1',
-    texto: `
-✎ Escribe aquí la carta del día 1.
-
-Deja una línea en blanco para empezar otro párrafo.
+    titulo: 'Para el amor mio',
+    texto: ` Daniela, en este primer dia, quiero que sepas que primero, no importa que momento sea, te quiero oler la barriga, jeje, pero que, amor, te amo demasiado, te amo mucho demasiado, si pudiera volver a vivir mil vidad, en cada una de ellas le pediria al destino, vivir cada una contigo, porque no quiero un mundo en el que seas un recuerdo, quiero una eternidad en la que sigas siendo mi presente.
 `,
   },
   {
     dia: 2,
-    titulo: '✎ Título de la carta del día 2',
+    titulo: 'Esa mirada tuya...',
     texto: `
-✎ Escribe aquí la carta del día 2.
+Tus ojos me tienen muy enamorado amor mio, no solo porque son lindos, si no porquue cada vez que los miro, me pierdo en ellos, y me siento muy feliz, si algun dia alguien me pregunta donde encontré mi lugar, diria que lo encontré en ti, y tus ojos me guiaron a el..
 `,
   },
   {
