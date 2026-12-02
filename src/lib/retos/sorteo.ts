@@ -1,6 +1,7 @@
 /**
- * Sorteo del reto: un tipo al azar entre cinco (los gajos de la ruleta),
- * y nunca el mismo minijuego que en el intento anterior.
+ * Sorteo del reto: cada giro es independiente y cada uno de los cinco tipos
+ * (los gajos de la ruleta) sale con probabilidad 1/5, aunque repita el anterior.
+ * Dentro de matemáticas y cultura se evita repetir la variante o el tema previos.
  */
 import type { FuenteAzar, Pregunta } from '../tipos';
 import { elegir } from '../azar';
@@ -47,10 +48,7 @@ function esJuego(t: TipoReto): t is IdJuego {
 
 export function sortearReto(azar: FuenteAzar, historial: Historial): Reto {
   const anterior = rasgoDe(historial.ultimoReto);
-  const disponibles = TIPOS.filter(
-    (t) => !(esJuego(t) && anterior.categoria === 'minijuego' && t === anterior.rasgo),
-  );
-  const tipo = elegir(azar, disponibles);
+  const tipo = elegir(azar, TIPOS);
 
   if (esJuego(tipo)) {
     return { tipo: 'minijuego', id: `juego:${tipo}`, categoria: 'minijuego', juego: tipo };

@@ -109,14 +109,18 @@ Recarga la página después. El sitio no tiene botón de reinicio.
 
 Antes de cada intento, Daniela gira una ruleta de cinco gajos (Cuentas, Cultura, Memoria, Estrellas y La tira). El reto se sortea primero y la rueda gira hasta caer en él (`src/scripts/ruleta.ts`); los cinco tipos tienen la misma probabilidad. Las familias son:
 
-- **Matemáticas.** Ocho variantes de cálculo mental: suma, resta, multiplicación, división, porcentajes, secuencias, operaciones combinadas y número faltante. El tiempo va de 12 segundos (suma, resta, multiplicación, división y número faltante) a 15 segundos (secuencias), con 14 para porcentajes y operaciones combinadas.
+- **Matemáticas.** Ocho variantes de cálculo mental: suma, resta, multiplicación, división, porcentajes, secuencias, operaciones combinadas y número faltante. Las operaciones usan números de dos y tres cifras y opciones con los errores típicos (llevarse mal una cifra, ±1, ±10). El tiempo es de 12 segundos para multiplicación, 13 para suma, resta, división y número faltante, y 15 para porcentajes, secuencias y operaciones combinadas.
 - **Cultura general.** Preguntas de opción múltiple de un banco de 150 entradas en `src/data/trivia.ts`. Tiempo límite de 13 o 15 segundos según la longitud de la pregunta.
 - **Minijuegos en canvas.** Tres juegos, cada uno con su ficha en `src/lib/retos/juegos/`:
   - **Memoria de viñetas** (`memoria.ts`, 10 segundos): mira en qué orden se encienden las viñetas y repítelo. Los 10 segundos corren en la fase de respuesta, después de ver la secuencia.
   - **Lluvia de estrellas** (`atrapar.ts`, 18 segundos): atrapa 8 estrellas con la cesta. Cada mancha de tinta que caiga dentro te quita una.
   - **La tira desordenada** (`deslizante.ts`, 40 segundos): desliza las viñetas hasta que la tira quede en orden, del 1 al 8.
 
-El sorteo nunca repite el minijuego del intento anterior, ni la misma variante de matemáticas, ni el mismo tema de cultura general. Si el reto falla, se agota el tiempo o se abandona, la carta sigue cerrada. Se puede volver a intentar cuantas veces haga falta, y cada intento sortea un reto distinto.
+La ruleta es totalmente al azar: cada giro es independiente y cada gajo sale con probabilidad 1/5, así que el mismo tipo puede repetirse. Dentro de matemáticas no se repite la misma variante seguida, ni dentro de cultura el mismo tema. Si el reto falla, se agota el tiempo o se abandona, la carta sigue cerrada; se puede volver a girar cuantas veces haga falta.
+
+## Cierre por obras (hasta el 3 de diciembre a las 00:00)
+
+`src/components/Bloqueo.astro` tapa toda la página, por encima de la clave, con «Amor, estoy mejorando esto» y una cuenta atrás hasta `FIN_BLOQUEO_MS` (`src/lib/bloqueo.ts`: 00:00 del 3 de diciembre en Bogotá). Un script del `<head>` lo enciende antes de pintar y `src/scripts/bloqueo.ts` lo confirma con la hora de red, así que adelantar el reloj del dispositivo no lo abre. A esa hora se retira solo. En desarrollo no aparece salvo con `?bloqueo=1`. Para otro cierre, cambia `FIN_BLOQUEO_MS`.
 
 Mientras hay un reto en curso, `src/lib/guardia.ts` vigila lo siguiente:
 

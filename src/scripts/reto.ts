@@ -62,17 +62,17 @@ const AVISOS: Record<TipoAviso, { onomatopeya: string; titulo: string; motivo: s
   fallo: {
     onomatopeya: '¡PLAF!',
     titulo: '¡Uy! Esa no era.',
-    motivo: 'La carta se hizo la difícil esta vez. Otro reto te espera, y será distinto.',
+    motivo: 'La carta se hizo la difícil esta vez. Vuelve a girar: la ruleta decide el siguiente.',
   },
   tiempo: {
     onomatopeya: '¡RIIIN!',
     titulo: '¡Se acabó el tiempo!',
-    motivo: 'El reloj ganó esta ronda. Prueba con otro reto: nunca se repite el anterior.',
+    motivo: 'El reloj ganó esta ronda. Vuelve a girar la ruleta y prueba otra vez.',
   },
   abandono: {
     onomatopeya: '¡FIUU!',
     titulo: 'Reto abandonado.',
-    motivo: 'Tranquila, la carta sigue aquí. Cuando quieras, sortea otro reto.',
+    motivo: 'Tranquila, la carta sigue aquí. Cuando quieras, vuelve a girar la ruleta.',
   },
   trampa: {
     onomatopeya: '¡ZAS!',
