@@ -139,7 +139,7 @@ Antes del primer despliegue, en el repositorio de GitHub ve a **Settings → Pag
 
 La URL del sitio depende de `astro.config.mjs`:
 
-- `site`: `https://mrkassas.github.io`
+- `site`: `https://impachecow.github.io`
 - `base`: `/adviento-daniela`
 
 Si cambia el usuario de GitHub o el nombre del repositorio, actualiza estas dos constantes. Usa `base: '/'` si se publica en un dominio propio o en un repositorio `<usuario>.github.io`.

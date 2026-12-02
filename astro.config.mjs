@@ -7,7 +7,7 @@ import { defineConfig } from 'astro/config';
  *   - `site`: https://<tu-usuario>.github.io   (en minúsculas)
  *   - `base`: '/<nombre-del-repositorio>'      ('/' si usas dominio propio o un repo <usuario>.github.io)
  */
-const SITIO = 'https://mrkassas.github.io';
+const SITIO = 'https://impachecow.github.io';
 const BASE = '/adviento-daniela';
 
 export default defineConfig({
