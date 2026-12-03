@@ -12,13 +12,20 @@
         <p class="novedades__rotulo">Gira la ruleta</p>
         <div class="novedades__dibujo novedades__dibujo--ruleta" aria-hidden="true">
           <svg viewBox="-112 -128 224 240" role="presentation">
+            <defs>
+              <pattern id="nov-trama-puntos" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="6" height="6" fill="var(--amarillo)" />
+                <circle cx="3" cy="3" r="1.1" fill="var(--tinta)" />
+              </pattern>
+            </defs>
             <g filter="url(#pulso-2)">
-              <path d="M 0 0 L 0.00 -100.00 A 100 100 0 0 1 86.60 -50.00 Z" fill="var(--amarillo)" stroke="var(--tinta)" stroke-width="3" />
-              <path d="M 0 0 L 86.60 -50.00 A 100 100 0 0 1 86.60 50.00 Z" fill="var(--naranja)" stroke="var(--tinta)" stroke-width="3" />
-              <path d="M 0 0 L 86.60 50.00 A 100 100 0 0 1 0.00 100.00 Z" fill="var(--cian)" stroke="var(--tinta)" stroke-width="3" />
-              <path d="M 0 0 L 0.00 100.00 A 100 100 0 0 1 -86.60 50.00 Z" fill="var(--rojo)" stroke="var(--tinta)" stroke-width="3" />
-              <path d="M 0 0 L -86.60 50.00 A 100 100 0 0 1 -86.60 -50.00 Z" fill="var(--verde)" stroke="var(--tinta)" stroke-width="3" />
-              <path d="M 0 0 L -86.60 -50.00 A 100 100 0 0 1 0.00 -100.00 Z" fill="var(--azul-noche)" stroke="var(--tinta)" stroke-width="3" />
+              <path d="M 0 0 L 0.00 -100.00 A 100 100 0 0 1 78.18 -62.35 Z" fill="var(--amarillo)" stroke="var(--tinta)" stroke-width="3" />
+              <path d="M 0 0 L 78.18 -62.35 A 100 100 0 0 1 97.49 22.25 Z" fill="var(--naranja)" stroke="var(--tinta)" stroke-width="3" />
+              <path d="M 0 0 L 97.49 22.25 A 100 100 0 0 1 43.39 90.10 Z" fill="var(--cian)" stroke="var(--tinta)" stroke-width="3" />
+              <path d="M 0 0 L 43.39 90.10 A 100 100 0 0 1 -43.39 90.10 Z" fill="var(--rojo)" stroke="var(--tinta)" stroke-width="3" />
+              <path d="M 0 0 L -43.39 90.10 A 100 100 0 0 1 -97.49 22.25 Z" fill="var(--verde)" stroke="var(--tinta)" stroke-width="3" />
+              <path d="M 0 0 L -97.49 22.25 A 100 100 0 0 1 -78.18 -62.35 Z" fill="var(--azul-noche)" stroke="var(--tinta)" stroke-width="3" />
+              <path d="M 0 0 L -78.18 -62.35 A 100 100 0 0 1 -0.00 -100.00 Z" fill="url(#nov-trama-puntos)" stroke="var(--tinta)" stroke-width="3" />
             </g>
             <circle cx="0" cy="0" r="106" fill="none" stroke="var(--tinta)" stroke-width="6" />
             <polygon points="-10,-118 10,-118 0,-98" fill="var(--rojo)" transform="translate(3 2)" />
@@ -26,7 +33,7 @@
             <circle cx="0" cy="0" r="18" fill="var(--papel-claro)" stroke="var(--tinta)" stroke-width="3" />
           </svg>
         </div>
-        <p class="novedades__globo">Antes de cada reto, la ruleta decide cual te toca. ¡Y hay un juego nuevo: Parejas!</p>
+        <p class="novedades__globo">Antes de cada reto, la ruleta decide cuál te toca. ¡Y hay dos juegos nuevos: Parejas y Une los puntos!</p>
       </article>
 
       <article class="novedades__panel" data-novedades-panel>

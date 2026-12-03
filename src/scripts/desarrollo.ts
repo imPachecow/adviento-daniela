@@ -6,7 +6,7 @@
  *   ?hoy=2026-12-09        mediodía de ese día en Bogotá, como hora verificada
  *   &leidas=1-7,10         días tratados como leídos en esta sesión (sin escribir en localStorage)
  *   &abrir=9               abre el reto de ese día al cargar
- *   &reto=matematicas|cultura|memoria|atrapar|deslizante|parejas
+ *   &reto=matematicas|cultura|memoria|atrapar|deslizante|parejas|puntos
  *   &empezar=1             salta la ruleta (giro instantáneo) y la antesala
  *   &adelantar=9           como pulsar «¡Adelantarlo!» en esa viñeta (pide &hoy=)
  *   &carta=3               abre esa carta
@@ -31,7 +31,7 @@ export interface OpcionesDesarrollo {
   reloj?: 'ninguna' | 'memoria';
 }
 
-const RETOS: readonly TipoForzado[] = ['matematicas', 'cultura', 'memoria', 'atrapar', 'deslizante', 'parejas'];
+const RETOS: readonly TipoForzado[] = ['matematicas', 'cultura', 'memoria', 'atrapar', 'deslizante', 'parejas', 'puntos'];
 const AVISOS: readonly AvisoForzado[] = ['fallo', 'tiempo', 'trampa'];
 
 function dia(valor: string | null): number | undefined {

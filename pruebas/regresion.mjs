@@ -1,0 +1,630 @@
+// Pruebas de regresión de los flujos críticos del calendario. Se corren con `npm run prueba`
+// antes de cada publicación: compila, sirve dist/ con `astro preview`, usa el servidor de
+// desarrollo para los parámetros ?hoy=…, y conduce Chrome con puppeteer-core.
+import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import puppeteer from 'puppeteer-core';
+
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
+const BASE = '/adviento-daniela/';
+
+/** Servidor que Astro ya tiene registrado para este proyecto (.astro/dev.json o preview.json), si lo hay. */
+function servidorDelProyecto(comando) {
+  try {
+    return new URL(BASE, JSON.parse(readFileSync(join(RAIZ, `.astro/${comando}.json`), 'utf8')).url).href;
+  } catch {
+    return null;
+  }
+}
+
+const DEV = process.env.PRUEBA_DEV ?? servidorDelProyecto('dev') ?? `http://127.0.0.1:4325${BASE}`;
+const PUERTO_PROD = 4347;
+// Astro admite un solo `astro preview` por proyecto: si ya hay uno, se reutiliza (relee dist/ en cada petición).
+let PROD = `http://127.0.0.1:${PUERTO_PROD}${BASE}`;
+const CHROME = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const ASTRO = join(RAIZ, 'node_modules/astro/bin/astro.mjs');
+const MOVIL = { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 };
+const ESCRITORIO = { width: 1280, height: 800 };
+const PROGRESO = 'adviento-daniela:progreso:v1';
+const SIN_NOVEDADES = { 'adviento-daniela:novedades:v1': '1' }; // la tira de novedades es modal y taparía los toques
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+class Omitida extends Error {}
+function afirmar(condicion, mensaje) {
+  if (!condicion) throw new Error(mensaje);
+}
+
+// ── Procesos (sin shell: en Windows, matar el shell dejaría vivo el servidor) ─────────
+const hijos = [];
+function lanzarAstro(args) {
+  const h = spawn(process.execPath, [ASTRO, ...args], { cwd: RAIZ, stdio: ['ignore', 'pipe', 'pipe'] });
+  let salida = '';
+  h.stdout.on('data', (d) => (salida += d));
+  h.stderr.on('data', (d) => (salida += d));
+  h.salida = () => salida;
+  hijos.push(h);
+  return h;
+}
+function apagarHijos() {
+  for (const h of hijos) if (h.exitCode === null) h.kill();
+}
+process.on('SIGINT', () => {
+  apagarHijos();
+  process.exit(130);
+});
+
+async function responde(url) {
+  try {
+    return (await fetch(url, { signal: AbortSignal.timeout(3000) })).ok;
+  } catch {
+    return false;
+  }
+}
+
+async function esperarServidor(url, h, ms = 60000) {
+  const fin = Date.now() + ms;
+  while (Date.now() < fin) {
+    if (await responde(url)) return;
+    if (h.exitCode !== null) throw new Error(`el servidor se cerró:\n${h.salida().slice(-1500)}`);
+    await dormir(300);
+  }
+  throw new Error(`${url} no respondió en ${ms / 1000} s`);
+}
+
+function compilar() {
+  const h = lanzarAstro(['build']);
+  return new Promise((r) => h.on('exit', (codigo) => r({ ok: codigo === 0, salida: h.salida() })));
+}
+
+// ── Utilidades de página ──────────────────────────────────────────────────────
+const diagnostico = (p) =>
+  p
+    .evaluate(() => {
+      const reto = document.querySelector('[data-reto]');
+      return JSON.stringify({
+        url: location.href,
+        acceso: document.documentElement.dataset.acceso,
+        bloqueo: document.documentElement.dataset.bloqueo ?? null,
+        reloj: document.querySelector('.fechario')?.dataset.reloj,
+        reto: reto?.open ? reto.dataset.fase : 'cerrado',
+        serie: document.querySelector('[data-serie-texto]')?.textContent || null,
+        carta: Boolean(document.querySelector('[data-carta]')?.open),
+      });
+    })
+    .catch(() => '(página no disponible)');
+
+async function esperar(p, fn, mensaje, { args = [], ms = 15000 } = {}) {
+  try {
+    return await p.waitForFunction(fn, { timeout: ms, polling: 50 }, ...args);
+  } catch (e) {
+    if (e?.name !== 'TimeoutError') throw e;
+    throw new Error(`${mensaje} (tras ${ms / 1000} s; estado: ${await diagnostico(p)})`);
+  }
+}
+
+async function clic(p, selector) {
+  try {
+    await p.locator(selector).setTimeout(15000).click();
+  } catch (e) {
+    if (e?.name !== 'TimeoutError') throw e;
+    throw new Error(`no se pudo pulsar ${selector} (estado: ${await diagnostico(p)})`);
+  }
+}
+
+/** Escribe claves en localStorage del origen antes de cargar la página de verdad. */
+async function sembrar(p, base, datos) {
+  await p.goto(base + 'favicon.svg');
+  await p.evaluate((d) => {
+    for (const [k, v] of Object.entries(d)) localStorage.setItem(k, v);
+  }, datos);
+}
+
+async function abrirPlana(p, url) {
+  await p.goto(url, { waitUntil: 'load', timeout: 60000 });
+  await esperar(
+    p,
+    () => document.querySelector('.fechario')?.dataset.reloj === 'verificado' && document.querySelector('.vineta')?.dataset.estado,
+    'la plana no terminó de arrancar con hora verificada',
+    { ms: 30000 },
+  );
+}
+
+const estados = (p, dias) => p.evaluate((ds) => ds.map((d) => document.getElementById(`vineta-${d}`)?.dataset.estado), dias);
+const progresoGuardado = (p) => p.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? 'null'), PROGRESO);
+
+async function girar(p) {
+  await esperar(
+    p,
+    () => {
+      const d = document.querySelector('[data-reto]');
+      const b = d?.querySelector('[data-accion="girar"]');
+      return d?.open && d.dataset.fase === 'ruleta' && b && !b.hidden && !b.disabled;
+    },
+    'la ruleta no quedó lista para girar',
+  );
+  await clic(p, '[data-accion="girar"]');
+  await esperar(p, () => !document.querySelector('[data-ruleta-resultado]').hidden, 'la ruleta no anunció ningún reto');
+}
+
+async function empezarReto(p) {
+  await esperar(
+    p,
+    () => {
+      const d = document.querySelector('[data-reto]');
+      return d.dataset.fase === 'antesala' && !d.querySelector('[data-accion="empezar"]').disabled;
+    },
+    'la antesala no habilitó «¡Empezar!»',
+    { ms: 20000 },
+  );
+  await clic(p, '[data-accion="empezar"]');
+  await esperar(p, () => document.querySelector('[data-reto]').dataset.fase === 'curso', 'el reto no empezó');
+}
+
+async function empezarYGanar(p) {
+  await empezarReto(p);
+  await p.evaluate(() => window.__ganarReto());
+}
+
+/** Qué gajo queda bajo la aguja (arriba, 0°) según el ángulo de .ruleta__gira y el centro de cada gajo. */
+function leerRuleta() {
+  const angulo = (t) => Number(/rotate\(\s*(-?[\d.e+-]+)/.exec(t ?? '')?.[1]);
+  const gira = document.querySelector('.ruleta__gira');
+  const a = angulo(gira.getAttribute('transform'));
+  const gajos = [...gira.querySelectorAll('.ruleta__gajo')];
+  const ancho = 360 / gajos.length;
+  const bajo = ((-a % 360) + 360) % 360; // ángulo de la rueda que la rotación lleva hasta la aguja
+  let bajoAguja = null;
+  let margen = -1;
+  // El gajo elegido se reordena en el DOM: el centro se lee de su propia rotación, no de su posición.
+  for (const g of gajos) {
+    const centro = angulo(g.querySelector('g[transform^="rotate("]')?.getAttribute('transform'));
+    const distancia = Math.abs(((bajo - centro + 540) % 360) - 180);
+    if (distancia < ancho / 2) {
+      bajoAguja = g.dataset.tipo;
+      margen = ancho / 2 - distancia;
+    }
+  }
+  return {
+    a: Math.round(a * 10) / 10,
+    n: gajos.length,
+    bajoAguja,
+    margen: Math.round(margen * 10) / 10,
+    elegidos: [...gira.querySelectorAll('.ruleta__gajo--elegido')].map((g) => g.dataset.tipo),
+    anunciado: document.querySelector('[data-ruleta-resultado]').dataset.tipo ?? null,
+  };
+}
+
+function archivosDist() {
+  const dist = join(RAIZ, 'dist');
+  return readdirSync(dist, { recursive: true })
+    .map(String)
+    .filter((f) => /\.(html|js|mjs)$/.test(f))
+    .map((f) => join(dist, f));
+}
+
+/** La clave no se escribe en el repositorio (es público): se deduce del resumen publicado. */
+function fechaDeClave(resumen) {
+  for (let mes = 1; mes <= 12; mes++) {
+    for (let dia = 1; dia <= 31; dia++) {
+      const dm = `${String(dia).padStart(2, '0')}-${String(mes).padStart(2, '0')}`;
+      if (createHash('sha256').update(`adviento-daniela:${dm}`).digest('hex') === resumen) return { dia, mes };
+    }
+  }
+  return null;
+}
+
+const leerCuenta = (p) =>
+  p.$eval('[data-bloqueo-reloj]', (r) => ['h', 'm', 's'].map((k) => r.querySelector(`[data-bloqueo-${k}]`).textContent).join(':'));
+const aSegundos = (hms) => hms.split(':').reduce((t, x) => t * 60 + Number(x), 0);
+function cuentaCuerda(cuenta, fin) {
+  const esperado = Math.max(0, (fin - Date.now()) / 1000);
+  return /^\d{2}:[0-5]\d:[0-5]\d$/.test(cuenta) && Math.abs(aSegundos(cuenta) - esperado) < 120;
+}
+
+// ── Pruebas ───────────────────────────────────────────────────────────────────
+async function progresoAntiguo(t) {
+  const p = await t.pagina();
+  const antiguo = { abiertos: [1, 2], vistos: ['juego:memoria'], ultimoReto: 'juego:memoria', intentos: { 2: 1 } };
+  await sembrar(p, DEV, { [PROGRESO]: JSON.stringify(antiguo) });
+  await abrirPlana(p, `${DEV}?hoy=2026-12-03`);
+  const [e1, e2, e3] = await estados(p, [1, 2, 3]);
+  afirmar(e1 === 'leida' && e2 === 'leida', `con el progreso antiguo, las viñetas 1 y 2 están «${e1}» y «${e2}», no «leida»`);
+  afirmar(e3 === 'hoy', `la viñeta 3 está «${e3}», no «hoy»`);
+  const r = await p.evaluate((k) => ({ principal: localStorage.getItem(k), copia: localStorage.getItem(`${k}:copia`) }), PROGRESO);
+  afirmar(r.copia !== null, 'no se creó la copia espejo «…:v1:copia»');
+  const copia = JSON.parse(r.copia);
+  const principal = JSON.parse(r.principal);
+  afirmar(String(copia.abiertos) === '1,2', `la copia no conserva los días abiertos: ${r.copia}`);
+  afirmar(String(principal.abiertos) === '1,2' && principal.intentos?.['2'] === 1, `el guardado principal cambió: ${r.principal}`);
+  return 'viñetas 1–2 leídas, 3 hoy; copia espejo creada';
+}
+
+async function ruletaCae(t, viewport) {
+  const p = await t.pagina(viewport);
+  await sembrar(p, DEV, SIN_NOVEDADES);
+  await abrirPlana(p, `${DEV}?hoy=2026-12-03&abrir=3&singuardia=1`);
+  const giros = [];
+  for (let i = 1; i <= 5; i++) {
+    if (i > 1) {
+      await clic(p, 'section[data-solo="antesala"] [data-accion="cerrar"]');
+      await esperar(p, () => !document.querySelector('[data-reto]').open, '«Ahora no» no cerró el reto');
+      await clic(p, '#vineta-3');
+    }
+    await girar(p);
+    const g = await p.evaluate(leerRuleta);
+    giros.push(g);
+    afirmar(g.elegidos.length === 1, `giro ${i}: hay ${g.elegidos.length} gajos marcados como elegidos`);
+    afirmar(
+      g.bajoAguja !== null && g.bajoAguja === g.elegidos[0] && g.elegidos[0] === g.anunciado,
+      `giro ${i}: la aguja señala «${g.bajoAguja}», el gajo elegido es «${g.elegidos[0]}» y se anunció «${g.anunciado}» (rotate(${g.a}), ${g.n} gajos)`,
+    );
+  }
+  await empezarYGanar(p);
+  await esperar(p, () => document.querySelector('[data-carta]')?.open, 'tras ganar, la carta del día 3 no se abrió', { ms: 20000 });
+  const fin = await p.evaluate(() => ({
+    estado: document.getElementById('vineta-3').dataset.estado,
+    titulo: document.querySelector('[data-carta-titulo]').textContent.trim(),
+  }));
+  afirmar(fin.estado === 'leida', `tras ganar, la viñeta 3 está «${fin.estado}»`);
+  afirmar(fin.titulo, 'la carta del día 3 se abrió sin título');
+  afirmar((await progresoGuardado(p))?.abiertos?.includes(3), 'el día 3 no quedó guardado como abierto');
+  const margen = Math.min(...giros.map((g) => g.margen));
+  return `5 giros (${giros.map((g) => g.elegidos[0]).join(', ')}), margen mínimo ${margen}°; carta 3 abierta`;
+}
+
+async function serieAdelantar(t) {
+  const quitarPorEscribir = () =>
+    new MutationObserver((_, o) => {
+      const n = document.getElementById('cartas-selladas');
+      if (!n) return;
+      n.removeAttribute('data-por-escribir');
+      o.disconnect();
+    }).observe(document, { childList: true, subtree: true });
+  const serieTexto = (p) => p.$eval('[data-serie-texto]', (e) => e.textContent);
+  const enRuleta = (texto) =>
+    document.querySelector('[data-reto]').dataset.fase === 'ruleta' && document.querySelector('[data-serie-texto]').textContent.includes(texto);
+
+  async function abrirSerie() {
+    const p = await t.pagina();
+    await p.evaluateOnNewDocument(quitarPorEscribir);
+    await sembrar(p, DEV, SIN_NOVEDADES);
+    await abrirPlana(p, `${DEV}?hoy=2026-12-03&singuardia=1&adelantar=4`);
+    afirmar(
+      await p.evaluate(() => !document.getElementById('cartas-selladas').hasAttribute('data-por-escribir')),
+      'preparación de la prueba: no se pudo quitar data-por-escribir',
+    );
+    await esperar(
+      p,
+      () => document.querySelector('[data-reto]').open && /Reto 1 de \d+/.test(document.querySelector('[data-serie-texto]').textContent),
+      'no se abrió la serie para adelantar el día 4 (sin marcador «Reto 1 de N»)',
+    );
+    const texto = await serieTexto(p);
+    afirmar(texto.includes('Reto 1 de 2'), `adelantar un día debería pedir 2 retos (README), el marcador dice «${texto}»`);
+    return p;
+  }
+
+  // Serie completa: dos victorias seguidas.
+  const p = await abrirSerie();
+  await girar(p);
+  await empezarYGanar(p);
+  await esperar(p, enRuleta, 'tras el primer reto ganado, la serie no pasó a «Reto 2 de 2»', { args: ['Reto 2 de 2'] });
+  await girar(p);
+  // «¡ADELANTADO!» dura ~160 ms antes de «¡Lo lograste!»: se registra cada texto que aparece.
+  await p.evaluate(() => {
+    const exito = document.querySelector('[data-exito]');
+    window.__textosExito = [];
+    new MutationObserver(() => window.__textosExito.push(exito.textContent)).observe(exito, { childList: true, characterData: true, subtree: true });
+  });
+  await empezarYGanar(p);
+  await esperar(p, () => document.getElementById('vineta-4').dataset.estado === 'leida', 'tras ganar la serie, el día 4 no quedó «leida»', { ms: 20000 });
+  const textos = await p.evaluate(() => window.__textosExito);
+  afirmar(textos.includes('¡ADELANTADO!'), `no apareció «¡ADELANTADO!» (textos: ${textos.join(' → ') || 'ninguno'})`);
+  afirmar((await progresoGuardado(p))?.abiertos?.includes(4), 'el día 4 adelantado no quedó guardado');
+
+  // Serie abandonada en el segundo reto: marcador «Llegaste al reto 2 de 2» y vuelta a empezar.
+  const q = await abrirSerie();
+  await girar(q);
+  await empezarYGanar(q);
+  await esperar(q, enRuleta, 'la segunda serie no pasó a «Reto 2 de 2»', { args: ['Reto 2 de 2'] });
+  await girar(q);
+  await empezarReto(q);
+  await clic(q, '[data-accion="abandonar"]');
+  await esperar(q, () => document.querySelector('[data-reto]').dataset.fase === 'aviso', '«Abandonar» no mostró el aviso');
+  const aviso = await q.evaluate(() => ({
+    serie: document.querySelector('[data-serie-texto]').textContent,
+    motivo: document.querySelector('[data-aviso-motivo]').textContent,
+  }));
+  afirmar(aviso.serie.includes('Llegaste al reto 2 de 2'), `al abandonar, el marcador dice «${aviso.serie}»`);
+  afirmar(aviso.motivo.includes('La serie empieza de nuevo'), `el aviso no dice que la serie se reinicia: «${aviso.motivo}»`);
+  await clic(q, '[data-accion="otro"]');
+  await esperar(q, enRuleta, '«Otro reto» no reinició la serie en «Reto 1 de 2»', { args: ['Reto 1 de 2'] });
+  const [estado4] = await estados(q, [4]);
+  afirmar(estado4 === 'boceto', `tras abandonar, el día 4 está «${estado4}»`);
+  const intentos = (await progresoGuardado(q))?.intentos?.['4'];
+  afirmar(intentos === 1, `el abandono debería contar 1 intento fallido del día 4, cuenta ${intentos}`);
+  return 'serie 2/2 ganada → ¡ADELANTADO! y día 4 leído; abandono en 2/2 → «Llegaste al reto 2 de 2» y vuelve a 1/2';
+}
+
+async function sinAdelantarPorEscribir(t) {
+  const p = await t.pagina();
+  await sembrar(p, DEV, SIN_NOVEDADES);
+  await abrirPlana(p, `${DEV}?hoy=2026-12-03`);
+  const dias = await p.evaluate(() =>
+    (document.getElementById('cartas-selladas')?.dataset.porEscribir ?? '')
+      .split(',')
+      .map(Number)
+      .filter((d) => d > 0 && document.getElementById(`vineta-${d}`)?.dataset.estado === 'boceto'),
+  );
+  if (!dias.length) throw new Omitida('no hay días por escribir en boceto: nada que comprobar');
+  for (const d of dias) {
+    await clic(p, `#vineta-${d}`);
+    await esperar(
+      p,
+      (d) => {
+        const c = document.querySelector('[data-cartela]');
+        return !c.hidden && c.querySelector('[data-cartela-principal]').textContent.includes(`el ${d} de diciembre`);
+      },
+      `la cartela del día ${d} no apareció`,
+      { args: [d] },
+    );
+    const visible = await p.$eval('[data-cartela]', (c) => c.innerText);
+    afirmar(!visible.includes('Adelantarlo'), `el día ${d} está por escribir y aun así ofrece «¡Adelantarlo!»`);
+    afirmar(visible.includes('se está dibujando'), `el día ${d} no explica que la viñeta se está dibujando: «${visible.trim()}»`);
+    await p.keyboard.press('Escape'); // que la cartela no tape la viñeta siguiente
+  }
+  return `${dias.length} días por escribir (${dias[0]}–${dias.at(-1)}): ninguno ofrece «¡Adelantarlo!»`;
+}
+
+async function enlaceRespaldo(t) {
+  const a = await t.pagina();
+  await abrirPlana(a, `${DEV}?hoy=2026-12-03`);
+  const codigo = await a.evaluate(async () => {
+    const P = await import('/adviento-daniela/src/lib/progreso.ts');
+    const R = await import('/adviento-daniela/src/lib/respaldo.ts');
+    P.marcarAbierto(1);
+    P.marcarAbierto(2);
+    P.marcarAbierto(3);
+    P.registrarIntentoFallido(2);
+    return R.codificarRespaldo(P.leerProgreso());
+  });
+  afirmar(typeof codigo === 'string' && codigo.startsWith('r1.'), `código de respaldo inesperado: ${codigo}`);
+
+  const b = await t.pagina();
+  await abrirPlana(b, `${DEV}?hoy=2026-12-03#respaldo=${encodeURIComponent(codigo)}`);
+  const r = await b.evaluate(() => {
+    const banner = document.getElementById('respaldo-tope');
+    return { hash: location.hash, search: location.search, banner: banner && !banner.hidden ? banner.innerText : null };
+  });
+  const e = await estados(b, [1, 2, 3, 4]);
+  afirmar(String(e.slice(0, 3)) === 'leida,leida,leida', `tras abrir el enlace, las viñetas 1–3 están ${e.slice(0, 3).join(', ')}`);
+  afirmar(e[3] === 'boceto', `la viñeta 4 debería seguir en boceto, está «${e[3]}»`);
+  afirmar(r.hash === '', `el enlace no se quitó de la barra de direcciones: ${r.hash.slice(0, 40)}…`);
+  afirmar(r.search === '?hoy=2026-12-03', `al quitar el enlace se perdió la búsqueda: «${r.search}»`);
+  afirmar(r.banner?.includes('3 cartas'), `el aviso de recuperación no apareció o no dice «3 cartas»: ${r.banner}`);
+  const guardado = await progresoGuardado(b);
+  afirmar(String(guardado?.abiertos) === '1,2,3' && guardado.intentos?.['2'] === 1, `progreso guardado tras restaurar: ${JSON.stringify(guardado)}`);
+  return 'días 1–3 restaurados, enlace limpiado y aviso «3 cartas» visible';
+}
+
+async function clave(t, dist) {
+  const fin = Number(/FIN_BLOQUEO_MS = (\d+)/.exec(dist)?.[1]);
+  afirmar(Number.isFinite(fin), 'no encontré FIN_BLOQUEO_MS en dist/index.html');
+  if (Math.abs(fin - Date.now()) < 60000) throw new Omitida('a menos de un minuto del fin del cierre por obras: vuelve a correrla');
+  const p = await t.pagina();
+  await p.goto(PROD, { waitUntil: 'load' });
+  return Date.now() < fin ? cierre(t, p, fin) : puerta(p, dist);
+}
+
+async function cierre(t, p, fin) {
+  await esperar(p, () => document.documentElement.dataset.bloqueo === 'activo', 'antes del fin del cierre por obras, la pantalla no está cerrada');
+  const tapa = await p.evaluate(() => Boolean(document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('[data-bloqueo-pantalla]')));
+  afirmar(tapa, 'el cierre está activo pero no tapa la página');
+  await esperar(p, () => /^\d{2}$/.test(document.querySelector('[data-bloqueo-s]').textContent), 'la cuenta atrás no arrancó');
+  const cuenta = await leerCuenta(p);
+  afirmar(cuentaCuerda(cuenta, fin), `cuenta atrás «${cuenta}» no cuadra con el fin real del cierre`);
+
+  // Reloj del dispositivo adelantado más allá del fin: la hora de red debe volver a cerrar.
+  const q = await t.pagina();
+  await q.evaluateOnNewDocument((fin) => {
+    const real = Date.now.bind(Date);
+    const salto = fin - real() + 3600e3;
+    Date.now = () => real() + salto;
+  }, fin);
+  await q.goto(PROD, { waitUntil: 'load' });
+  try {
+    await esperar(q, () => document.documentElement.dataset.bloqueo === 'activo', 'con el reloj adelantado el cierre no volvió', { ms: 10000 });
+  } catch (e) {
+    const reloj = await q.evaluate(() => document.querySelector('.fechario')?.dataset.reloj);
+    if (reloj !== 'verificado') throw new Omitida(`sin hora de red (reloj «${reloj}»): no se puede comprobar el reloj adelantado`);
+    throw e;
+  }
+  await dormir(4000);
+  const sigue = await q.evaluate(() => document.documentElement.dataset.bloqueo === 'activo');
+  afirmar(sigue, 'con el reloj adelantado el cierre se abrió tras la consulta de red');
+  const cuentaFalsa = await leerCuenta(q);
+  afirmar(cuentaCuerda(cuentaFalsa, fin), `con el reloj adelantado la cuenta atrás muestra «${cuentaFalsa}»: no usa la hora de red`);
+  return `rama CIERRE (activo hasta ${new Date(fin).toISOString()}): tapa la página, cuenta ${cuenta}; con Date.now adelantado sigue cerrado (${cuentaFalsa})`;
+}
+
+async function puerta(p, dist) {
+  const resumen = /RESUMEN_ACCESO = "([0-9a-f]{64})"/.exec(dist)?.[1];
+  afirmar(resumen, 'no encontré RESUMEN_ACCESO en dist/index.html');
+  const fecha = fechaDeClave(resumen);
+  afirmar(fecha, 'RESUMEN_ACCESO no corresponde a ninguna fecha: nadie podría entrar');
+  const inicio = await p.evaluate(() => {
+    const pantalla = document.querySelector('[data-acceso-pantalla]');
+    return {
+      acceso: document.documentElement.dataset.acceso,
+      bloqueo: document.documentElement.dataset.bloqueo ?? null,
+      visible: Boolean(pantalla && pantalla.getBoundingClientRect().height > 0 && getComputedStyle(pantalla).display !== 'none'),
+      inerte: document.querySelector('.plana').inert,
+    };
+  });
+  afirmar(inicio.bloqueo === null, `pasado el fin del cierre, html sigue con data-bloqueo="${inicio.bloqueo}"`);
+  afirmar(inicio.acceso === 'cerrado' && inicio.visible && inicio.inerte, `sin ficha guardada no se pide la clave: ${JSON.stringify(inicio)}`);
+
+  const escribir = async (texto) => {
+    await p.$eval('#acceso-clave', (c) => (c.value = ''));
+    await p.type('#acceso-clave', texto);
+    await p.keyboard.press('Enter');
+  };
+  const otroDia = fecha.dia < 28 ? fecha.dia + 1 : fecha.dia - 1;
+  await escribir(`${otroDia} de ${MESES[fecha.mes - 1]}`);
+  await esperar(p, () => !document.querySelector('[data-acceso-error]').hidden, 'una fecha equivocada no mostró el error');
+  afirmar((await p.evaluate(() => document.documentElement.dataset.acceso)) === 'cerrado', 'una fecha equivocada abrió el calendario');
+
+  await escribir(`${String(fecha.dia).padStart(2, '0')}/${String(fecha.mes).padStart(2, '0')}`);
+  await esperar(
+    p,
+    () => document.documentElement.dataset.acceso === 'abierto' && !document.querySelector('[data-acceso-pantalla]'),
+    'la fecha correcta en formato dd/mm no abrió el calendario',
+    { ms: 8000 },
+  );
+  afirmar(!(await p.evaluate(() => document.querySelector('.plana').inert)), 'tras entrar, la plana sigue inerte');
+
+  await p.reload({ waitUntil: 'load' });
+  const otraVez = await p.evaluate(() => {
+    const pantalla = document.querySelector('[data-acceso-pantalla]');
+    return {
+      acceso: document.documentElement.dataset.acceso,
+      visible: Boolean(pantalla && pantalla.getBoundingClientRect().height > 0 && getComputedStyle(pantalla).display !== 'none'),
+    };
+  });
+  afirmar(otraVez.acceso === 'abierto' && !otraVez.visible, `al recargar vuelve a pedir la clave: ${JSON.stringify(otraVez)}`);
+  return 'rama CLAVE: fecha equivocada rechazada, «dd/mm» aceptada y al recargar entra directo';
+}
+
+async function sinAtajos(t) {
+  const p = await t.pagina();
+  await p.goto(`${PROD}?hoy=2026-12-24&carta=3&abrir=3`, { waitUntil: 'load' });
+  await esperar(p, () => document.querySelector('.vineta')?.dataset.estado, 'los scripts de la plana no arrancaron');
+  await dormir(1500);
+  const r = await p.evaluate(() => ({
+    ganar: typeof window.__ganarReto,
+    medianoche: typeof window.__pasarMedianoche,
+    dialogos: [...document.querySelectorAll('[data-carta][open], [data-reto][open]')].length,
+  }));
+  afirmar(r.ganar === 'undefined' && r.medianoche === 'undefined', `en producción existen atajos: __ganarReto ${r.ganar}, __pasarMedianoche ${r.medianoche}`);
+  afirmar(r.dialogos === 0, 'en producción ?carta=3&abrir=3 abrió un diálogo');
+  const con = archivosDist().filter((f) => /__ganarReto|__pasarMedianoche/.test(readFileSync(f, 'utf8')));
+  afirmar(!con.length, `dist/ contiene atajos de desarrollo en: ${con.map((f) => f.slice(RAIZ.length + 1)).join(', ')}`);
+  return 'sin __ganarReto ni __pasarMedianoche (ventana y dist/); los parámetros ?carta/?abrir no hacen nada';
+}
+
+// ── Ejecución ─────────────────────────────────────────────────────────────────
+const resultados = [];
+let navegador;
+
+async function prueba(nombre, fn, { viewport = MOVIL, limite = 150000, sinPoder = null } = {}) {
+  const inicio = Date.now();
+  let estado = 'PASA';
+  let detalle = '';
+  const t = { errores: [], contextos: [] };
+  t.pagina = async (vp = viewport) => {
+    const ctx = await navegador.createBrowserContext();
+    t.contextos.push(ctx);
+    const p = await ctx.newPage();
+    await p.setViewport(vp);
+    p.on('pageerror', (e) => t.errores.push(e.message.split('\n')[0]));
+    return p;
+  };
+  try {
+    if (sinPoder) throw new Error(sinPoder);
+    let reloj;
+    detalle = await Promise.race([
+      fn(t),
+      new Promise((_, no) => (reloj = setTimeout(() => no(new Error(`se pasó de ${limite / 1000} s`)), limite))),
+    ]).finally(() => clearTimeout(reloj));
+    await dormir(300);
+    if (t.errores.length) throw new Error(`la página lanzó errores sin capturar: ${t.errores.join(' | ')}`);
+  } catch (e) {
+    estado = e instanceof Omitida ? 'OMITIDA' : 'FALLA';
+    detalle = e.message;
+    if (!(e instanceof Omitida) && t.errores.length && !detalle.includes('sin capturar')) {
+      detalle += ` — además, errores sin capturar: ${t.errores.join(' | ')}`;
+    }
+  } finally {
+    for (const c of t.contextos) await c.close().catch(() => undefined);
+  }
+  const segundos = ((Date.now() - inicio) / 1000).toFixed(1);
+  resultados.push({ nombre, estado, detalle, segundos });
+  console.log(`  ${estado.padEnd(7)} ${nombre} (${segundos} s)`);
+}
+
+function imprimirTabla() {
+  const ancho = Math.max(...resultados.map((r) => r.nombre.length));
+  console.log(`\n${'RESULTADO'.padEnd(10)}${'PRUEBA'.padEnd(ancho + 2)}TIEMPO`);
+  console.log('─'.repeat(ancho + 22));
+  for (const r of resultados) {
+    console.log(`${r.estado.padEnd(10)}${r.nombre.padEnd(ancho + 2)}${r.segundos} s`);
+    if (r.detalle) console.log(`${' '.repeat(10)}→ ${r.detalle}`);
+  }
+  const cuenta = (e) => resultados.filter((r) => r.estado === e).length;
+  console.log('─'.repeat(ancho + 22));
+  console.log(`${resultados.length} pruebas: ${cuenta('PASA')} pasan, ${cuenta('FALLA')} fallan, ${cuenta('OMITIDA')} omitidas.`);
+  console.log(cuenta('FALLA') ? '✘ NO PUBLIQUES: algo del regalo está roto.' : '✔ Todo en orden: se puede publicar.');
+  return cuenta('FALLA');
+}
+
+async function main() {
+  if (!existsSync(CHROME)) {
+    console.error(`No encuentro Chrome en ${CHROME}. Indica otra ruta con la variable CHROME_PATH.`);
+    return 2;
+  }
+
+  console.log('Compilando (astro build)…');
+  const build = await compilar();
+  if (!build.ok) {
+    resultados.push({ nombre: 'Compilación (npm run build)', estado: 'FALLA', detalle: build.salida.trim().split('\n').slice(-12).join('\n  '), segundos: '-' });
+  }
+
+  let sinProd = build.ok ? null : 'no se pudo compilar dist/';
+  if (build.ok) {
+    const ajeno = servidorDelProyecto('preview');
+    if (ajeno && (await responde(ajeno))) {
+      PROD = ajeno;
+      console.log(`Uso el astro preview que ya corre para este proyecto: ${PROD}`);
+    } else if (await responde(PROD)) {
+      sinProd = `el puerto ${PUERTO_PROD} ya está ocupado: cierra ese proceso y vuelve a correr las pruebas`;
+    } else {
+      const preview = lanzarAstro(['preview', '--port', String(PUERTO_PROD), '--host', '127.0.0.1']);
+      await esperarServidor(PROD, preview).catch((e) => (sinProd = `no arrancó astro preview: ${e.message}`));
+    }
+  }
+
+  let sinDev = null;
+  if (!(await responde(DEV))) {
+    const puerto = new URL(DEV).port || '4321';
+    console.log(`El servidor de desarrollo no responde en ${DEV}: arranco uno en el puerto ${puerto}…`);
+    const dev = lanzarAstro(['dev', '--port', puerto, '--host', '127.0.0.1']);
+    await esperarServidor(DEV, dev).catch((e) => (sinDev = `no hay servidor de desarrollo: ${e.message}`));
+  }
+
+  navegador = await puppeteer.launch({ executablePath: CHROME, headless: true });
+  const dist = build.ok ? readFileSync(join(RAIZ, 'dist/index.html'), 'utf8') : '';
+  console.log(`Probando… (desarrollo: ${DEV} · producción: ${PROD})`);
+  await prueba('1. Progreso antiguo se conserva', progresoAntiguo, { sinPoder: sinDev });
+  await prueba('2a. Ruleta cae en el reto sorteado (móvil 390×844)', (t) => ruletaCae(t, MOVIL), { sinPoder: sinDev });
+  await prueba('2b. Ruleta cae en el reto sorteado (escritorio 1280×800)', (t) => ruletaCae(t, ESCRITORIO), { sinPoder: sinDev });
+  await prueba('3. Serie para adelantar un día', serieAdelantar, { sinPoder: sinDev });
+  await prueba('4. No se adelanta un día por escribir', sinAdelantarPorEscribir, { sinPoder: sinDev });
+  await prueba('5. Enlace de respaldo', enlaceRespaldo, { sinPoder: sinDev });
+  await prueba('6. Cierre por obras o clave de entrada (producción)', (t) => clave(t, dist), { sinPoder: sinProd });
+  await prueba('7. Sin atajos de desarrollo en producción', sinAtajos, { sinPoder: sinProd });
+  await navegador.close();
+  return imprimirTabla() ? 1 : 0;
+}
+
+try {
+  process.exitCode = await main();
+} catch (e) {
+  console.error('Error del ejecutor de pruebas:', e);
+  process.exitCode = 2;
+} finally {
+  await navegador?.close().catch(() => undefined);
+  apagarHijos();
+}

@@ -47,7 +47,10 @@ const capas = [
   <div class="fechario" data-reloj="comprobando">
     <p class="fechario__numero" data-numero>Año I</p>
     <div class="fechario__centro">
-      <p class="fechario__fecha" data-fecha aria-live="polite">Comprobando la fecha de hoy…</p>
+      <div class="fechario__fecha-linea">
+        <p class="fechario__fecha" data-fecha aria-live="polite">Comprobando la fecha de hoy…</p>
+        <span class="fechario__edicion-dominical" data-edicion-dominical hidden>Edición dominical</span>
+      </div>
       <p class="fechario__nochebuena" data-nochebuena hidden></p>
       <div class="fechario__acciones">
         <button type="button" class="boton boton--cartela boton--chico" data-album-abrir>Álbum</button>
@@ -91,3 +94,39 @@ const capas = [
     </button>
   </div>
 </header>
+
+<script>
+  const PATRON_EDICION_DOMINICAL = /^Bogotá · domingo \d+ de diciembre de 2026 ·/i;
+
+  function pintarEdicionDominical(): void {
+    const fecha = document.querySelector('[data-fecha]');
+    const rotulo = document.querySelector<HTMLElement>('[data-edicion-dominical]');
+    if (!fecha || !rotulo) return;
+    const texto = fecha.textContent?.trim() ?? '';
+    rotulo.hidden = !PATRON_EDICION_DOMINICAL.test(texto);
+  }
+
+  function enlazarRotuloDominical(): void {
+    const fecha = document.querySelector('[data-fecha]');
+    if (!fecha) return;
+    pintarEdicionDominical();
+    const obs = new MutationObserver(pintarEdicionDominical);
+    obs.observe(fecha, { childList: true, characterData: true, subtree: true });
+    const fechario = document.querySelector('.fechario');
+    if (fechario) {
+      obs.observe(fechario, {
+        attributes: true,
+        attributeFilter: ['data-reloj'],
+        childList: true,
+        characterData: true,
+        subtree: true,
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', enlazarRotuloDominical, { once: true });
+  } else {
+    enlazarRotuloDominical();
+  }
+</script>

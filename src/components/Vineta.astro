@@ -54,6 +54,7 @@ const ANCHO_NUMERAL = [
 const lapiz = ((dia * 5) % 6) + 1;
 const pulso = (dia % 4) + 1;
 const estilo = `${variablesGarabato(paleta)}--pulso:url(#pulso-${pulso});--num:${ANCHO_NUMERAL[dia - 1] ?? 1};`;
+const esDomingo = dia === 6 || dia === 13 || dia === 20;
 ---
 <li class="celda" style={`--sp-d:${tramos.d};--sp-t:${tramos.t};--sp-m:${tramos.m};`}>
   <button
@@ -61,6 +62,7 @@ const estilo = `${variablesGarabato(paleta)}--pulso:url(#pulso-${pulso});--num:$
     class="vineta"
     id={`vineta-${dia}`}
     data-dia={dia}
+    data-domingo={esDomingo ? '' : undefined}
     data-estado="boceto"
     aria-label={`Día ${dia}, en boceto`}
     style={estilo}
@@ -97,6 +99,11 @@ const estilo = `${variablesGarabato(paleta)}--pulso:url(#pulso-${pulso});--num:$
           <text x="278" y="88" text-anchor="middle">¡HOY!</text>
         </svg>
       </span>
+      {esDomingo && (
+        <span class="vineta__domingo-esquina" aria-hidden="true">
+          <span class="vineta__domingo">DOMINGO</span>
+        </span>
+      )}
     </span>
     <span class="vineta__marco" aria-hidden="true"></span>
     <svg class="vineta__boceto" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">

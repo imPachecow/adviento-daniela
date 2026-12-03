@@ -20,6 +20,7 @@ import {
 } from '../lib/tiempo';
 import { serieParaAdelantar, type Serie } from '../lib/adelanto';
 import { leerProgreso } from '../lib/progreso';
+import { registrarApertura } from '../lib/logros';
 import { cuantoFalta, cuentaLeidas, fechaLarga } from './formato';
 import { crearCartela } from './cartela';
 import { crearLectorCartas } from './carta';
@@ -456,6 +457,10 @@ async function arrancar(): Promise<void> {
   }
 
   async function alGanar(dia: number, boton: HTMLElement): Promise<void> {
+    if (reloj?.verificado) {
+      const h = reloj.hoy();
+      if (h) registrarApertura(dia, h);
+    }
     boton.focus({ preventScroll: true });
     await imprimirVineta(boton);
     pintarTodo();

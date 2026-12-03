@@ -346,6 +346,10 @@
   color: var(--azul-noche);
 }
 
+.reto__ruleta-resultado[data-tipo='puntos'] {
+  color: var(--rojo-tinta);
+}
+
 .reto__acciones--ruleta[hidden] {
   display: none;
 }

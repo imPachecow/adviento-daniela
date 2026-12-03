@@ -2,6 +2,15 @@
  * Álbum de estampillas: cada día abierto deja una estampilla con su dibujo.
  */
 import { leerProgreso } from '../lib/progreso';
+import {
+  CATALOGO_INSIGNIAS,
+  calcularRacha,
+  insigniasConseguidas,
+  insigniasNuevas,
+  leerLogros,
+  marcarInsigniasEstampadas,
+  type IdInsignia,
+} from '../lib/logros';
 import { movimientoReducido } from './imprenta';
 import { sonar } from './sonido';
 
@@ -9,6 +18,192 @@ const SALIDA = 'cubic-bezier(0.16, 1, 0.3, 1)';
 const TOTAL = 24;
 const DURACION = 220;
 const ESCALON = 30;
+const INSIGNIA_MS = 420;
+const LLAMAS_MAX = 7;
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+const PLANCHA_INSIGNIA: Record<IdInsignia, 'cian' | 'amarillo' | 'rojo'> = {
+  primera: 'amarillo',
+  racha3: 'rojo',
+  racha7: 'cian',
+  adelantada: 'rojo',
+  serie5: 'amarillo',
+  coleccionista: 'cian',
+  album: 'rojo',
+};
+
+/** Desfase de registro por insignia (~2 px en viewBox 80). */
+const FUERA_INSIGNIA: Record<IdInsignia, { x: number; y: number }> = {
+  primera: { x: 2, y: -2 },
+  racha3: { x: -2, y: 2 },
+  racha7: { x: 2, y: 2 },
+  adelantada: { x: -2, y: -2 },
+  serie5: { x: 2, y: -2 },
+  coleccionista: { x: -2, y: 2 },
+  album: { x: 2, y: 2 },
+};
+
+const GIRO_INSIGNIA: Record<IdInsignia, number> = {
+  primera: -6,
+  racha3: 4,
+  racha7: -4,
+  adelantada: 5,
+  serie5: -3,
+  coleccionista: 6,
+  album: -5,
+};
+
+/** Texto corto en el anillo del sello (versalitas). */
+const ROTULO_INSIGNIA: Record<IdInsignia, string> = {
+  primera: 'primera carta',
+  racha3: '3 días seguidos',
+  racha7: 'una semana',
+  adelantada: 'adelantada',
+  serie5: 'serie de 5',
+  coleccionista: 'coleccionista',
+  album: 'álbum completo',
+};
+
+function elSvg<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string> = {}): SVGElementTagNameMap[K] {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  return node;
+}
+
+function iconoInsignia(id: IdInsignia): SVGGElement {
+  const g = elSvg('g', { class: 'album__insignia-icono' });
+  g.setAttribute('transform', 'translate(40 40) scale(0.82)');
+  switch (id) {
+    case 'primera': {
+      const cuerpo = elSvg('path', {
+        d: 'M-9,5 V-2 H9 V5',
+        class: 'album__insignia-trazo album__insignia-vacio',
+      });
+      const solapa = elSvg('path', {
+        d: 'M-9,-2 L0,-6.5 L9,-2',
+        class: 'album__insignia-trazo album__insignia-vacio',
+      });
+      const solapaRell = elSvg('path', {
+        d: 'M-9,-2 L0,-6.5 L9,-2 L0,-1 Z',
+        class: 'album__insignia-trazo album__insignia-relleno-fino',
+      });
+      g.append(cuerpo, solapaRell, solapa);
+      break;
+    }
+    case 'racha3': {
+      for (const x of [-9, 0, 9]) {
+        const llama = elSvg('path', {
+          d: `M${x},8 C${x - 3},2 ${x - 4},-2 ${x},-9 C${x + 4},-2 ${x + 3},2 ${x},8 Z`,
+          class: 'album__insignia-trazo',
+        });
+        g.appendChild(llama);
+      }
+      break;
+    }
+    case 'racha7': {
+      const marco = elSvg('rect', { x: '-14', y: '-10', width: '28', height: '20', class: 'album__insignia-trazo' });
+      g.appendChild(marco);
+      for (let i = 0; i < 7; i++) {
+        const celda = elSvg('rect', {
+          x: String(-12 + i * 4),
+          y: '-6',
+          width: '3',
+          height: '5',
+          class: 'album__insignia-trazo album__insignia-relleno',
+        });
+        g.appendChild(celda);
+      }
+      break;
+    }
+    case 'adelantada': {
+      const disco = elSvg('circle', { r: '9', class: 'album__insignia-trazo album__insignia-vacio' });
+      const manecilla = elSvg('path', { d: 'M0,0 L0,-5 M0,0 L5,2', class: 'album__insignia-trazo' });
+      const flecha = elSvg('path', { d: 'M6,-8 L10,-4 L7,-4 L7,0', class: 'album__insignia-trazo' });
+      g.append(disco, manecilla, flecha);
+      break;
+    }
+    case 'serie5': {
+      for (let i = 0; i < 5; i++) {
+        const estrella = elSvg('path', {
+          d: 'M0,-3 L0.9,0.2 L4,0.6 L1.6,2.3 L2.4,5.5 L0,4 L-2.4,5.5 L-1.6,2.3 L-4,0.6 L-0.9,0.2 Z',
+          class: 'album__insignia-trazo album__insignia-relleno',
+          transform: `translate(${-16 + i * 8} 0) scale(0.85)`,
+        });
+        g.appendChild(estrella);
+      }
+      break;
+    }
+    case 'coleccionista': {
+      const cuerpo = elSvg('path', {
+        d: 'M-11,8 L-11,-2 Q-11,-8 -6,-8 L6,-8 Q11,-8 11,-2 L11,8 Z',
+        class: 'album__insignia-trazo album__insignia-relleno',
+      });
+      const dientes = elSvg('path', {
+        d: 'M-11,-2 L-8,-6 L-5,-2 L-2,-6 L1,-2 L4,-6 L7,-2 L11,-2',
+        class: 'album__insignia-trazo album__insignia-vacio',
+      });
+      g.append(cuerpo, dientes);
+      break;
+    }
+    case 'album': {
+      const izq = elSvg('path', { d: 'M-2,8 L-12,6 L-12,-8 L-2,-6 Z', class: 'album__insignia-trazo album__insignia-relleno' });
+      const der = elSvg('path', { d: 'M2,8 L12,6 L12,-8 L2,-6 Z', class: 'album__insignia-trazo album__insignia-relleno' });
+      const lomo = elSvg('line', { x1: '0', y1: '-6', x2: '0', y2: '8', class: 'album__insignia-trazo' });
+      g.append(izq, der, lomo);
+      break;
+    }
+    default:
+      break;
+  }
+  return g;
+}
+
+function selloInsignia(id: IdInsignia, conseguida: boolean): SVGSVGElement {
+  const svg = elSvg('svg', {
+    class: `album__insignia-svg${conseguida ? '' : ' album__insignia-svg--boceto'}`,
+    viewBox: '0 0 80 80',
+    role: 'img',
+    'aria-hidden': 'true',
+  });
+  const defs = elSvg('defs');
+  const pathId = `album-insignia-aro-${id}`;
+  const aro = elSvg('path', {
+    id: pathId,
+    d: 'M 40,8 A 32,32 0 1,1 39.95,8',
+    fill: 'none',
+  });
+  defs.appendChild(aro);
+  svg.appendChild(defs);
+
+  if (conseguida) {
+    const { x, y } = FUERA_INSIGNIA[id];
+    const plancha = PLANCHA_INSIGNIA[id];
+    const tinta = elSvg('circle', {
+      cx: String(40 + x),
+      cy: String(40 + y),
+      r: '19',
+      class: `album__insignia-tinta album__insignia-tinta--${plancha}`,
+    });
+    svg.appendChild(tinta);
+  }
+
+  const fuera = elSvg('circle', { cx: '40', cy: '40', r: '31', class: 'album__insignia-aro album__insignia-aro--fuera' });
+  const dentro = elSvg('circle', { cx: '40', cy: '40', r: '27', class: 'album__insignia-aro album__insignia-aro--dentro' });
+  svg.append(fuera, dentro);
+
+  const texto = elSvg('text', { class: 'album__insignia-arotext' });
+  const textPath = elSvg('textPath', {
+    href: `#${pathId}`,
+    'startOffset': '50%',
+    'text-anchor': 'middle',
+  });
+  textPath.textContent = ROTULO_INSIGNIA[id];
+  texto.appendChild(textPath);
+  svg.appendChild(texto);
+
+  svg.appendChild(iconoInsignia(id));
+  return svg;
+}
 
 function rotacion(dia: number): number {
   return ((dia * 5 + 1) % 5) - 2;
@@ -51,17 +246,32 @@ export function iniciarAlbum(): void {
   const completo = dialogo.querySelector<HTMLElement>('[data-album-completo]');
   const cerrar = dialogo.querySelector<HTMLButtonElement>('[data-album-cerrar]');
   const titulo = dialogo.querySelector<HTMLElement>('#album-titulo');
-  if (!rejilla || !cuenta || !completo || !cerrar || !titulo) return;
+  const rachaBloque = dialogo.querySelector<HTMLElement>('[data-album-racha]');
+  const rachaDias = dialogo.querySelector<HTMLElement>('[data-album-racha-dias]');
+  const rachaLlamas = dialogo.querySelector<HTMLElement>('[data-album-racha-llamas]');
+  const listaInsignias = dialogo.querySelector<HTMLElement>('[data-album-insignias]');
+  const cartelaInsignia = dialogo.querySelector<HTMLElement>('[data-album-insignia-cartela]');
+  const cartelaNombre = dialogo.querySelector<HTMLElement>('[data-album-insignia-cartela-nombre]');
+  const cartelaComo = dialogo.querySelector<HTMLElement>('[data-album-insignia-cartela-como]');
+  if (!rejilla || !cuenta || !completo || !cerrar || !titulo || !rachaBloque || !rachaDias || !rachaLlamas || !listaInsignias || !cartelaInsignia || !cartelaNombre || !cartelaComo) return;
 
   const dlg = dialogo;
   const grid = rejilla;
   const cuentaEl = cuenta;
   const completoEl = completo;
   const tituloEl = titulo;
+  const rachaEl = rachaBloque;
+  const rachaDiasEl = rachaDias;
+  const rachaLlamasEl = rachaLlamas;
+  const insigniasListaEl = listaInsignias;
+  const insigniaCartelaEl = cartelaInsignia;
+  const insigniaCartelaNombreEl = cartelaNombre;
+  const insigniaCartelaComoEl = cartelaComo;
 
   let botonAbrir: HTMLButtonElement | null = null;
   let origen: HTMLElement | null = null;
   let cerrarSinFoco = false;
+  let insigniaActiva: IdInsignia | null = null;
 
   document.querySelectorAll<HTMLButtonElement>('[data-album-abrir]').forEach((b) => {
     botonAbrir = b;
@@ -79,6 +289,126 @@ export function iniciarAlbum(): void {
     cerrarAlbum();
   });
   cerrar.addEventListener('click', () => cerrarAlbum());
+
+  function svgLlama(): SVGSVGElement {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'album__llama');
+    svg.setAttribute('viewBox', '0 0 12 18');
+    svg.setAttribute('width', '12');
+    svg.setAttribute('height', '18');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute(
+      'd',
+      'M6 0C4 4 1 5 1 9c0 3 2 6 5 8 3-2 5-5 5-8 0-4-3-5-5-9zm0 16c-1.5-1-2.5-2.5-2.5-4.5C3.5 10 4.5 8 6 6c1.5 2 2.5 4 2.5 5.5S7.5 15 6 16z',
+    );
+    path.setAttribute('fill', 'currentColor');
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function pintarRacha(): void {
+    const logros = leerLogros();
+    const racha = calcularRacha(logros.fechasActivas);
+    if (racha < 1) {
+      rachaEl.hidden = true;
+      return;
+    }
+    rachaEl.hidden = false;
+    const texto = racha === 1 ? '1 día seguido' : `${racha} días seguidos`;
+    rachaDiasEl.textContent = texto;
+    rachaLlamasEl.replaceChildren();
+    const n = Math.min(LLAMAS_MAX, racha);
+    for (let i = 0; i < n; i++) rachaLlamasEl.appendChild(svgLlama());
+  }
+
+  function ocultarCartelaInsignia(): void {
+    insigniaActiva = null;
+    insigniaCartelaEl.hidden = true;
+    insigniasListaEl.querySelectorAll<HTMLButtonElement>('.album__insignia').forEach((b) => {
+      b.setAttribute('aria-pressed', 'false');
+    });
+  }
+
+  function crearInsignia(id: IdInsignia, conseguida: boolean, info: (typeof CATALOGO_INSIGNIAS)[number]): HTMLLIElement {
+    const li = document.createElement('li');
+    li.className = 'album__insignia-item';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `album__insignia${conseguida ? '' : ' album__insignia--boceto'}`;
+    btn.dataset.insigniaId = id;
+    btn.setAttribute('aria-pressed', 'false');
+    btn.setAttribute('aria-label', `${info.nombre}. Toca para saber cómo se gana.`);
+
+    const sello = document.createElement('span');
+    sello.className = 'album__insignia-sello';
+    sello.style.setProperty('--giro-insignia', `${GIRO_INSIGNIA[id]}deg`);
+    sello.appendChild(selloInsignia(id, conseguida));
+
+    btn.appendChild(sello);
+    btn.addEventListener('click', () => {
+      if (insigniaActiva === id) {
+        ocultarCartelaInsignia();
+        return;
+      }
+      insigniaActiva = id;
+      insigniasListaEl.querySelectorAll<HTMLButtonElement>('.album__insignia').forEach((b) => {
+        b.setAttribute('aria-pressed', b.dataset.insigniaId === id ? 'true' : 'false');
+      });
+      insigniaCartelaNombreEl.textContent = info.nombre;
+      insigniaCartelaComoEl.textContent = info.como;
+      insigniaCartelaEl.hidden = false;
+    });
+    li.appendChild(btn);
+    return li;
+  }
+
+  function pintarInsignias(cantidadAbiertos: number): HTMLButtonElement[] {
+    insigniasListaEl.replaceChildren();
+    ocultarCartelaInsignia();
+    const logros = leerLogros();
+    const conseguidas = insigniasConseguidas(logros, cantidadAbiertos);
+    const botones: HTMLButtonElement[] = [];
+    for (const info of CATALOGO_INSIGNIAS) {
+      const li = crearInsignia(info.id, conseguidas.has(info.id), info);
+      const btn = li.querySelector<HTMLButtonElement>('.album__insignia')!;
+      botones.push(btn);
+      insigniasListaEl.appendChild(li);
+    }
+    return botones;
+  }
+
+  function estamparInsigniasNuevas(cantidadAbiertos: number, botones: Map<IdInsignia, HTMLButtonElement>): void {
+    const logros = leerLogros();
+    const nuevas = insigniasNuevas(logros, cantidadAbiertos);
+    if (nuevas.length === 0) return;
+    const reducido = movimientoReducido();
+    if (!reducido) sonar('sello');
+    let i = 0;
+    const paso = (): void => {
+      if (i >= nuevas.length) {
+        marcarInsigniasEstampadas(nuevas);
+        return;
+      }
+      const id = nuevas[i]!;
+      const btn = botones.get(id);
+      const sello = btn?.querySelector<HTMLElement>('.album__insignia-sello');
+      if (sello && !reducido) {
+        sello.classList.add('album__insignia-sello--estampa');
+        void sello.addEventListener(
+          'animationend',
+          () => {
+            sello.classList.remove('album__insignia-sello--estampa');
+          },
+          { once: true },
+        );
+      }
+      i++;
+      setTimeout(paso, reducido ? 0 : INSIGNIA_MS + 40);
+    };
+    paso();
+  }
 
   function crearHueco(dia: number): HTMLElement {
     const celda = document.createElement('div');
@@ -194,14 +524,21 @@ export function iniciarAlbum(): void {
   function abrir(desde: HTMLElement): void {
     origen = desde;
     const reducido = movimientoReducido();
+    const abiertos = diasAbiertos();
+    const n = [...abiertos].filter((d) => d >= 1 && d <= TOTAL).length;
     const estampillas = construirRejilla(reducido);
+    pintarRacha();
+    const insigniaBtns = pintarInsignias(n);
+    const porId = new Map(insigniaBtns.map((b) => [b.dataset.insigniaId as IdInsignia, b]));
     dlg.showModal();
     tituloEl.focus({ preventScroll: true });
     if (!reducido) animarEstampillas(estampillas);
     else if (estampillas.length > 0) sonar('sello');
+    estamparInsigniasNuevas(n, porId);
   }
 
   dlg.addEventListener('close', () => {
+    ocultarCartelaInsignia();
     grid.replaceChildren();
     const btn = cerrarSinFoco ? null : (origen ?? botonAbrir);
     cerrarSinFoco = false;

@@ -1,0 +1,274 @@
+/* Anuario imprimible: vista previa en pantalla e hoja de cuadernillo al imprimir. */
+
+.anuario--cartela > .anuario__pie-texto::before {
+  content: "Tu anuario";
+  display: block;
+  margin-bottom: var(--e-2);
+  font-family: var(--f-versal);
+  font-size: var(--t-1);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.anuario__pie-texto {
+  margin: 0 0 var(--e-2);
+  font-family: var(--f-mano);
+  font-size: var(--t-2);
+  line-height: 1.45;
+  color: var(--tinta);
+}
+
+/* ── Diálogo a pantalla completa ───────────────────────────── */
+.anuario {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tinta);
+  overflow: hidden;
+}
+
+.anuario::backdrop {
+  background: var(--trama-pantalla), rgb(231 225 207 / 0.88);
+}
+
+.anuario__previsualizacion {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background-color: var(--papel);
+  background-image: var(--grano);
+}
+
+.anuario__barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-3);
+  padding: var(--e-4) var(--e-5);
+  border-bottom: var(--trazo-grueso) solid var(--tinta);
+  background-color: var(--papel-claro);
+}
+
+.anuario__vista-titulo {
+  margin: 0;
+  font-family: var(--f-versal);
+  font-size: var(--t-3);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.anuario__vista-titulo:focus,
+.anuario__vista-titulo:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.anuario__barra-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-3);
+}
+
+.anuario__vista-cuerpo {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--e-5);
+}
+
+.anuario__documento {
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+/* ── Páginas del cuadernillo (pantalla) ────────────────────── */
+.anuario__hoja {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-8);
+}
+
+.anuario__portada {
+  padding: var(--e-8) var(--e-5);
+  text-align: center;
+  border: var(--trazo-grueso) solid var(--tinta);
+  filter: url(#pulso-3);
+  background-color: var(--papel-claro);
+}
+
+.anuario__mancheta {
+  margin: 0;
+  font-family: var(--f-rotulo);
+  font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3rem);
+  line-height: 1.08;
+  text-shadow: 0.05em 0.045em 0 var(--rojo);
+}
+
+.anuario__carta {
+  padding-bottom: var(--e-6);
+  border-bottom: var(--trazo-fino) solid var(--boceto);
+}
+
+.anuario__carta:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.anuario__dia {
+  margin: 0 0 var(--e-4);
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.anuario__sorpresa {
+  margin-top: var(--e-5);
+  padding: var(--e-3) var(--e-4);
+  border: var(--trazo-medio) solid var(--tinta);
+  filter: url(#pulso-3);
+  background: var(--amarillo);
+}
+
+.anuario__sorpresa-rotulo {
+  margin: 0 0 var(--e-2);
+  font-family: var(--f-versal);
+  font-size: var(--t-1);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.anuario__sorpresa-texto,
+.anuario__sorpresa-linea,
+.anuario__sorpresa-enlace {
+  margin: 0;
+  font-size: var(--t-3);
+  line-height: 1.5;
+}
+
+.anuario__sorpresa-linea + .anuario__sorpresa-linea {
+  margin-top: var(--e-1);
+}
+
+.anuario__sorpresa-lista {
+  margin: 0;
+  padding-left: 1.25em;
+  font-size: var(--t-3);
+  line-height: 1.5;
+}
+
+.anuario__sorpresa-enlace {
+  overflow-wrap: anywhere;
+  color: var(--tinta);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anuario__portada {
+    filter: none;
+  }
+}
+
+/* ── Impresión: solo el anuario ────────────────────────────── */
+@media print {
+  @page {
+    size: letter;
+    margin: 15mm;
+  }
+
+  :root {
+    --grano: none;
+  }
+
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    background-image: none !important;
+  }
+
+  body > *:not(.anuario) {
+    display: none !important;
+  }
+
+  .anuario {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+  }
+
+  .anuario::backdrop {
+    display: none !important;
+  }
+
+  .anuario__previsualizacion {
+    height: auto !important;
+    background-color: #fff !important;
+    background-image: none !important;
+  }
+
+  .anuario__barra,
+  .anuario__barra-acciones {
+    display: none !important;
+  }
+
+  .anuario__vista-cuerpo {
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  .anuario__documento,
+  .anuario__documento * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .anuario__hoja {
+    gap: 0;
+  }
+
+  .anuario__portada {
+    min-height: auto;
+    border: none;
+    filter: none;
+    background: #fff;
+    padding: 0 0 8mm;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .anuario__carta {
+    border: none;
+    padding: 0;
+    page-break-before: always;
+    break-before: page;
+  }
+
+  .anuario__portada + .anuario__carta {
+    page-break-before: always;
+    break-before: page;
+  }
+
+  .anuario__previsualizacion,
+  .anuario__portada,
+  .anuario__sorpresa,
+  .carta__posdata {
+    background-image: none !important;
+  }
+}
