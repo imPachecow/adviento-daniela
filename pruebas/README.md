@@ -20,8 +20,9 @@ Todas corren en un perfil de incógnito nuevo (sin `localStorage` previo) con pa
 | 4 | El 3 de diciembre, un día por escribir (o, si ya no queda ninguno, el 6) ofrece «¡Adelantarlo!»; los retenidos (18–21) no. | desarrollo |
 | 5 | Un enlace `#respaldo=…` abierto en un navegador limpio restaura los días, se quita de la barra y muestra el aviso. | desarrollo |
 | 6 | Antes del fin del cierre por obras: la pantalla tapa todo, la cuenta atrás cuadra, y adelantar `Date.now()` no la abre. Después: fecha equivocada rechazada, `dd/mm` aceptada, y al recargar entra directo. La fila dice qué rama corrió. | `dist/` |
-| 7 | En producción no existen `__ganarReto` ni `__pasarMedianoche` (ni en la ventana ni en ningún archivo de `dist/`), y `?carta=` / `?abrir=` no hacen nada. | `dist/` |
+| 7 | En producción no existen `__ganarReto`, `__pasarMedianoche` ni `__abrirDia24ConResumen` (ni en la ventana ni en ningún archivo de `dist/`), y `?carta=` / `?abrir=` no hacen nada. | `dist/` |
 | 8 | Días retenidos el 19 de diciembre: 18 entintada y 19 «hoy», pero al tocarlos sale la cartela «se está dibujando» y no se abre el reto; 20 y 21 no ofrecen «¡Adelantarlo!» aunque se quite `data-por-escribir`; `?abrir=19` y `?adelantar=20` no abren nada. | desarrollo |
+| 9 | El 24 lleva candado y nunca ofrece «¡Adelantarlo!»; tocarlo abre el diálogo de la contraseña, una equivocada muestra «¡NOP!» y no lo abre, y el resumen correcto (vía `__abrirDia24ConResumen`, sin la contraseña en el repositorio) lo imprime y abre la carta. `?abrir=24` y `?adelantar=24` piden la contraseña en vez de abrir el reto. | desarrollo |
 
 La prueba 6 no escribe la clave en el repositorio, porque el repositorio es público: la deduce del resumen SHA-256 publicado en `dist/index.html`.
 

@@ -1,0 +1,33 @@
+---
+/** La última viñeta (día 24) solo se abre con contraseña. Lo conduce src/scripts/sellado.ts desde la plana. */
+---
+<dialog class="sellado" id="sellado" data-sellado aria-labelledby="sellado-titulo">
+  <form class="sellado__hoja" data-sellado-form autocomplete="off">
+    <span class="sellado__marco" aria-hidden="true"></span>
+    <h2 class="sellado__titulo" id="sellado-titulo">La última viñeta está sellada</h2>
+    <label class="sellado__etiqueta" for="sellado-clave">Contraseña</label>
+    <input
+      class="sellado__campo"
+      id="sellado-clave"
+      name="clave"
+      type="text"
+      inputmode="numeric"
+      autocomplete="off"
+      autocapitalize="none"
+      spellcheck="false"
+      enterkeyhint="go"
+      required
+    />
+    <p class="sellado__error" data-sellado-error role="status" aria-live="polite" hidden>
+      <span class="sellado__nop onomatopeya" aria-hidden="true">¡NOP!</span>
+      <span class="sellado__error-texto">Esa no es. Pídesela a quien te quiere.</span>
+    </p>
+    <div class="sellado__acciones">
+      <button type="submit" class="boton boton--estallido" data-sellado-enviar>
+        <svg class="boton__fondo" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#estallido-boton" /></svg>
+        <span class="boton__texto">¡Abrir!</span>
+      </button>
+      <button type="button" class="boton boton--cartela" data-sellado-cerrar>Ahora no</button>
+    </div>
+  </form>
+</dialog>

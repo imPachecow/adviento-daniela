@@ -21,11 +21,13 @@ import {
 import { serieParaAdelantar, type Serie } from '../lib/adelanto';
 import { leerProgreso } from '../lib/progreso';
 import { DIAS_RETENIDOS } from '../data/retenidos';
+import { DIA_SELLADO } from '../lib/clave24';
 import { registrarApertura } from '../lib/logros';
 import { cuantoFalta, cuentaLeidas, fechaLarga } from './formato';
 import { crearCartela } from './cartela';
 import { crearLectorCartas } from './carta';
 import { crearControladorReto } from './reto';
+import { crearSellado } from './sellado';
 import { imprimirVineta, movimientoReducido } from './imprenta';
 import { sonar } from './sonido';
 import type { OpcionesDesarrollo } from './desarrollo';
@@ -72,6 +74,8 @@ async function arrancar(): Promise<void> {
     ...(dev?.sinGuardia ? { sinGuardia: true } : {}),
     ...(dev?.reto ? { forzar: dev.reto } : {}),
   });
+  // El 24 no se gana ni se adelanta: se abre con contraseña (src/lib/clave24.ts).
+  const sellado = crearSellado($<HTMLDialogElement>('[data-sellado]'), (dia, boton) => void alGanar(dia, boton));
 
   let reloj: Reloj | null = null;
   let ultimaSync = -Infinity;
@@ -242,6 +246,11 @@ async function arrancar(): Promise<void> {
     }
   }
 
+  function etiquetaCompleta(dia: number, estado: Estado): string {
+    const texto = etiqueta(dia, estado);
+    return dia === DIA_SELLADO && estado !== 'leida' ? `${texto}. Sellada: se abre con contraseña` : texto;
+  }
+
   function pintarPlana(): void {
     const yaLeidas = leidas();
     for (const [dia, boton] of botones) {
@@ -253,9 +262,9 @@ async function arrancar(): Promise<void> {
       } else if (boton.dataset.estado !== estado) {
         boton.dataset.estado = estado;
       }
-      const texto = etiqueta(dia, estado);
+      const texto = etiquetaCompleta(dia, estado);
       if (boton.getAttribute('aria-label') !== texto) boton.setAttribute('aria-label', texto);
-      if (estado === 'boceto' || (estado !== 'leida' && retenidos.has(dia))) {
+      if (dia !== DIA_SELLADO && (estado === 'boceto' || (estado !== 'leida' && retenidos.has(dia)))) {
         if (boton.getAttribute('aria-controls') !== ID_CARTELA) boton.setAttribute('aria-controls', ID_CARTELA);
         if (!boton.hasAttribute('aria-expanded')) boton.setAttribute('aria-expanded', 'false');
       } else {
@@ -359,7 +368,7 @@ async function arrancar(): Promise<void> {
 
   // ── Viñetas ──────────────────────────────────────────────────
   function serieDe(dia: number): Serie | null {
-    if (!reloj?.verificado || retenidos.has(dia)) return null;
+    if (!reloj?.verificado || retenidos.has(dia) || dia === DIA_SELLADO) return null;
     const ms = faltaParaDia(dia, reloj.ahoraMs());
     if (ms === null || ms <= 0) return null;
     const distancia = Math.ceil(ms / DIA_MS);
@@ -399,6 +408,7 @@ async function arrancar(): Promise<void> {
   async function adelantar(boton: HTMLButtonElement, dia: number): Promise<void> {
     cartela.ocultar();
     if (leidas().has(dia)) return;
+    if (dia === DIA_SELLADO) return pulsar(boton);
     if (!reloj || performance.now() - ultimaSync > CINCO_MINUTOS) {
       boton.setAttribute('aria-busy', 'true');
       try {
@@ -427,6 +437,11 @@ async function arrancar(): Promise<void> {
     if (estado === 'leida') {
       cartela.ocultar();
       lector.abrir(dia, boton);
+      return;
+    }
+    if (dia === DIA_SELLADO) {
+      cartela.ocultar();
+      sellado.abrir(boton);
       return;
     }
     if (estado === 'boceto') {
@@ -551,7 +566,9 @@ async function arrancar(): Promise<void> {
     const hoy = Array.from(botones.values()).find((b) => b.dataset.estado === 'hoy');
     const dia = dev.abrir ?? (hoy ? Number(hoy.dataset.dia) : 1);
     const boton = botones.get(dia);
-    if (boton && retenidos.has(dia) && boton.dataset.estado !== 'leida') {
+    if (boton && dia === DIA_SELLADO && boton.dataset.estado !== 'leida') {
+      void pulsar(boton);
+    } else if (boton && retenidos.has(dia) && boton.dataset.estado !== 'leida') {
       cartela.mostrar(boton, { principal: RETENIDA, plazo: '' });
     } else if (boton) {
       void retos.abrir(dia, boton, {

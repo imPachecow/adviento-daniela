@@ -104,6 +104,13 @@ const esDomingo = dia === 6 || dia === 13 || dia === 20;
           <span class="vineta__domingo">DOMINGO</span>
         </span>
       )}
+      {dia === 24 && (
+        <svg class="vineta__candado" viewBox="0 0 24 28" focusable="false">
+          <path d="M7 13V8.5a5 5 0 0 1 10 0V13" />
+          <rect x="3" y="12.5" width="18" height="13.5" />
+          <path class="vineta__candado-ojo" d="M12 17.2v4.6" />
+        </svg>
+      )}
     </span>
     <span class="vineta__marco" aria-hidden="true"></span>
     <svg class="vineta__boceto" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">

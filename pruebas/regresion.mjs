@@ -376,7 +376,7 @@ async function adelantarSalvoRetenidos(t) {
       (document.getElementById('cartas-selladas')?.dataset.porEscribir ?? '')
         .split(',')
         .map(Number)
-        .filter((d) => d > 0 && !retenidos.includes(d) && document.getElementById(`vineta-${d}`)?.dataset.estado === 'boceto'),
+        .filter((d) => d > 0 && d !== 24 && !retenidos.includes(d) && document.getElementById(`vineta-${d}`)?.dataset.estado === 'boceto'),
     RETENIDOS,
   );
   // Si ya no queda nada por escribir, basta cualquier boceto no retenido.
@@ -424,6 +424,57 @@ async function diasRetenidos(t) {
   }
   afirmar(!(await progresoGuardado(p))?.abiertos?.some((d) => RETENIDOS.includes(d)), 'un día retenido quedó guardado como abierto');
   return '18 entintada y 19 «hoy» muestran la cartela sin abrir el reto; 20–21 sin «¡Adelantarlo!»; ?abrir=19 y ?adelantar=20 no abren nada';
+}
+
+/** El 24 solo se abre con contraseña. El repositorio es público: el acierto se prueba con el resumen, nunca con la contraseña. */
+async function dia24Sellado(t) {
+  const abiertos = (p) =>
+    p.evaluate(() => ({ reto: Boolean(document.querySelector('[data-reto]')?.open), sellado: Boolean(document.querySelector('[data-sellado]')?.open) }));
+  const p = await t.pagina();
+  await p.evaluateOnNewDocument(quitarPorEscribir);
+  await sembrar(p, DEV, SIN_NOVEDADES);
+  await abrirPlana(p, `${DEV}?hoy=2026-12-03&singuardia=1`);
+  afirmar(await p.$('#vineta-24 .vineta__candado'), 'la viñeta 24 no lleva el candado');
+
+  // Ni el boceto ofrece «¡Adelantarlo!» (?cartela=24 lo explica sin oferta).
+  const q = await t.pagina();
+  await q.evaluateOnNewDocument(quitarPorEscribir);
+  await sembrar(q, DEV, SIN_NOVEDADES);
+  await abrirPlana(q, `${DEV}?hoy=2026-12-03&cartela=24`);
+  const cartela = await q.$eval('[data-cartela]', (c) => (c.hidden ? null : c.innerText));
+  afirmar(cartela !== null && !cartela.includes('Adelantarlo'), `la cartela del 24 ofrece adelantarlo o no apareció: «${cartela}»`);
+
+  await clic(p, '#vineta-24');
+  await esperar(p, () => document.querySelector('[data-sellado]')?.open, 'tocar el 24 no abrió el diálogo de la contraseña');
+  afirmar(await p.$eval('[data-cartela]', (c) => c.hidden), 'tocar el 24 mostró la cartela de boceto');
+  afirmar(!(await abiertos(p)).reto, 'tocar el 24 abrió un reto');
+
+  await p.type('#sellado-clave', '0000000');
+  await p.keyboard.press('Enter');
+  await esperar(p, () => !document.querySelector('[data-sellado-error]').hidden, 'una contraseña equivocada no mostró «¡NOP!»');
+  const [tras] = await estados(p, [24]);
+  afirmar((await abiertos(p)).sellado && tras === 'boceto', `una contraseña equivocada abrió el 24 (estado «${tras}»)`);
+  afirmar(!(await progresoGuardado(p))?.abiertos?.includes(24), 'una contraseña equivocada guardó el 24 como abierto');
+
+  await p.evaluate(async () => {
+    const { RESUMEN_DIA24 } = await import('/adviento-daniela/src/lib/clave24.ts');
+    window.__abrirDia24ConResumen(RESUMEN_DIA24);
+  });
+  await esperar(p, () => document.querySelector('[data-carta]')?.open, 'el acierto no abrió la carta del 24', { ms: 20000 });
+  const [fin] = await estados(p, [24]);
+  afirmar(fin === 'leida', `tras acertar, la viñeta 24 está «${fin}»`);
+  afirmar((await progresoGuardado(p))?.abiertos?.includes(24), 'tras acertar, el 24 no quedó guardado como abierto');
+
+  // Los atajos de desarrollo tampoco lo abren: muestran el diálogo de la contraseña.
+  for (const param of ['hoy=2026-12-24&abrir=24', 'hoy=2026-12-03&adelantar=24']) {
+    const r = await t.pagina();
+    await sembrar(r, DEV, SIN_NOVEDADES);
+    await abrirPlana(r, `${DEV}?singuardia=1&${param}`);
+    await esperar(r, () => document.querySelector('[data-sellado]')?.open, `?${param} no mostró el diálogo de la contraseña`);
+    await dormir(800);
+    afirmar(!(await abiertos(r)).reto, `?${param} abrió el reto del 24`);
+  }
+  return 'candado visible; sin «¡Adelantarlo!»; tocar → contraseña; equivocada → «¡NOP!»; resumen correcto → impresa y carta abierta; ?abrir=24 y ?adelantar=24 piden contraseña';
 }
 
 async function enlaceRespaldo(t) {
@@ -553,13 +604,17 @@ async function sinAtajos(t) {
   const r = await p.evaluate(() => ({
     ganar: typeof window.__ganarReto,
     medianoche: typeof window.__pasarMedianoche,
+    dia24: typeof window.__abrirDia24ConResumen,
     dialogos: [...document.querySelectorAll('[data-carta][open], [data-reto][open]')].length,
   }));
-  afirmar(r.ganar === 'undefined' && r.medianoche === 'undefined', `en producción existen atajos: __ganarReto ${r.ganar}, __pasarMedianoche ${r.medianoche}`);
+  afirmar(
+    r.ganar === 'undefined' && r.medianoche === 'undefined' && r.dia24 === 'undefined',
+    `en producción existen atajos: __ganarReto ${r.ganar}, __pasarMedianoche ${r.medianoche}, __abrirDia24ConResumen ${r.dia24}`,
+  );
   afirmar(r.dialogos === 0, 'en producción ?carta=3&abrir=3 abrió un diálogo');
-  const con = archivosDist().filter((f) => /__ganarReto|__pasarMedianoche/.test(readFileSync(f, 'utf8')));
+  const con = archivosDist().filter((f) => /__ganarReto|__pasarMedianoche|__abrirDia24ConResumen/.test(readFileSync(f, 'utf8')));
   afirmar(!con.length, `dist/ contiene atajos de desarrollo en: ${con.map((f) => f.slice(RAIZ.length + 1)).join(', ')}`);
-  return 'sin __ganarReto ni __pasarMedianoche (ventana y dist/); los parámetros ?carta/?abrir no hacen nada';
+  return 'sin __ganarReto, __pasarMedianoche ni __abrirDia24ConResumen (ventana y dist/); los parámetros ?carta/?abrir no hacen nada';
 }
 
 // ── Ejecución ─────────────────────────────────────────────────────────────────
@@ -663,6 +718,7 @@ async function main() {
   await prueba('6. Cierre por obras o clave de entrada (producción)', (t) => clave(t, dist), { sinPoder: sinProd });
   await prueba('7. Sin atajos de desarrollo en producción', sinAtajos, { sinPoder: sinProd });
   await prueba('8. Días retenidos no se abren ni jugando', diasRetenidos, { sinPoder: sinDev });
+  await prueba('9. El 24 solo se abre con contraseña', dia24Sellado, { sinPoder: sinDev });
   await navegador.close();
   return imprimirTabla() ? 1 : 0;
 }

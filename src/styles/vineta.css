@@ -367,6 +367,36 @@
   display: none;
 }
 
+/* Candado de la última viñeta (24): sellada con contraseña hasta que se lee.
+   Solo en la viñeta de la plana: las copias de la lámina (carta, álbum, miniaturas) no lo llevan. */
+.vineta__candado {
+  display: none;
+  position: absolute;
+  z-index: 4; /* por encima del estallido y el bocadillo de hoy */
+  right: max(8px, 5cqh);
+  bottom: max(8px, 5cqh);
+  height: clamp(22px, 22cqh, 38px);
+  aspect-ratio: 24 / 28;
+  overflow: visible;
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 2.5px;
+  stroke-linejoin: miter;
+  pointer-events: none;
+}
+
+.vineta__candado rect {
+  fill: var(--papel-claro);
+}
+
+.vineta__candado-ojo {
+  stroke-width: 3.5px;
+}
+
+button.vineta:not([data-estado="leida"]) .vineta__candado {
+  display: block;
+}
+
 /* El estallido y el bocadillo de hoy van por encima de la cinta. */
 .vineta[data-estado="hoy"] .vineta__estallido,
 .vineta[data-estado="hoy"] .vineta__bocadillo {

@@ -68,10 +68,10 @@ En desarrollo, la URL acepta parámetros de consulta que fuerzan estados concret
 |---|---|---|
 | `hoy` | `AAAA-MM-DD`, p. ej. `2026-12-09` | Fija la fecha de hoy (mediodía en Bogotá) como hora verificada. |
 | `leidas` | números o rangos separados por comas, p. ej. `1-7,10` | Marca esos días como leídos, solo en esta sesión. No escribe en `localStorage`. |
-| `abrir` | `1` a `24` | Abre el reto de ese día al cargar la página (salvo días retenidos). |
+| `abrir` | `1` a `24` | Abre el reto de ese día al cargar la página (salvo días retenidos; el 24 pide la contraseña). |
 | `reto` | `matematicas`, `cultura`, `memoria`, `atrapar`, `deslizante` | Fuerza el tipo de reto (en cada ronda de una serie). |
 | `empezar` | `1` | Salta la ruleta (giro instantáneo) y la antesala. |
-| `adelantar` | `1` a `24` | Abre la serie de retos para adelantar ese día, como el botón «¡Adelantarlo!». Necesita `hoy`. |
+| `adelantar` | `1` a `24` | Abre la serie de retos para adelantar ese día, como el botón «¡Adelantarlo!». Necesita `hoy`. El 24 no se adelanta: pide la contraseña. |
 | `acceso` | `1` | Muestra la pantalla de la clave (en desarrollo se salta si no está). |
 | `carta` | `1` a `24` | Abre directamente esa carta. |
 | `aviso` | `fallo`, `tiempo`, `trampa` | Muestra ese aviso de fallo. |
@@ -174,6 +174,18 @@ Por ejemplo, el 15 de diciembre adelantar el 16 pide 5 retos al 90 %, y el 24, 7
 `src/data/retenidos.ts` guarda la lista `DIAS_RETENIDOS` (ahora `[18, 19, 20, 21]`). Un día retenido se ve igual que los demás (boceto antes de su fecha, entintado o «¡HOY!» desde su fecha), pero no se puede abrir: no ofrece «¡Adelantarlo!» y al tocarlo la cartela dice «Esta viñeta todavía se está dibujando. Muy pronto se podrá abrir.». Tampoco lo abren `?abrir=` ni `?adelantar=` en desarrollo. Si un día retenido ya estaba abierto, su carta se sigue releyendo.
 
 Para liberar un día, quítalo de la lista y publica. Con la lista vacía (`[]`) no queda ningún día retenido.
+
+## El día 24, sellado con contraseña
+
+La última viñeta no se abre por fecha, ni con un reto, ni adelantándola: solo con una contraseña de cifras que se le dice de viva voz. La viñeta se ve como las demás según la fecha (boceto, entintada o «¡HOY!») y lleva un candado de tinta en la esquina. Al tocarla (en cualquier estado salvo leída) sale el diálogo «La última viñeta está sellada» (`src/components/DialogoSellado.astro`, `src/scripts/sellado.ts`, `src/styles/sellado.css`). Con la contraseña correcta el día queda abierto y se imprime y abre la carta igual que al ganar un reto; con otra, «¡NOP!». Una vez leída, se relee como cualquier carta. `?abrir=24` y `?adelantar=24` también piden la contraseña.
+
+La contraseña no aparece en el código: `src/lib/clave24.ts` guarda solo el resumen SHA-256 de `adviento-daniela:dia24:` seguido de las cifras (se ignoran los espacios de los extremos). Para cambiarla, calcula el resumen nuevo en una terminal y sustituye `RESUMEN_DIA24`:
+
+```bash
+node -e "console.log(require('crypto').createHash('sha256').update('adviento-daniela:dia24:' + process.argv[1]).digest('hex'))" TUS_CIFRAS
+```
+
+Como la clave de entrada, es una cortina, no seguridad: el sitio es estático y el repositorio público. En desarrollo, `__abrirDia24ConResumen(resumen)` recorre el acierto sin escribir la contraseña (lo usa la prueba 9); no existe en la versión publicada.
 
 ## Sorpresas
 

@@ -1,0 +1,153 @@
+/* Diálogo de la última viñeta sellada (día 24): contraseña y nada más. */
+
+.sellado {
+  width: min(26rem, calc(100vw - 2 * var(--margen-plana)));
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--e-3));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tinta);
+  overflow: visible;
+}
+
+.sellado::backdrop {
+  background: var(--trama-pantalla), rgb(231 225 207 / 0.74);
+}
+
+.sellado__hoja {
+  position: relative;
+  display: grid;
+  gap: var(--e-3);
+  box-sizing: border-box;
+  max-height: calc(100dvh - 2 * var(--e-3));
+  padding: var(--e-5);
+  background-color: var(--papel);
+  background-image: var(--grano);
+  overflow: auto;
+}
+
+.sellado[open] .sellado__hoja {
+  animation: sellado-estampa var(--d-media) var(--salida);
+}
+
+@keyframes sellado-estampa {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+}
+
+.sellado__marco {
+  position: absolute;
+  inset: 0;
+  border: var(--trazo-grueso) solid var(--tinta);
+  filter: url(#pulso-1);
+  pointer-events: none;
+}
+
+.sellado__titulo {
+  margin: 0 0 var(--e-2);
+  font-family: var(--f-rotulo);
+  font-size: var(--t-5);
+  font-weight: 400;
+  line-height: 1.05;
+  text-align: center;
+  text-shadow: 0.05em 0.045em 0 var(--rojo);
+}
+
+.sellado__etiqueta {
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  letter-spacing: 0.03em;
+}
+
+.sellado__campo {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--e-3) var(--e-4);
+  border: var(--trazo-grueso) solid var(--tinta);
+  border-radius: 0;
+  background: var(--papel-claro);
+  color: var(--tinta);
+  font-family: var(--f-mano);
+  font-size: max(var(--t-4), 16px);
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+
+.sellado__campo:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px var(--amarillo);
+}
+
+.sellado__error {
+  margin: 0;
+  text-align: center;
+}
+
+.sellado__error[hidden] {
+  display: none;
+}
+
+.sellado__nop {
+  display: block;
+  margin-bottom: var(--e-2);
+  font-size: clamp(2.5rem, 2rem + 5vw, 3.5rem);
+  animation: sellado-sello var(--d-lenta) var(--salida) both;
+}
+
+@keyframes sellado-sello {
+  from {
+    opacity: 0;
+    transform: rotate(-5deg) scale(1.35);
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    transform: rotate(-5deg) scale(1);
+  }
+}
+
+.sellado__error-texto {
+  font-size: var(--t-3);
+  line-height: 1.35;
+}
+
+.sellado__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e-4) var(--e-6);
+  margin-top: var(--e-3);
+}
+
+/* En el móvil sube hacia arriba: el teclado numérico ocupa la mitad de abajo. */
+@media (width < 600px) {
+  .sellado {
+    width: calc(100vw - 2 * var(--e-3));
+    margin-block: var(--e-6) auto;
+  }
+
+  .sellado__hoja {
+    padding: var(--e-5) var(--e-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sellado[open] .sellado__hoja,
+  .sellado__nop {
+    animation: sellado-funde var(--d-media) linear both;
+  }
+
+  @keyframes sellado-funde {
+    from {
+      opacity: 0;
+    }
+  }
+}
