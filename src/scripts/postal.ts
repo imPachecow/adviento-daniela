@@ -525,7 +525,7 @@ function cancion(ctx: Ctx, s: De<'cancion'>): Bloque[] {
   qr.addData(`https://open.spotify.com/${s.clase}/${s.id}`);
   qr.make();
   const n = qr.getModuleCount();
-  const modulo = Math.max(4, Math.floor(330 / (n + 8)));
+  const modulo = Math.max(4, Math.floor(410 / (n + 8)));
   const lado = modulo * (n + 8); // zona tranquila de 4 módulos por lado
   const etiqueta = texto(ctx, 'Escanéame para escucharla', { tam: 42, ancho: COLUMNA - lado - 56, x: MARGEN + lado + 56, interlineado: 1.3 });
   return [
@@ -535,11 +535,12 @@ function cancion(ctx: Ctx, s: De<'cancion'>): Bloque[] {
       alto: lado + 8,
       pintar(c, y) {
         const x = MARGEN + 4;
+        const qy = Math.round(y + 4); // módulos en píxel entero: sin costuras de antialias entre filas
         c.fillStyle = tinta.papelClaro;
-        c.fillRect(x, y + 4, lado, lado);
+        c.fillRect(x, qy, lado, lado);
         c.fillStyle = tinta.tinta;
         for (let f = 0; f < n; f++) {
-          for (let k = 0; k < n; k++) if (qr.isDark(f, k)) c.fillRect(x + (k + 4) * modulo, y + 4 + (f + 4) * modulo, modulo, modulo);
+          for (let k = 0; k < n; k++) if (qr.isDark(f, k)) c.fillRect(x + (k + 4) * modulo, qy + (f + 4) * modulo, modulo, modulo);
         }
         marco(c, x - 2, y + 2, lado + 4, lado + 4, 4);
         etiqueta.pintar(c, y + 4 + (lado - etiqueta.alto) / 2);
