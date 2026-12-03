@@ -91,15 +91,32 @@ function vale(s: De<'vale'>, dia: number): HTMLElement[] {
   recorte.append(sello);
 
   const canjear = boton('Canjear');
-  const avisar = enlace('Avisarle por WhatsApp', whatsapp(`¡Quiero canjear mi cupón: ${s.titulo}!`, s.telefono));
+  const mensaje = `¡Quiero canjear mi cupón: ${s.titulo}!`;
+  const avisar = boton('Avisarle por WhatsApp');
+  // La imagen se imprime al canjear: al tocar «Avisarle» ya está lista y el iPhone no pide otro toque.
+  let cupon: Promise<Blob> | undefined;
+  const imprimirCupon = (): Promise<Blob> => (cupon ??= import('./postal').then((m) => m.imprimirCupon(s, dia)));
 
   function pintar(fecha: string | undefined): void {
     sello.hidden = fecha === undefined;
     sello.replaceChildren(...(fecha === undefined ? [] : [el('span', '', '¡Canjeado!'), el('span', 'vale__fecha', fecha)]));
     canjear.hidden = fecha !== undefined;
     avisar.hidden = fecha === undefined;
+    if (fecha !== undefined) imprimirCupon().catch(() => (cupon = undefined));
   }
   pintar(estadoSorpresa(dia).canjeado);
+
+  avisar.addEventListener('click', async () => {
+    const wa = whatsapp(mensaje, s.telefono);
+    try {
+      const [postal, png] = await Promise.all([import('./postal'), imprimirCupon()]);
+      avisar.textContent = (await postal.compartirCupon(png, dia, mensaje, wa)) ? 'Avisarle por WhatsApp' : 'Toca otra vez para enviarlo';
+    } catch {
+      // Sin imagen, al menos el mensaje.
+      cupon = undefined;
+      window.open(wa, '_blank', 'noopener');
+    }
+  });
 
   let pideConfirmacion = false;
   let vuelveCanjear: ReturnType<typeof setTimeout> | undefined;

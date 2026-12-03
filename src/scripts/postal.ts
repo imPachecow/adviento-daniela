@@ -746,16 +746,37 @@ function sorpresa(ctx: Ctx, s: SorpresaLista, dia: number): Bloque[] {
 }
 
 // ── La plana completa ──────────────────────────────────────────────────────
-function componer(ctx: Ctx, carta: CartaLista, dibujo: HTMLImageElement | null): Bloque[] {
-  const { dia } = carta;
-  const cuerpo = 40;
-  const bloques: Bloque[] = [
+function cabecera(ctx: Ctx, linea: string): Bloque[] {
+  return [
     espacio(78),
     mancheta(ctx),
     espacio(18),
     filetes(true),
-    texto(ctx, `Día ${dia} · diciembre de 2026 · Edición privada`, { tam: 32, familia: VERSAL, centrado: true, interlineado: 1.7 }),
+    texto(ctx, linea, { tam: 32, familia: VERSAL, centrado: true, interlineado: 1.7 }),
     filetes(false),
+  ];
+}
+
+function pie(ctx: Ctx): Bloque[] {
+  return [
+    espacio(72),
+    filetes(true),
+    texto(ctx, 'Calendario de Adviento · Bogotá, diciembre de 2026', {
+      tam: 28,
+      familia: VERSAL,
+      centrado: true,
+      color: tinta.tintaSuave,
+      interlineado: 1.8,
+    }),
+    espacio(80),
+  ];
+}
+
+function componer(ctx: Ctx, carta: CartaLista, dibujo: HTMLImageElement | null): Bloque[] {
+  const { dia } = carta;
+  const cuerpo = 40;
+  const bloques: Bloque[] = [
+    ...cabecera(ctx, `Día ${dia} · diciembre de 2026 · Edición privada`),
     espacio(44),
     panel(dia, dibujo, dibujo ? Math.min(0.62, dibujo.height / dibujo.width) : 0.42),
     espacio(64),
@@ -789,33 +810,20 @@ function componer(ctx: Ctx, carta: CartaLista, dibujo: HTMLImageElement | null):
       }),
     );
   }
-  bloques.push(
-    espacio(72),
-    filetes(true),
-    texto(ctx, 'Calendario de Adviento · Bogotá, diciembre de 2026', {
-      tam: 28,
-      familia: VERSAL,
-      centrado: true,
-      color: tinta.tintaSuave,
-      interlineado: 1.8,
-    }),
-    espacio(80),
-  );
+  bloques.push(...pie(ctx));
   return bloques;
 }
 
-/** Imprime la carta abierta en un PNG. Lanza si el navegador no puede dibujarla. */
-export async function imprimirPostal(carta: CartaLista, arte: HTMLElement | null): Promise<Blob> {
+/** Pinta los bloques en papel con su marco y los vuelve PNG. Lanza si el navegador no puede dibujar. */
+async function imprimir(muestra: string, componerBloques: (ctx: Ctx) => Bloque[]): Promise<Blob> {
   leerTintas();
-  const muestra = [carta.titulo, carta.saludo, ...carta.parrafos, carta.despedida, carta.firma, carta.posdata ?? '', JSON.stringify(carta.sorpresa ?? '')].join(' ');
   await Promise.all(['Knewave', 'Patrick Hand', 'Patrick Hand SC'].map((f) => document.fonts.load(`40px "${f}"`, muestra).catch(() => [])));
 
   const lienzo = document.createElement('canvas');
   const ctx = lienzo.getContext('2d');
   if (!ctx) throw new Error('sin lienzo 2D');
-  const dibujo = await dibujoDelDia(arte).catch(() => null);
 
-  const bloques = componer(ctx, carta, dibujo);
+  const bloques = componerBloques(ctx);
   const alto = Math.ceil(bloques.reduce((s, b) => s + b.alto, 0));
   const escala = Math.min(1, Math.sqrt(MAX_PIXELES / (ANCHO * alto)));
   lienzo.width = Math.floor(ANCHO * escala);
@@ -843,32 +851,78 @@ export async function imprimirPostal(carta: CartaLista, arte: HTMLElement | null
   );
 }
 
+/** Imprime la carta abierta en un PNG. Lanza si el navegador no puede dibujarla. */
+export async function imprimirPostal(carta: CartaLista, arte: HTMLElement | null): Promise<Blob> {
+  leerTintas();
+  const muestra = [carta.titulo, carta.saludo, ...carta.parrafos, carta.despedida, carta.firma, carta.posdata ?? '', JSON.stringify(carta.sorpresa ?? '')].join(' ');
+  const dibujo = await dibujoDelDia(arte).catch(() => null);
+  return imprimir(muestra, (ctx) => componer(ctx, carta, dibujo));
+}
+
+/** El cupón canjeado, suelto, con el mensaje escrito en la imagen (WhatsApp en iOS a veces descarta el texto que acompaña a una foto). */
+export async function imprimirCupon(s: De<'vale'>, dia: number): Promise<Blob> {
+  const mensaje = '¡Quiero canjear mi cupón!';
+  return imprimir(`${mensaje} ${s.titulo} ${s.detalle ?? ''}`, (ctx) => [
+    ...cabecera(ctx, `Día ${dia} · diciembre de 2026 · Cupón canjeado`),
+    espacio(52),
+    texto(ctx, mensaje, { tam: 56, familia: ROTULO, centrado: true, interlineado: 1.15, sombra: tinta.cian }),
+    espacio(40),
+    ...vale(ctx, s, dia),
+    ...pie(ctx),
+  ]);
+}
+
+type Compartido = 'hecho' | 'otra-vez' | 'sin-compartir';
+
+/** Hoja de compartir solo en pantallas táctiles: en Windows abre un diálogo sin «Guardar». */
+async function compartir(archivo: File, texto?: string): Promise<Compartido> {
+  const datos: ShareData = texto ? { files: [archivo], text: texto } : { files: [archivo] };
+  if (!matchMedia('(pointer: coarse)').matches || !navigator.canShare?.(datos)) return 'sin-compartir';
+  try {
+    await navigator.share(datos);
+    return 'hecho';
+  } catch (e) {
+    if (e instanceof DOMException && e.name === 'AbortError') return 'hecho';
+    // El gesto caducó mientras se imprimía: hace falta otro toque.
+    if (e instanceof DOMException && e.name === 'NotAllowedError') return 'otra-vez';
+    return 'sin-compartir';
+  }
+}
+
+function descargar(archivo: File): void {
+  const url = URL.createObjectURL(archivo);
+  const enlace = document.createElement('a');
+  enlace.href = url;
+  enlace.download = archivo.name;
+  document.body.append(enlace);
+  enlace.click();
+  enlace.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30_000);
+}
+
 /**
  * Entrega la postal. En pantallas táctiles abre la hoja de compartir (en el
  * iPhone, «Guardar imagen»); en el PC la descarga. Devuelve false si el
  * navegador pide otro toque para compartir (el gesto caducó mientras se imprimía).
  */
 export async function entregarPostal(png: Blob, dia: number): Promise<boolean> {
-  const nombre = `carta-dia-${dia}.png`;
-  const archivo = new File([png], nombre, { type: 'image/png' });
-  // En Windows, compartir abre un diálogo sin «Guardar»: allí se descarga.
-  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [archivo] })) {
-    try {
-      await navigator.share({ files: [archivo] });
-      return true;
-    } catch (e) {
-      if (e instanceof DOMException && e.name === 'AbortError') return true;
-      if (e instanceof DOMException && e.name === 'NotAllowedError') return false;
-      // Cualquier otro fallo al compartir: se descarga.
-    }
+  const archivo = new File([png], `carta-dia-${dia}.png`, { type: 'image/png' });
+  const r = await compartir(archivo);
+  if (r === 'sin-compartir') descargar(archivo);
+  return r !== 'otra-vez';
+}
+
+/**
+ * Manda el cupón canjeado con su mensaje: en el móvil, hoja de compartir
+ * (WhatsApp recibe imagen y texto); en el PC, baja la imagen y abre WhatsApp
+ * con el mensaje para adjuntarla. false si hace falta otro toque.
+ */
+export async function compartirCupon(png: Blob, dia: number, mensaje: string, whatsapp: string): Promise<boolean> {
+  const archivo = new File([png], `cupon-dia-${dia}.png`, { type: 'image/png' });
+  const r = await compartir(archivo, mensaje);
+  if (r === 'sin-compartir') {
+    descargar(archivo);
+    window.open(whatsapp, '_blank', 'noopener');
   }
-  const url = URL.createObjectURL(png);
-  const enlace = document.createElement('a');
-  enlace.href = url;
-  enlace.download = nombre;
-  document.body.append(enlace);
-  enlace.click();
-  enlace.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 30_000);
-  return true;
+  return r !== 'otra-vez';
 }
