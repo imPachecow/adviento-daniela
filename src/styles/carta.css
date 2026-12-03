@@ -179,7 +179,7 @@
   background: var(--trama-y), var(--papel-claro);
 }
 
-/* Aviso de la prensa (atasco u otro toque): vacío no ocupa sitio. */
+/* Aviso de la prensa (atasco u otro toque). Vacío no ocupa sitio, pero sigue en el árbol para anunciarse. */
 .carta__aviso {
   margin-top: var(--e-4);
   font-family: var(--f-versal);
@@ -190,7 +190,7 @@
 }
 
 .carta__aviso:empty {
-  display: none;
+  margin-top: 0;
 }
 
 @media (max-width: 699px) {
