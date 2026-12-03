@@ -118,70 +118,99 @@ Tus ojos me tienen muy enamorado, amor mío, no solo porque son lindos, sino por
   {
     // Día con vale canjeable. Rellena los ✎.
     dia: 4,
-    titulo: '✎ Título del día 4',
+    titulo: 'Un cupon para ti',
     texto: `
-✎ Unas líneas para acompañar la sorpresa (o borra este texto entero, desde «texto:» hasta la coma).
+
 `,
-    sorpresa: { tipo: 'vale', titulo: '✎ Vale por …', detalle: '✎ Detalle o condiciones (o borra este campo)' },
+    sorpresa: { tipo: 'vale', titulo: '✎ Vale por muchos chocolatitos', detalle: 'lo puedes canjear cuando quieras' },
   },
   {
     // Día con invitación a una cita. Rellena los ✎.
     dia: 5,
-    titulo: '✎ Título del día 5',
+    titulo: 'Nuestra primera cita',
     texto: `
-✎ Unas líneas para acompañar la sorpresa (o borra este texto entero, desde «texto:» hasta la coma).
+Aqui te dejo esta invitación en donde iremos a donde tuvimos nuestra primera cita, tu solo ponte aun más linda, que yo resuelvo el resto mi vida.
 `,
-    sorpresa: { tipo: 'cita', plan: '✎ Qué haremos', cuando: '✎ Día y hora', donde: '✎ Lugar (nombre y ciudad)' },
+    sorpresa: { tipo: 'cita', plan: 'Cita en Arkadia', cuando: 'Domingo 20 de diciembre - 5:00PM', donde: 'Centro Comercial Arkadia' },
   },
   {
     dia: 6,
-    titulo: '✎ Título de la carta del día 6',
+    titulo: 'Tus ojos',
     texto: `
-✎ Escribe aquí la carta del día 6.
+Amor mio, como te he dicho muchisimas veces, tus ojos, son la cosa mas hermosa, que he podido ver, hay algo en esos ojitos que yo no sé, me cautiva, me pierdo en ellos, aveces me gustaria que pudieras verte a través de mis ojos, para que quizas, puedas entender, un poco, de lo mucho que yo te amo. Quiero seguir mirando esos ojitos que me encantan, durante tooooooooodaaa mi vida, amor mio, te amo mucho.
 `,
   },
   {
     dia: 7,
-    titulo: '✎ Título de la carta del día 7',
+    titulo: 'Nuestros recuerdos',
     texto: `
-✎ Escribe aquí la carta del día 7.
+Ya son seis meses junto a ti, seis meses de tiempo compartido, seis meses de recuerdos que guardo con todo mi cariño, me encanta pensar en todo lo que hemos vivido, y en todo lo que nos falta por vivir, y en todas esas experiencias que poco a poco nos han forjado, y se han convertido en algo tan especial para nosotros. 
+
+Nuestros recuerdos son demasiado hermosos, y los que aun no tenemos, me emocionan aún mas, todavia tenemos muchisimos recuerdos por crear, lugares por conocer, fotos que tomar y momentos que vivir juntos, y cada segundo, me encataria pasarlo junto a ti, Espero que algún día podamos mirar hacia atrás y sentirnos felices por todo lo que construimos. Gracias por formar parte de mis recuerdos favoritos, mi niña.
 `,
   },
-  {
-    // Día con lista que se destapa (agrega o quita elementos). Rellena los ✎.
-    dia: 8,
-    titulo: '✎ Título del día 8',
-    texto: `
-✎ Unas líneas para acompañar la sorpresa (o borra este texto entero, desde «texto:» hasta la coma).
+  
+{
+  dia: 8,
+  titulo: '8 razones por las que te amo',
+  texto: `
+Señorita:
+
+Hoy quiero regalarte ocho razones por las que te amo, aunque siendo sincero podría escribir muchísimas más y aun así sentir que me faltan palabras. Cada una representa algo que admiro, que me enamora y que agradezco de ti. Quiero que las leas despacito y recuerdes que detrás de cada una hay un sentimiento muy sincero. Y si alguna vez te preguntas por qué te amo tanto, vuelve a leerlas, porque siempre encontraré nuevas razones para hacerlo. ❤️
 `,
-    sorpresa: { tipo: 'lista', titulo: '✎ Título de la lista', elementos: ['✎ Primera cosa', '✎ Segunda cosa', '✎ Tercera cosa'] },
+  sorpresa: {
+    tipo: 'lista',
+    titulo: '8 razones por las que te amo',
+    elementos: [
+      'Porque me encanta tu manera de ser, esa manera tan suya de valga la redundancia, ser tu. no sé, me encanta ',
+      'Porque admiro lo creativa que eres, la facilidad que tienes para imaginar, crear. Es increible, desde que nos conocimos me di cuenta, solamente con el monton de horas que pasabamos hablando de escenarios que te inventabas.',
+      'Porque me gusta mucho tu barriguita, tu carita, y tu dedito chiquito del pie',
+      'Porque tienes pequeños detalles y gestos que quizás pasan desapercibidos para ti, pero que yo podría recordar durante toda mi vida',
+      'Porque contigo aprendi a ser yo mismo y a querer siempre ser mejor hombre, por mi, por nosotros y por ti.',
+      'Porque te admiro',
+      'Porque me tienes enamorado de tus ojos jeje, perdon si lo repito mucho',
+      'Porque te amo, te amo te amo, no puedo explicarte mi amor por ti porque es imposible, amo ser quien puede conocerte y llamarte mi amor.'
+    ]
   },
-  {
-    // Día con pista de un regalo escondido. Rellena los ✎.
-    dia: 9,
-    titulo: '✎ Título del día 9',
-    texto: `
-✎ Unas líneas para acompañar la sorpresa (o borra este texto entero, desde «texto:» hasta la coma).
+},
+{
+  dia: 9,
+  titulo: 'El misterio de Navidad',
+  texto: `
+Mi amor:
+
+Tengo algo preparado para ti que no será tan fácil descubrir.
+
+Uno de tus regalo está relacionado con un ALGO que pertenece más a los relatos que a los mapas, más a los sueños que a los registros y más a la imaginación que a la historia. No te apresures, porque la respuesta está escondida en las palabras. Quiero ver si eres capaz de resolver este pequeño misterio. ❤️
 `,
-    sorpresa: { tipo: 'pista', acertijo: '✎ El acertijo', ayuda: '✎ Una ayudita (o borra este campo)' },
+  sorpresa: {
+    tipo: 'pista',
+    acertijo: 'Durante siglos he ocupado un lugar incómodo entre aquello que se afirma y aquello que puede demostrarse. Mi historia no nació necesariamente de lo que alguien vio, sino también de lo que otros necesitaban creer. Fui asociado con propiedades que hoy pertenecerían más a los tratados de alquimia que a la naturaleza; mi nombre llegó a circular en textos donde se mezclaban observaciones, errores y fantasías. Algunos rastros de mi existencia parecen conducir hacia Oriente, otros hacia los antiguos bestiarios europeos, y unos cuantos podrían hacerte pensar que mi origen está escrito en las estrellas. Sin embargo, ninguna de esas rutas conduce por sí sola a la respuesta. Mi significado ha cambiado según la época: unas veces representé una virtud, otras un poder imposible de someter y otras simplemente aquello que la razón no conseguía explicar. Hay quienes podrían buscarme en un laboratorio, quienes lo harían en un mapa antiguo y quienes mirarían al cielo esperando encontrar una señal. Todos estarían siguiendo una parte de la historia, pero ninguno tendría todavía la respuesta completa. No soy un descubrimiento perdido, ni una fórmula olvidada, ni una constelación. Soy una idea tan antigua que consiguió adquirir una identidad propia. Y aunque la historia no haya podido demostrar que existo, este diciembre tendrás la oportunidad de conocerme de una manera mucho más tangible. ¿Qué soy?'
+    
   },
-  {
-    // Día con pregunta para los dos. Rellena los ✎.
-    dia: 10,
-    titulo: '✎ Título del día 10',
-    texto: `
-✎ Unas líneas para acompañar la sorpresa (o borra este texto entero, desde «texto:» hasta la coma).
+},
+{
+  dia: 10,
+  titulo: 'Un recuerdo para nosotros',
+  texto: `
+Mi vida:
+
+Hoy quiero que hagamos una pequeña pausa para recordar lo bonito que ha sido este tiempo juntos
 `,
-    sorpresa: { tipo: 'pregunta', pregunta: '✎ La pregunta para los dos' },
+  sorpresa: {
+    tipo: 'pregunta',
+    pregunta: 'Si pudieras volver a vivir un solo momento de nuestra relación exactamente como sucedió, sin cambiar absolutamente nada, ¿cuál elegirías y qué es lo que lo hace tan especial para ti?'
   },
+},
+
   {
     // Día con canción: pega el enlace de Spotify. Rellena los ✎.
     dia: 11,
-    titulo: '✎ Título del día 11',
+    titulo: 'Jiji',
     texto: `
-✎ Unas líneas para acompañar la sorpresa (o borra este texto entero, desde «texto:» hasta la coma).
+Está tambien te la dedico mi amorcitow
 `,
-    sorpresa: { tipo: 'cancion', spotify: '✎ Pega aquí el enlace de Spotify' },
+    sorpresa: { tipo: 'cancion', spotify: 'https://open.spotify.com/intl-es/track/6d3q0F9VNtdxQUTVlRcet6?si=0ffbab64c1924043' },
   },
   {
     // Día con pista de un regalo escondido. Rellena los ✎.
@@ -195,11 +224,11 @@ Tus ojos me tienen muy enamorado, amor mío, no solo porque son lindos, sino por
   {
     // Día con canción: pega el enlace de Spotify. Rellena los ✎.
     dia: 13,
-    titulo: '✎ Título del día 13',
+    titulo: 'Para tu',
     texto: `
-✎ Unas líneas para acompañar la sorpresa (o borra este texto entero, desde «texto:» hasta la coma).
+Está cancion te la dedico desde mi lado mas nea jasjkdjaksj, TE AMOOOOO
 `,
-    sorpresa: { tipo: 'cancion', spotify: '✎ Pega aquí el enlace de Spotify' },
+    sorpresa: { tipo: 'cancion', spotify: 'https://open.spotify.com/intl-es/track/5aXQr1loaLB8hHuuz79Tv1?si=c7ebb4499c894990' },
   },
   {
     // Día con rasca y gana. Rellena los ✎.
@@ -258,9 +287,13 @@ Tus ojos me tienen muy enamorado, amor mío, no solo porque son lindos, sino por
   },
   {
     dia: 21,
-    titulo: '✎ Título de la carta del día 21',
+    titulo: 'Eres mi vida entera',
     texto: `
-✎ Escribe aquí la carta del día 21.
+Mi vida, está es la ultima carta, dejé esta carta para el final porque quiero que sea la que tengo todoooo lo que estoy intentando expresarte, y la verdad ni se por donde empezar, te amo mucho mucho mucho demasiado, eres una persona impresionantemente importante para mi mi vida, y te agradezco toooodo lo que haces por mi, eres tu a quien quiero hacer sentir amada todos los dias, me siento muy muy afortunado de tenerte en mi vida y poder compartir contigo todo este amor.
+
+cuando te digo que eres mi vida entera, en parte es por la canción que te dediqué, y ademas es porrque quiero que detras de esas palabras hay un amor inmenso, un hombre que se esfuerza demasiado, una ilusión increiblemente gigante por nuestro futuro, y unas ganas que no se agotan de seguir construyendo nuestra relación. Quiero que nunca dudes de lo especial que eres para mí, de lo mucho que te admiro, y de lo mucho que te amo. Muchisimas gracias por llegar a mi vida Daniela, de verdad, gracias por estos seis meses aunque cuando abras esto, si es que no te apresuraste, estaremos a dias de cumplir los siete meses, pero si amor, gracias por cada pedacito de felicidad que hemos compartido.
+
+Te amo con todo mi ser, mi amor hermoso, mi mujer, mi princesa, mi vida entera..
 `,
   },
   {
