@@ -8,7 +8,7 @@ import { sonar } from './sonido';
 const SVG = 'http://www.w3.org/2000/svg';
 const RADIO = 100;
 const DURACION_MS = 3800;
-const ORDEN: readonly TipoReto[] = ['matematicas', 'cultura', 'memoria', 'atrapar', 'deslizante', 'parejas'];
+const ORDEN: readonly TipoReto[] = ['matematicas', 'cultura', 'memoria', 'atrapar', 'deslizante', 'parejas', 'puntos'];
 /** Grados de cada gajo: la rueda se reparte entre todos los tipos de reto. */
 const GAJO = 360 / ORDEN.length;
 
@@ -19,6 +19,7 @@ const ROTULOS: Record<TipoReto, string> = {
   atrapar: 'Estrellas',
   deslizante: 'La tira',
   parejas: 'Parejas',
+  puntos: 'Puntos',
 };
 
 const ROTULOS_SELLO: Record<TipoReto, string> = {
@@ -28,7 +29,11 @@ const ROTULOS_SELLO: Record<TipoReto, string> = {
   atrapar: 'Lluvia de estrellas',
   deslizante: 'La tira desordenada',
   parejas: 'Parejas',
+  puntos: 'Une los puntos',
 };
+
+/** Trama de tinta a 45° sobre amarillo: las seis planchas y sobreimpresiones ya están usadas. */
+const TRAMA_PUNTOS = 'ruleta-trama-puntos';
 
 const PLANCHA: Record<TipoReto, string> = {
   matematicas: 'var(--amarillo)',
@@ -37,6 +42,7 @@ const PLANCHA: Record<TipoReto, string> = {
   atrapar: 'var(--rojo)',
   deslizante: 'var(--verde)',
   parejas: 'var(--azul-noche)',
+  puntos: `url(#${TRAMA_PUNTOS})`,
 };
 
 export interface OpcionesGiro {
@@ -195,7 +201,32 @@ const SIMBOLO: Record<TipoReto, (g: SVGGElement) => void> = {
   atrapar: simboloAtrapar,
   deslizante: simboloDeslizante,
   parejas: simboloParejas,
+  puntos: simboloPuntos,
 };
+
+function simboloPuntos(g: SVGGElement): void {
+  // Cuatro puntos numerados unidos por una línea de tinta; el último, ya en amarillo.
+  const puntos: Array<[number, number]> = [[-12, 6], [-4, -8], [5, 2], [12, -9]];
+  g.appendChild(
+    el('polyline', { points: puntos.map(([x, y]) => `${x},${y}`).join(' '), fill: 'none', stroke: 'var(--tinta)', 'stroke-width': '2' }),
+  );
+  puntos.forEach(([x, y], i) => {
+    const ultimo = i === puntos.length - 1;
+    g.appendChild(
+      el('circle', { cx: String(x), cy: String(y), r: '3.2', fill: ultimo ? 'var(--amarillo)' : 'var(--papel-claro)', stroke: 'var(--tinta)', 'stroke-width': '1.5' }),
+    );
+  });
+}
+
+/** La trama del gajo «puntos»: un <pattern> propio de la rueda. */
+function definirTramaPuntos(svg: SVGSVGElement): void {
+  const defs = el('defs');
+  const patron = el('pattern', { id: TRAMA_PUNTOS, width: '6', height: '6', patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
+  patron.appendChild(el('rect', { width: '6', height: '6', fill: 'var(--amarillo)' }));
+  patron.appendChild(el('circle', { cx: '3', cy: '3', r: '1.1', fill: 'var(--tinta)' }));
+  defs.appendChild(patron);
+  svg.appendChild(defs);
+}
 
 export function crearRuleta(raiz: HTMLElement): Ruleta {
   const svg = el('svg', {
@@ -204,6 +235,7 @@ export function crearRuleta(raiz: HTMLElement): Ruleta {
     'aria-hidden': 'true',
     focusable: 'false',
   });
+  definirTramaPuntos(svg);
 
   const agujaG = el('g', { class: 'ruleta__aguja' });
   const yBase = -108;

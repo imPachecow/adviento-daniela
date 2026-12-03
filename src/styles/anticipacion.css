@@ -1,5 +1,37 @@
 /* Anticipación: «Mañana se entinta», cuenta para Nochebuena, recordatorio y botones de la cabecera. */
 
+.fechario__fecha-linea {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 var(--e-2);
+  text-align: center;
+}
+
+.fechario__fecha-linea .fechario__fecha {
+  margin: 0;
+}
+
+.fechario__edicion-dominical {
+  font-family: var(--f-versal);
+  font-size: var(--t-1);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+  white-space: nowrap;
+}
+
+.fechario__edicion-dominical::before {
+  content: "· ";
+}
+
+.fechario__edicion-dominical[hidden] {
+  display: none;
+}
+
 .fechario__nochebuena {
   flex: 1 1 100%;
   margin: 0;

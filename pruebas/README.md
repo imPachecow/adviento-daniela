@@ -1,0 +1,38 @@
+# Pruebas de regresión
+
+Un solo comando antes de cada publicación:
+
+```bash
+npm run prueba
+```
+
+Compila el sitio (`astro build`), abre Chrome sin ventana y recorre los flujos que no pueden romperse. Al final imprime una tabla **PASA / FALLA / OMITIDA**. Si algo falla, el comando termina con código 1 y dice **«NO PUBLIQUES»**.
+
+## Qué comprueba
+
+Todas corren en un perfil de incógnito nuevo (sin `localStorage` previo) con pantalla de móvil de 390×844 y táctil. La 2 corre también en escritorio, a 1280×800. **Cualquier prueba falla si la página lanza un error o una promesa rechazada sin capturar.**
+
+| # | Prueba | Dónde |
+|---|---|---|
+| 1 | Un progreso guardado con el formato antiguo (sin `sorpresas`) se lee igual: 1–2 leídas, 3 «hoy», y se crea la copia `…:v1:copia`. | desarrollo |
+| 2 | Cinco giros de la ruleta: el gajo bajo la aguja (calculado con el ángulo de `.ruleta__gira`) es el elegido y el anunciado. Luego gana el reto y se abre la carta 3. | desarrollo |
+| 3 | Adelantar el día 4 el 3 de diciembre: marcador «Reto 1 de 2», dos victorias, «¡ADELANTADO!» y día 4 leído. Otra serie abandonada en el reto 2: «Llegaste al reto 2 de 2», «La serie empieza de nuevo» y vuelta a «Reto 1 de 2». | desarrollo |
+| 4 | Ningún día por escribir (`data-por-escribir`) ofrece «¡Adelantarlo!». | desarrollo |
+| 5 | Un enlace `#respaldo=…` abierto en un navegador limpio restaura los días, se quita de la barra y muestra el aviso. | desarrollo |
+| 6 | Antes del fin del cierre por obras: la pantalla tapa todo, la cuenta atrás cuadra, y adelantar `Date.now()` no la abre. Después: fecha equivocada rechazada, `dd/mm` aceptada, y al recargar entra directo. La fila dice qué rama corrió. | `dist/` |
+| 7 | En producción no existen `__ganarReto` ni `__pasarMedianoche` (ni en la ventana ni en ningún archivo de `dist/`), y `?carta=` / `?abrir=` no hacen nada. | `dist/` |
+
+La prueba 6 no escribe la clave en el repositorio, porque el repositorio es público: la deduce del resumen SHA-256 publicado en `dist/index.html`.
+
+## Servidores que usa
+
+- **Desarrollo** (pruebas 1–5, que necesitan `?hoy=…` y `__ganarReto`): usa el `astro dev` que Astro tiene registrado en `.astro/dev.json`. Si no hay ninguno, arranca uno en el puerto 4325 y lo cierra al terminar. Se puede forzar otra dirección con `PRUEBA_DEV=http://127.0.0.1:4321/adviento-daniela/`.
+- **Producción** (pruebas 6–7): Astro admite un solo `astro preview` por proyecto. Si ya hay uno (`.astro/preview.json`), lo reutiliza, porque relee `dist/` en cada petición. Si no, arranca uno en el puerto 4347 y lo cierra al terminar.
+- **Chrome**: `C:/Program Files/Google/Chrome/Application/chrome.exe`. Para otra ruta, usa `CHROME_PATH=...`.
+
+## Si algo falla
+
+- Cada fila FALLA explica qué se esperaba y en qué estado quedó la página (fase del reto, marcador, URL).
+- Si alguien está editando `src/` mientras corren las pruebas, Vite puede recargar la página a medias y producir un fallo que no es real. Vuelve a correrlas con el código quieto.
+- **OMITIDA** no bloquea la publicación. Sale cuando no hay días por escribir (prueba 4), cuando no hay hora de red (prueba 6) o cuando faltaba menos de un minuto para el fin del cierre.
+- Tarda unos 2 minutos. La ruleta gira a velocidad real: unos 5 s por giro.

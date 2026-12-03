@@ -8,6 +8,7 @@ import type { Serie } from '../lib/adelanto';
 import type { Reto, TipoReto } from '../lib/retos/sorteo';
 import { activarGuardia, ponerVelo, quitarVelo, type Guardia, type MotivoInfraccion } from '../lib/guardia';
 import { leerProgreso, marcarAbierto, registrarIntentoFallido, registrarReto } from '../lib/progreso';
+import { registrarSerieGanada } from '../lib/logros';
 import { azarDelSistema } from '../lib/azar';
 import { leerTema } from '../lib/retos/lienzo';
 import { crearCronometro } from './cronometro';
@@ -614,6 +615,7 @@ export function crearControladorReto(
         if (s !== sesion || !dialogo.open) return;
         exitoEl.textContent = '¡Lo lograste!';
         marcarAbierto(s.dia);
+        registrarSerieGanada(s.rondas);
         cerrarTrasExito(s);
       });
       return;

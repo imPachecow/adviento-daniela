@@ -1,0 +1,20 @@
+---
+/** Anuario imprimible: cuadernillo de cartas ya abiertas. El contenido lo arma el navegador. */
+---
+<dialog class="anuario" id="anuario" data-anuario aria-labelledby="anuario-vista-titulo">
+  <div class="anuario__previsualizacion">
+    <header class="anuario__barra">
+      <h2 class="anuario__vista-titulo" id="anuario-vista-titulo" tabindex="-1">Tu anuario</h2>
+      <div class="anuario__barra-acciones">
+        <button type="button" class="boton boton--cartela boton--chico" data-anuario-cerrar>Cerrar</button>
+        <button type="button" class="boton boton--estallido" data-anuario-imprimir>
+          <svg class="boton__fondo" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#estallido-boton" /></svg>
+          <span class="boton__texto">¡Imprimir!</span>
+        </button>
+      </div>
+    </header>
+    <div class="anuario__vista-cuerpo">
+      <div class="anuario__documento" data-anuario-documento></div>
+    </div>
+  </div>
+</dialog>

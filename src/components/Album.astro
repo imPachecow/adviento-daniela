@@ -20,9 +20,24 @@ const dientesSvg = circulos.join('');
     <header class="album__cabecera">
       <h2 class="album__titulo" id="album-titulo" tabindex="-1">Álbum de diciembre</h2>
       <p class="album__subtitulo" data-album-cuenta>0 de 24 estampillas</p>
+      <div class="album__racha" data-album-racha hidden>
+        <p class="album__racha-texto">
+          <span data-album-racha-etiqueta>Racha:</span>
+          <span data-album-racha-dias>0 días seguidos</span>
+        </p>
+        <span class="album__racha-llamas" data-album-racha-llamas aria-hidden="true"></span>
+      </div>
     </header>
     <p class="album__completo" data-album-completo hidden>¡Colección completa!</p>
     <div class="album__rejilla" data-album-rejilla></div>
+    <section class="album__insignias" aria-labelledby="album-insignias-titulo">
+      <h3 class="album__insignias-titulo" id="album-insignias-titulo">Insignias</h3>
+      <ul class="album__insignias-lista" data-album-insignias></ul>
+      <div class="album__insignia-cartela" data-album-insignia-cartela hidden role="status" aria-live="polite">
+        <p class="album__insignia-cartela-nombre" data-album-insignia-cartela-nombre></p>
+        <p class="album__insignia-cartela-como" data-album-insignia-cartela-como></p>
+      </div>
+    </section>
     <footer class="album__pie">
       <button type="button" class="boton boton--cartela" data-album-cerrar>Cerrar</button>
     </footer>

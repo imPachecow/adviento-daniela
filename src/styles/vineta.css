@@ -309,6 +309,95 @@
 }
 
 /* ── Marcos ──────────────────────────────────────────────────── */
+/* Banda de suplemento dominical (6, 13, 20): esquina sup. der., recortada en la lámina. */
+.vineta__domingo-esquina {
+  --ancho-cinta: 38cqw;
+  position: absolute;
+  z-index: 4; /* por encima del bocadillo «¡HOY!» (z-index 3), para que «DOMINGO» se lea */
+  top: var(--trazo-grueso);
+  right: var(--trazo-grueso);
+  width: var(--ancho-cinta);
+  height: var(--ancho-cinta);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.vineta__domingo {
+  position: absolute;
+  top: calc(var(--ancho-cinta) * 0.22);
+  right: calc(var(--ancho-cinta) * -0.34);
+  width: var(--ancho-cinta);
+  padding: 0.42em 0 0.35em;
+  border: var(--trazo-fino) solid var(--tinta);
+  box-shadow: 2px 2px 0 var(--rojo), 3px 3px 0 var(--tinta);
+  font-family: var(--f-rotulo);
+  font-size: clamp(13px, 10.5cqw, 17px);
+  line-height: 1;
+  letter-spacing: 0.05em;
+  text-align: center;
+  white-space: nowrap;
+  transform: rotate(45deg);
+  transform-origin: center;
+}
+
+.vineta__domingo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--trama-r);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.vineta[data-domingo]:not([data-estado="boceto"]) .vineta__domingo {
+  color: var(--papel);
+  background: var(--rojo);
+  text-shadow: 0.04em 0.035em 0 var(--tinta);
+}
+
+.vineta[data-domingo][data-estado="boceto"] .vineta__domingo {
+  color: var(--lapiz);
+  background: var(--papel);
+  border-color: var(--boceto);
+  box-shadow: 1.5px 1.5px 0 var(--boceto);
+}
+
+.vineta[data-domingo][data-estado="boceto"] .vineta__domingo::before {
+  display: none;
+}
+
+/* El estallido y el bocadillo de hoy van por encima de la cinta. */
+.vineta[data-estado="hoy"] .vineta__estallido,
+.vineta[data-estado="hoy"] .vineta__bocadillo {
+  position: absolute;
+  z-index: 3;
+}
+
+@keyframes vineta-domingo-rayos {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes vineta-domingo-estallido {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+.vineta[data-domingo][data-estado="hoy"] .vineta__rayos {
+  animation: vineta-domingo-rayos 40s linear infinite;
+}
+
+.vineta[data-domingo][data-estado="hoy"] .vineta__estallido {
+  animation: vineta-domingo-estallido 1.6s ease-in-out infinite;
+}
+
 .vineta__marco {
   position: absolute;
   inset: 0;
@@ -444,5 +533,10 @@
   .vineta__estallido,
   .vineta__bocadillo {
     transition-duration: 1ms;
+  }
+
+  .vineta[data-domingo][data-estado="hoy"] .vineta__rayos,
+  .vineta[data-domingo][data-estado="hoy"] .vineta__estallido {
+    animation: none;
   }
 }

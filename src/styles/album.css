@@ -322,8 +322,226 @@
   }
 }
 
+/* ── Racha ─────────────────────────────────────────────────── */
+.album__racha {
+  margin-top: var(--e-3);
+  padding: var(--e-2) var(--e-3);
+  border: var(--trazo-fino) solid var(--tinta);
+  background-color: var(--papel-claro);
+  filter: url(#pulso-3);
+}
+
+.album__racha-texto {
+  margin: 0;
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  line-height: 1.25;
+}
+
+.album__racha-llamas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+  margin-top: var(--e-2);
+  color: var(--rojo-tinta);
+  filter: url(#pulso-2);
+}
+
+.album__llama {
+  display: block;
+  flex: 0 0 auto;
+}
+
+/* ── Insignias ─────────────────────────────────────────────── */
+.album__insignias {
+  margin-top: var(--e-2);
+  padding-top: var(--e-3);
+  border-top: var(--trazo-fino) dashed var(--boceto);
+}
+
+.album__insignias-titulo {
+  margin: 0 0 var(--e-3);
+  font-family: var(--f-rotulo);
+  font-size: clamp(1.35rem, 1rem + 1.6vw, 2rem);
+  line-height: 1.1;
+  text-align: center;
+  text-shadow: 0.04em 0.04em 0 var(--cian);
+}
+
+.album__insignias-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.35rem, 1fr));
+  gap: var(--e-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.album__insignia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tinta);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.album__insignia:focus-visible {
+  outline: var(--trazo-fino) solid var(--tinta);
+  outline-offset: 2px;
+}
+
+.album__insignia-sello {
+  display: block;
+  width: clamp(4.75rem, 4.2rem + 2.8vw, 5.35rem);
+  height: clamp(4.75rem, 4.2rem + 2.8vw, 5.35rem);
+  transform: rotate(var(--giro-insignia, -4deg));
+  transform-origin: center;
+  overflow: visible;
+}
+
+.album__insignia-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: url(#pulso-4);
+}
+
+.album__insignia-tinta {
+  mix-blend-mode: multiply;
+  opacity: 0.92;
+}
+
+.album__insignia-tinta--cian {
+  fill: var(--cian);
+}
+
+.album__insignia-tinta--amarillo {
+  fill: var(--amarillo);
+}
+
+.album__insignia-tinta--rojo {
+  fill: var(--rojo);
+}
+
+.album__insignia-aro {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 2.2;
+}
+
+.album__insignia-aro--dentro {
+  stroke-width: 1.6;
+}
+
+.album__insignia-arotext {
+  font-family: var(--f-versal);
+  font-size: 7.6px;
+  font-variant: small-caps;
+  letter-spacing: 0.05em;
+  fill: var(--tinta);
+}
+
+.album__insignia-trazo {
+  fill: var(--tinta);
+  stroke: none;
+}
+
+.album__insignia-trazo.album__insignia-vacio {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 1.8;
+}
+
+.album__insignia-trazo.album__insignia-relleno {
+  fill: var(--tinta);
+  stroke: var(--tinta);
+  stroke-width: 0.8;
+}
+
+.album__insignia-trazo.album__insignia-relleno-fino {
+  fill: var(--tinta);
+  fill-opacity: 0.35;
+  stroke: none;
+}
+
+/* Insignia sin conseguir: solo lápiz, sin plancha */
+.album__insignia-svg--boceto .album__insignia-aro {
+  stroke: var(--lapiz);
+}
+
+.album__insignia-svg--boceto .album__insignia-arotext {
+  fill: var(--lapiz);
+}
+
+.album__insignia-svg--boceto .album__insignia-trazo {
+  fill: none;
+  stroke: var(--lapiz);
+  stroke-width: 1.6;
+}
+
+.album__insignia-svg--boceto .album__insignia-trazo.album__insignia-relleno {
+  fill: var(--lapiz);
+  fill-opacity: 0.22;
+}
+
+.album__insignia-svg--boceto .album__insignia-trazo.album__insignia-relleno-fino {
+  fill: var(--lapiz);
+  fill-opacity: 0.18;
+  stroke: none;
+}
+
+.album__insignia-sello--estampa {
+  animation: album-insignia-estampa 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes album-insignia-estampa {
+  from {
+    opacity: 0;
+    transform: rotate(-12deg) scale(1.28);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-4deg) scale(1);
+  }
+}
+
+.album__insignia-cartela {
+  margin-top: var(--e-3);
+  padding: var(--e-3);
+  border: var(--trazo-grueso) solid var(--tinta);
+  background-color: var(--papel-claro);
+  background-image: var(--grano);
+  filter: url(#pulso-2);
+}
+
+.album__insignia-cartela-nombre {
+  margin: 0 0 var(--e-2);
+  font-family: var(--f-rotulo);
+  font-size: var(--t-3);
+  line-height: 1.1;
+}
+
+.album__insignia-cartela-como {
+  margin: 0;
+  font-family: var(--f-habla);
+  font-size: var(--t-2);
+  line-height: 1.35;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .album__completo {
+    animation: none;
+  }
+
+  .album__insignia-sello--estampa {
     animation: none;
   }
 }

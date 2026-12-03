@@ -33,8 +33,8 @@ Las cartas no son contenido genérico: las escribe una persona concreta para otr
 
 ## Capabilities and Constraints
 
-- Antes de cada carta, una ruleta de seis gajos sortea el reto: matemáticas básicas, cultura general de opción múltiple o uno de cuatro minijuegos en canvas (memoria de secuencia, reflejos, puzle deslizante y parejas).
-- Si falla o abandona, no hay carta; el siguiente intento vuelve a girar la ruleta, que es totalmente al azar (1 de 6 por gajo, puede repetir).
+- Antes de cada carta, una ruleta de siete gajos sortea el reto: matemáticas básicas, cultura general de opción múltiple o uno de cinco minijuegos en canvas (memoria de secuencia, reflejos, puzle deslizante, parejas y une los puntos).
+- Si falla o abandona, no hay carta; el siguiente intento vuelve a girar la ruleta, que es totalmente al azar (1 de 7 por gajo, puede repetir).
 - Adelantar un día: serie de 2 a 7 retos seguidos según la distancia y lo ya adelantado, con menos tiempo cuanto más lejos. Solo se ofrece para días ya escritos (sin ✎).
 - Cada día puede traer una sorpresa además de la carta: canción de Spotify, vale canjeable, lista, rasca y gana, invitación a una cita, pista de un regalo o pregunta para los dos.
 - El progreso no se pierde con las actualizaciones (clave fija, campos aditivos, copia espejo, días que solo crecen) y viaja entre dispositivos con un enlace de respaldo. Daniela usa iPhone y PC.

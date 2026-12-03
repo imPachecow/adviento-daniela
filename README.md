@@ -107,7 +107,7 @@ Recarga la página después. El sitio no tiene botón de reinicio.
 
 ## Los retos
 
-Antes de cada intento, Daniela gira una ruleta de seis gajos (Cuentas, Cultura, Memoria, Estrellas, La tira y Parejas). El reto se sortea primero y la rueda gira hasta caer en él (`src/scripts/ruleta.ts`); los seis tipos tienen la misma probabilidad. Las familias son:
+Antes de cada intento, Daniela gira una ruleta de siete gajos (Cuentas, Cultura, Memoria, Estrellas, La tira, Parejas y Puntos). El reto se sortea primero y la rueda gira hasta caer en él (`src/scripts/ruleta.ts`); los siete tipos tienen la misma probabilidad. Las familias son:
 
 - **Matemáticas.** Ocho variantes de cálculo mental: suma, resta, multiplicación, división, porcentajes, secuencias, operaciones combinadas y número faltante. Las operaciones usan números de dos y tres cifras y opciones con los errores típicos (llevarse mal una cifra, ±1, ±10). El tiempo es de 12 segundos para multiplicación, 13 para suma, resta, división y número faltante, y 15 para porcentajes, secuencias y operaciones combinadas.
 - **Cultura general.** Preguntas de opción múltiple de un banco de 150 entradas en `src/data/trivia.ts`. Tiempo límite de 13 o 15 segundos según la longitud de la pregunta.
@@ -116,7 +116,7 @@ Antes de cada intento, Daniela gira una ruleta de seis gajos (Cuentas, Cultura, 
   - **Lluvia de estrellas** (`atrapar.ts`, 18 segundos): atrapa 8 estrellas con la cesta. Cada mancha de tinta que caiga dentro te quita una.
   - **La tira desordenada** (`deslizante.ts`, 40 segundos): desliza las viñetas hasta que la tira quede en orden, del 1 al 8.
 
-La ruleta es totalmente al azar: cada giro es independiente y cada gajo sale con probabilidad 1/6, así que el mismo tipo puede repetirse. Dentro de matemáticas no se repite la misma variante seguida, ni dentro de cultura el mismo tema. Si el reto falla, se agota el tiempo o se abandona, la carta sigue cerrada; se puede volver a girar cuantas veces haga falta.
+La ruleta es totalmente al azar: cada giro es independiente y cada gajo sale con probabilidad 1/7, así que el mismo tipo puede repetirse. Dentro de matemáticas no se repite la misma variante seguida, ni dentro de cultura el mismo tema. Si el reto falla, se agota el tiempo o se abandona, la carta sigue cerrada; se puede volver a girar cuantas veces haga falta.
 
 ## Ritual, colección y anticipación
 
@@ -127,7 +127,8 @@ La ruleta es totalmente al azar: cada giro es independiente y cada gajo sale con
 - **Álbum de estampillas** (`src/components/Album.astro`): cada día abierto deja una estampilla; tocarla abre su carta.
 - **¡Novedades!** (`src/components/Novedades.astro`): tira que explica lo nuevo una sola vez por dispositivo, cuando no hay otro diálogo abierto.
 - **QR de respaldo** (`src/scripts/respaldo.ts`): «Mostrar código QR» muestra el enlace de respaldo para escanearlo desde el otro dispositivo.
-- **Parejas** (`src/lib/retos/juegos/parejas.ts`): sexto minijuego de la ruleta, 6 parejas en 35 segundos.
+- **Parejas** (`src/lib/retos/juegos/parejas.ts`): 6 parejas en 35 segundos.
+- **Une los puntos** (`src/lib/retos/juegos/puntos.ts`): une 10–14 puntos en orden y aparece un dibujo navideño; 22 segundos.
 
 ## Cierre por obras (hasta el 3 de diciembre a las 00:00)
 
