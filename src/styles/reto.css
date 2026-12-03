@@ -169,6 +169,16 @@
   box-shadow: 2px 1.5px 0 var(--rojo);
 }
 
+.reto__serie-casilla--ganada.reto__serie-casilla--sin-estampa {
+  background: transparent;
+  border: var(--trazo-fino) solid var(--boceto);
+  box-shadow: none;
+}
+
+.reto__serie-casilla--ganada.reto__serie-casilla--sin-estampa .reto__serie-visto {
+  opacity: 0.35;
+}
+
 .reto__serie-casilla--ganada .reto__serie-num {
   opacity: 0.15;
 }
@@ -341,7 +351,19 @@
 }
 
 /* Al caer, los gajos que no salieron vuelven a lápiz; el elegido queda impreso. */
-.ruleta__gajo :is(path, rect, polygon) {
+.ruleta__gajo-plancha {
+  transform: translate(2px, 1.5px);
+  mix-blend-mode: multiply;
+}
+
+.ruleta__gira--resuelta .ruleta__gajo--elegido .ruleta__gajo-plancha {
+  transform: translate(0, 0);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ruleta__gajo-color,
+.ruleta__gajo-tinta,
+.ruleta__gajo :is(rect, polygon) {
   transition:
     fill 220ms cubic-bezier(0.16, 1, 0.3, 1),
     stroke 220ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -351,9 +373,16 @@
   transition: fill 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.ruleta__gira--resuelta .ruleta__gajo:not(.ruleta__gajo--elegido) :is(path, rect, polygon) {
+.ruleta__gira--resuelta .ruleta__gajo:not(.ruleta__gajo--elegido) .ruleta__gajo-color {
   fill: var(--papel);
+}
+
+.ruleta__gira--resuelta .ruleta__gajo:not(.ruleta__gajo--elegido) :is(.ruleta__gajo-tinta, rect, polygon) {
   stroke: var(--boceto);
+}
+
+.ruleta__gira--resuelta .ruleta__gajo:not(.ruleta__gajo--elegido) :is(rect, polygon) {
+  fill: var(--papel);
 }
 
 .ruleta__gira--resuelta .ruleta__gajo:not(.ruleta__gajo--elegido) .ruleta__rotulo {
@@ -395,8 +424,18 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ruleta__gajo :is(path, rect, polygon),
+  .ruleta__gajo-plancha {
+    transform: translate(0, 0);
+  }
+
+  .ruleta__gajo-color,
+  .ruleta__gajo-tinta,
+  .ruleta__gajo :is(rect, polygon),
   .ruleta__rotulo {
+    transition: none;
+  }
+
+  .ruleta__gira--resuelta .ruleta__gajo--elegido .ruleta__gajo-plancha {
     transition: none;
   }
 

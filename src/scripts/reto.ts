@@ -247,7 +247,7 @@ export function crearControladorReto(
     });
   }
 
-  function pintarSerie(s: Sesion): void {
+  function pintarSerie(s: Sesion, victoriaFinal = false): void {
     if (s.rondas <= 1) {
       serieEl.hidden = true;
       serieEl.classList.remove('reto__serie--perdida');
@@ -261,18 +261,19 @@ export function crearControladorReto(
       serieTexto.textContent = `Llegaste al reto ${perdida} de ${s.rondas}`;
     } else {
       serieEl.classList.remove('reto__serie--perdida');
-      serieTexto.textContent = `Reto ${s.ronda} de ${s.rondas}`;
+      serieTexto.textContent = victoriaFinal ? `Reto ${s.rondas} de ${s.rondas}` : `Reto ${s.ronda} de ${s.rondas}`;
     }
     const imprimir = !perdida && s.ronda > rondaSerieAnterior && rondaSerieAnterior > 0 ? s.ronda - 1 : 0;
     serieCasillas.replaceChildren();
     for (let i = 1; i <= s.rondas; i++) {
       const c = document.createElement('span');
       c.className = 'reto__serie-casilla';
-      const ganada = perdida ? i < perdida : i < s.ronda;
-      const actual = !perdida && i === s.ronda;
+      const ganada = victoriaFinal ? true : perdida ? i < perdida : i < s.ronda;
+      const actual = !victoriaFinal && !perdida && i === s.ronda;
       if (ganada) {
         c.classList.add('reto__serie-casilla--ganada');
         c.appendChild(vistoSerie());
+        if (victoriaFinal) c.classList.add('reto__serie-casilla--sin-estampa');
       } else if (actual) c.classList.add('reto__serie-casilla--actual');
       else c.classList.add('reto__serie-casilla--pendiente');
       if (imprimir === i) c.classList.add('reto__serie-casilla--imprime');
@@ -560,10 +561,7 @@ export function crearControladorReto(
     otroBtn.focus({ preventScroll: true });
   }
 
-  function celebrar(s: Sesion): void {
-    marcarAbierto(s.dia);
-    ponerFase('exito');
-    exitoEl.textContent = '¡Lo lograste!';
+  function cerrarTrasExito(s: Sesion): void {
     setTimeout(
       () => {
         if (s !== sesion || !dialogo.open) return;
@@ -574,6 +572,50 @@ export function crearControladorReto(
       },
       movimientoReducido() ? 700 : 1150,
     );
+  }
+
+  function estamparSerieVictoria(alListo: () => void): void {
+    const casillas = [...serieCasillas.querySelectorAll<HTMLElement>('.reto__serie-casilla--sin-estampa')];
+    const reducido = movimientoReducido();
+    const estampar = (c: HTMLElement): void => {
+      c.classList.remove('reto__serie-casilla--sin-estampa');
+      c.classList.add('reto__serie-casilla--imprime');
+    };
+    if (reducido || casillas.length === 0) {
+      casillas.forEach(estampar);
+      alListo();
+      return;
+    }
+    let i = 0;
+    const paso = (): void => {
+      if (i >= casillas.length) {
+        alListo();
+        return;
+      }
+      estampar(casillas[i]!);
+      i++;
+      setTimeout(paso, 80);
+    };
+    paso();
+  }
+
+  function celebrar(s: Sesion): void {
+    const ultimaDeSerie = s.rondas > 1;
+    ponerFase('exito');
+    if (ultimaDeSerie) {
+      pintarSerie(s, true);
+      exitoEl.textContent = '¡ADELANTADO!';
+      estamparSerieVictoria(() => {
+        if (s !== sesion || !dialogo.open) return;
+        exitoEl.textContent = '¡Lo lograste!';
+        marcarAbierto(s.dia);
+        cerrarTrasExito(s);
+      });
+      return;
+    }
+    marcarAbierto(s.dia);
+    exitoEl.textContent = '¡Lo lograste!';
+    cerrarTrasExito(s);
   }
 
   // Solo desarrollo: gana el reto en curso desde la consola, para probar series enteras sin jugarlas.

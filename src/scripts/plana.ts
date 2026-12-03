@@ -63,6 +63,7 @@ async function arrancar(): Promise<void> {
       .filter((n) => Number.isInteger(n) && n > 0),
   );
 
+  const ID_CARTELA = 'cartela-boceto';
   const cartela = crearCartela($<HTMLElement>('[data-cartela]'), $<HTMLElement>('.tiras-zona'));
   const lector = crearLectorCartas($<HTMLDialogElement>('[data-carta]'), () => undefined);
   const retos = crearControladorReto($<HTMLDialogElement>('[data-reto]'), (dia, boton) => void alGanar(dia, boton), {
@@ -111,6 +112,13 @@ async function arrancar(): Promise<void> {
       if (boton.dataset.estado !== estado) boton.dataset.estado = estado;
       const texto = etiqueta(dia, estado);
       if (boton.getAttribute('aria-label') !== texto) boton.setAttribute('aria-label', texto);
+      if (estado === 'boceto') {
+        if (boton.getAttribute('aria-controls') !== ID_CARTELA) boton.setAttribute('aria-controls', ID_CARTELA);
+        if (!boton.hasAttribute('aria-expanded')) boton.setAttribute('aria-expanded', 'false');
+      } else {
+        boton.removeAttribute('aria-controls');
+        boton.removeAttribute('aria-expanded');
+      }
     }
   }
 

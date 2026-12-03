@@ -35,7 +35,10 @@ export function crearCartela(el: HTMLElement, zona: HTMLElement): Cartela {
     control = null;
     const junto = actual;
     const focoDentro = junto && el.contains(document.activeElement);
-    if (actual) delete actual.dataset.senalada;
+    if (actual) {
+      delete actual.dataset.senalada;
+      actual.setAttribute('aria-expanded', 'false');
+    }
     actual = null;
     conAccion = false;
     el.hidden = true;
@@ -99,6 +102,7 @@ export function crearCartela(el: HTMLElement, zona: HTMLElement): Cartela {
     else el.classList.remove('cartela--activa');
     actual = junto;
     junto.dataset.senalada = '';
+    junto.setAttribute('aria-expanded', 'true');
     colocar(junto);
     if (!misma && typeof el.animate === 'function') {
       const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;

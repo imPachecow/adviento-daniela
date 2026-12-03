@@ -114,6 +114,10 @@ Todo lo que se ve es papel, tinta y planchas. El fondo es papel con grano y manc
 
 El movimiento es mecánica de imprenta: las planchas se deslizan y caen en registro, la tinta estampa, el papel no rebota. El momento de firma es la impresión plancha por plancha al abrir el día: se retira el estallido, entran amarilla, roja y cian una tras otra desde fuera de registro, y asientan.
 
+Antes de la plana, una pantalla de clave sella la edición; puede taparse un cierre por obras con cuenta atrás. El reto empieza en ruleta (el sorteo ya está hecho antes de que gire el disco) y, en adelantos, lleva un marcador de serie en la cabecera. En la plana, la cartela amarilla explica los bocetos y ofrece «¡Adelantarlo!». En cada carta, hasta siete tipos de sorpresa impresa; en el pie, un enlace de respaldo.
+
+**Excepciones explícitas:** el embed de Spotify (y el código escaneable) es contenido raster de terceros con esquinas redondeadas propias, enmarcado con tinta recta para que no rompa la página. En pantallas estrechas o apaisadas bajas, el bocadillo de reglas del reto deja el óvalo irregular y pasa a un rectángulo de esquinas muy redondeadas (30–38px), solo donde el texto largo no cabe en el óvalo.
+
 **Key Characteristics:**
 - Papel periódico con grano como único fondo; nada de blanco puro.
 - Cuatro estados de viñeta que son fases de imprenta: boceto, entintada, hoy, leída.
@@ -204,7 +208,7 @@ Plano. La profundidad no viene de sombras sino de la imprenta: capas de tinta su
 
 ## Shapes
 
-Esquinas rectas siempre (`--radio: 0`). Las únicas curvas son las de la historieta: el óvalo irregular de los bocadillos (`46% 54% 50% 50% / 56% 50% 50% 44%`) con su rabillo, el estallido de puntas y los rayos de acción. Los bordes son trazos de pincel en tres grosores (`--trazo-fino` 1.5px, `--trazo-medio` 2.5px, `--trazo-grueso` 4px), dibujados como borde recto y temblados con los filtros SVG `#pulso-1` a `#pulso-4` (ruido fractal y desplazamiento de 3.6). Los bocetos llevan en cambio un marco de lápiz azul dibujado a mano, con repasos, sin filtro.
+Esquinas rectas siempre (`--radio: 0`) en piezas del sistema. Las curvas de historieta son el óvalo irregular de los bocadillos (`46% 54% 50% 50% / 56% 50% 50% 44%`) con rabillo, el estallido de puntas y los rayos de acción. **Excepción:** bajo `max-width: 30rem` (y en apaisado bajo), el bocadillo de reglas del reto usa `border-radius` grande (30–38px) para dar sitio a reglas largas. Otra excepción aceptada: esquinas redondeadas del iframe de Spotify, neutralizadas visualmente con marco de tinta recto. Los bordes del sistema son trazos de pincel en tres grosores (`--trazo-fino` 1.5px, `--trazo-medio` 2.5px, `--trazo-grueso` 4px), temblados con `#pulso-1` a `#pulso-4`. Los bocetos llevan marco de lápiz azul dibujado a mano, con repasos, sin filtro.
 
 ## Components
 
@@ -231,7 +235,34 @@ Botón a tamaño de su celda, con consultas de contenedor que recomponen estalli
 Al superar el reto, el estallido se retira (200ms, ease-in) y entran las planchas amarilla, roja y cian, cada una desde 12 a 22px fuera de sitio, en 520ms con salida exponencial `cubic-bezier(0.16, 1, 0.3, 1)` y 280ms entre pasadas, hasta asentarse en registro. Con movimiento reducido, cada plancha solo aparece por fundido.
 
 ### El reto
-Diálogo con lámina de papel granulado y marco de tinta temblado; entra estampando (220ms, desde 10px abajo y 98.5% de escala). Rótulo con numeral Knewave grande, título con sombra roja y etiqueta cartela. Cronómetro: cifra Knewave tabular y barra de `papel-claro` que se vacía de tinta; en reposo, lápiz azul; urgente, rojo. Lienzo 4:3 con marco de tinta. Los avisos y el éxito son onomatopeyas que estampan como un sello (420ms, desde 135% de escala, sin rebote).
+Diálogo con lámina de papel granulado y marco de tinta temblado; entra estampando (220ms, desde 10px abajo y 98.5% de escala). Fases visibles: `ruleta` → `antesala` → `curso` → `aviso` o `exito` (celda única `cuerpo`). Rótulo con numeral Knewave grande, título con sombra roja y etiqueta cartela; en series de adelanto el título dice «Adelantar el día N». Cronómetro: cifra Knewave tabular y barra de `papel-claro` que se vacía de tinta; en reposo, lápiz azul; urgente, rojo. Lienzo 4:3 con marco de tinta. Los avisos y el éxito son onomatopeyas que estampan como un sello (420ms, desde 135% de escala, sin rebote). La antesala usa el mismo bocadillo óvalo de reglas (variante de esquinas redondeadas en estrecho; ver arriba).
+
+### Ruleta y marcador de serie
+- **Ruleta (fase inicial):** rueda SVG de cinco gajos (72° cada uno, radio 100, marco de tinta con `#pulso-2`); orden fijo: Matemáticas (`amarillo`), Cultura (`naranja`), Memoria (`cian`), Estrellas (`rojo`), La tira (`verde`). Aguja negra con sombra roja fuera de registro; al cruzar clavijas se inclina 13° unos 130ms. En reposo apunta al centro de un gajo, no a una frontera. Toca la rueda o «Girar»: primero se sortea el reto en código, luego la animación solo exhibe ese gajo (≈3800ms y 4 vueltas; en ronda 2+ de una serie, ≈2200ms y 2 vueltas). Easing de giro `1 - (1-t)^3.4`; tocar durante el giro acorta el resto a 400ms. Al parar, el gajo elegido sube al frente, estampa su rótulo Knewave (`ruleta-gajo-salta`, escala 1.04 al 50%, 220ms) y los demás gajos pasan a relleno `papel` y trazo `boceto`, rotulado en `lapiz` — nunca quedan en plancha de color. El resultado sale en Knewave con color del tipo y trazo de tinta (`sello`, `--d-lenta`).
+- **Layout ruleta:** columna centrada; rueda `min(19rem, 72vw, calc(100dvh - 23rem))` con `min-width: 11rem`. Apaisado bajo: fila rueda + textos. Rotulitos del aro en Patrick Hand SC, 12px (11px &lt;30rem).
+- **Marcador de serie:** solo si `rondas > 1` (adelanto). Versalitas «Reto X de Y» o, si se perdió, «Llegaste al reto X de Y» con clase `reto__serie--perdida` que devuelve las casillas ganadas a lápiz. Casillas 2rem×1.5rem tembladas (`#pulso-2`): pendiente (borde `boceto`, número `lapiz`), actual (`papel-claro`, trazo grueso), ganada (fondo `amarillo`, sombra sólida `2px 1.5px 0 rojo`, sello de visto SVG). Al ganar una ronda, la casilla correspondiente lleva `reto__serie-casilla--imprime` (`sello`). Factor de tiempo de la serie escala el cronómetro (mínimo 5s). Pierder o abandonar en serie reinicia en ronda 1 y hace girar de nuevo.
+
+### Cartela de boceto en la plana
+Cartela amarilla flotante (`z-index: 30`) junto a la viñeta señalada: marco de tinta medio temblado, texto Patrick Hand a `--t-3`, `max-width: min(21rem, calc(100vw - 2×margen))`. Línea de plazo en versalitas; oferta opcional separada por filete discontinuo (p. ej. «Gana **N** retos» con destaque Knewave rojo). Sin acción, se cierra a los 5,2s, con Escape, clic fuera o al redimensionar; con acción interactiva (`cartela--activa`) no caduca y recibe eventos — típicamente el estallido «¡Adelantarlo!» (más chico que el del diálogo: 8,75rem×3,25rem). Entrada 200ms desde 6px abajo (120ms fundido si movimiento reducido). La viñeta anfitriona lleva `data-senalada` y repaso de marco en `lapiz`.
+
+### Sorpresas de la carta
+Bloque `section.sorpresa.sorpresa--{tipo}` entre cuerpo y despedida; rótulo amarillo versalita girado -2°, mismo marco temblado que las cartelas narrativas. Siete variantes:
+- **cancion:** iframe Spotify (152px alto ≤600px, 352px en escritorio) dentro de marco de tinta gruesa; enlace externo; figura con imagen SVG escaneable de Spotify sobre `papel` (sin `#pulso` en las barras).
+- **vale:** recorte de periódico con contorno discontinuo, título Knewave; canje en dos toques (confirmación 3s) y sello rojo rotado al canjear.
+- **lista:** ítems numerados con tapa de tinta («¡Toca!»); cuenta `aria-live` «N de total».
+- **rasca:** mensaje bajo capa de lienzo amarillo trama roja Knewave «¡RASCA AQUÍ!»; rasca horizontal o tras 120ms; &gt;50% revelado o botón «Destapar»; progreso en almacenamiento local.
+- **cita:** boleto con cabeza cian «Admite a dos» y datos en lista; mapa.
+- **pista:** acertijo y ayuda opcional bajo «Dame una ayudita».
+- **pregunta:** textarea con borrador en `sessionStorage` del día y enlace WhatsApp deshabilitado hasta que haya texto.
+
+### Pantalla de la clave
+Cubre la plana (`z-index: 100`, `data-acceso` en `html`) hasta validar la respuesta una vez por dispositivo. Hoja centrada hasta 28rem: filete doble de mancheta, rótulo Knewave con sombras roja y cian, sello «SOLO PARA DANIELA» rojo inclinado -11° con trama roja. Bocadillo de pregunta con rabillo SVG; campo y «¡Entrar!» estallido. Error: onomatopeya «¡NOP!»; acierto: «¡SÍ!» que estampa y la hoja sale hacia arriba (220ms) o funde si movimiento reducido. Con teclado virtual, la pantalla sube (`acceso--teclado`). Esquina con trama cian tenue.
+
+### Cierre por obras
+Pantalla fija `z-index: 1000` por encima de clave y plana (`data-bloqueo="activo"`); inerte el contenido debajo. Hoja hasta 36rem con título Knewave bicromático, cuenta atrás en cajas de tinta tabular con sombra roja sólida; si no hay hora de red verificada, aviso de conexión y reintento. Al llegar a cero con hora fiable se abre; si el reloj local iba adelantado, vuelve a cerrar. Mensaje en bocadillo, botón «¡Está bien!» que recuerda aceptación en `localStorage`; onomatopeya «¡Y no haga esa cara!» con sello. Salida de toda la pantalla hacia arriba (`bloqueo-se-va`, `--d-lenta`). Inactivo en desarrollo salvo `?bloqueo=1`.
+
+### Respaldo de progreso
+Cartela en el pie (`respaldo--cartela`, marco temblado): botón cartela chico «Guardar mi progreso». Comparte o copia URL con hash `#respaldo=…`; si falla, campo de texto seleccionable. Aviso bajo el botón con sello «OK» al copiar. Al abrir enlace válido: banner amarillo pegajoso bajo la clave (`respaldo-tope`, `z-index: 40`, sombra 4px tinta), texto + «¡CRAC!» si error, cierre a 6s, entrada desde -8px (420ms). No se muestra con `data-acceso='cerrado'`.
 
 ### La carta
 Viñeta a toda plana: banda de arte con la escena del día impresa en grande, cortada por el marco; texto en medida de lectura con título Knewave, saludo, cuerpo, despedida y firma Knewave girada -2°, posdata en cartela amarilla.
@@ -245,6 +276,8 @@ Viñeta a toda plana: banda de arte con la escena del día impresa en grande, co
 - **Do** dar a cada rótulo Knewave su sombra de registro sólida en rojo (y cian en la mancheta).
 - **Do** mover las cosas como una prensa: deslizar y asentar con `cubic-bezier(0.16, 1, 0.3, 1)` en 120, 220 o 420ms; ofrecer fundido con movimiento reducido.
 - **Do** usar el estallido amarillo para la única acción principal de cada pantalla y la cartela para las demás.
+- **Do** decidir el reto antes de animar la ruleta: el giro solo muestra el resultado ya sorteado.
+- **Do** enmarcar embeds de terceros (Spotify) con tinta recta aunque el contenido traiga esquinas redondeadas propias.
 
 ### Don't:
 - **Don't** componer los días como una cuadrícula de 24 puertas iguales y numeradas; las viñetas varían de ancho y van en tiras.
@@ -252,4 +285,6 @@ Viñeta a toda plana: banda de arte con la escena del día impresa en grande, co
 - **Don't** usar sombras difusas, desenfoques, degradados suaves o esquinas redondeadas.
 - **Don't** usar el azul `boceto` para algo activo o ya impreso.
 - **Don't** hacer rebotar nada: sin overshoot ni muelles; el papel no rebota.
-- **Don't** usar imágenes rasterizadas para los dibujos; todo se dibuja en SVG o en lienzo con la caja de tinta.
+- **Don't** usar imágenes rasterizadas para los dibujos del calendario; todo se dibuja en SVG o en lienzo con la caja de tinta (salvo el embed y el código de Spotify en sorpresas tipo canción).
+- **Don't** dejar gajos no elegidos en color de plancha tras un giro: vuelven a lápiz y papel, nunca a tonos pastel ni planchas activas.
+- **Don't** tratar el bocadillo redondeado del reto en móvil como invitación a redondear el resto del sistema: es una excepción de lectura, no el radio por defecto.

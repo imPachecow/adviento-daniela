@@ -23,10 +23,12 @@ const dias = Array.from({ length: 24 }, (_, i) => i + 1);
       );
     })}
   </ol>
-  <div class="cartela" data-cartela role="status" aria-live="polite" hidden>
-    <p class="cartela__linea" data-cartela-principal></p>
-    <p class="cartela__linea cartela__linea--plazo" data-cartela-plazo></p>
-    <p class="cartela__linea cartela__linea--oferta" data-cartela-oferta hidden></p>
+  <div class="cartela" id="cartela-boceto" data-cartela hidden>
+    <div class="cartela__texto" aria-live="polite">
+      <p class="cartela__linea" data-cartela-principal></p>
+      <p class="cartela__linea cartela__linea--plazo" data-cartela-plazo></p>
+      <p class="cartela__linea cartela__linea--oferta" data-cartela-oferta hidden></p>
+    </div>
     <button type="button" class="boton boton--estallido cartela__accion cartela__accion--estallido" data-cartela-accion hidden>
       <svg class="boton__fondo" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"
         ><use href="#estallido-boton"></use></svg

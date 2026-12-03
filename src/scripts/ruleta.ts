@@ -215,8 +215,18 @@ export function crearRuleta(raiz: HTMLElement): Ruleta {
     const ini = i * GAJO;
     const fin = ini + GAJO;
     const gajo = el('g', { class: 'ruleta__gajo', 'data-tipo': tipo });
-    const pie = el('path', { d: sector(ini, fin), fill: PLANCHA[tipo], stroke: 'var(--tinta)', 'stroke-width': '3' });
-    gajo.appendChild(pie);
+    const planchaG = el('g', { class: 'ruleta__gajo-plancha' });
+    planchaG.appendChild(el('path', { class: 'ruleta__gajo-color', d: sector(ini, fin), fill: PLANCHA[tipo] }));
+    gajo.appendChild(planchaG);
+    gajo.appendChild(
+      el('path', {
+        class: 'ruleta__gajo-tinta',
+        d: sector(ini, fin),
+        fill: 'none',
+        stroke: 'var(--tinta)',
+        'stroke-width': '3',
+      }),
+    );
 
     const centro = ini + GAJO / 2;
     const rotuloG = el('g', { transform: `rotate(${centro})` });
