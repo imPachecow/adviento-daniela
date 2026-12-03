@@ -1,0 +1,167 @@
+/* Tira de «¡Novedades!». */
+
+.novedades {
+  width: min(52rem, calc(100vw - 2 * var(--margen-plana)));
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--e-3));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tinta);
+  overflow: hidden;
+}
+
+.novedades::backdrop {
+  background: var(--trama-pantalla), rgb(231 225 207 / 0.74);
+}
+
+.novedades__hoja {
+  position: relative;
+  display: grid;
+  gap: var(--e-4);
+  box-sizing: border-box;
+  max-height: calc(100dvh - 2 * var(--e-3));
+  min-height: 0;
+  padding: var(--e-5);
+  background-color: var(--papel);
+  background-image: var(--grano);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.novedades__marco {
+  position: absolute;
+  inset: 0;
+  border: var(--trazo-grueso) solid var(--tinta);
+  filter: url(#pulso-1);
+  pointer-events: none;
+}
+
+.novedades__titulo {
+  position: relative;
+  margin: 0;
+  font-family: var(--f-rotulo);
+  font-size: clamp(var(--t-5), 4.5vw, var(--t-6));
+  line-height: 1.05;
+  text-align: center;
+  color: var(--tinta);
+  text-shadow: 2px 2px 0 var(--rojo-tinta);
+}
+
+.novedades__tira {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--e-4);
+}
+
+@media (width >= 600px) {
+  .novedades__tira {
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--e-3);
+  }
+}
+
+.novedades__panel {
+  position: relative;
+  display: grid;
+  gap: var(--e-2);
+  min-width: 0;
+  padding: var(--e-3);
+  background: var(--papel-claro);
+}
+
+.novedades__panel[hidden] {
+  display: none;
+}
+
+.novedades__panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--trazo-medio) solid var(--tinta);
+  filter: url(#pulso-2);
+  pointer-events: none;
+}
+
+.novedades__rotulo {
+  position: relative;
+  margin: 0;
+  font-family: var(--f-rotulo);
+  font-size: var(--t-3);
+  line-height: 1.1;
+  text-align: center;
+  color: var(--rojo-tinta);
+  transform: rotate(-2deg);
+}
+
+.novedades__dibujo svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 5.5rem;
+}
+
+.novedades__dibujo--ruleta svg {
+  max-height: 6.5rem;
+}
+
+.novedades__globo {
+  position: relative;
+  margin: 0;
+  padding: var(--e-2) var(--e-3) var(--e-3);
+  font-family: var(--f-mano);
+  font-size: var(--t-2);
+  line-height: 1.35;
+  text-align: center;
+  color: var(--tinta);
+}
+
+.novedades__globo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--trazo-fino) solid var(--tinta);
+  border-radius: 65% 58% 62% 55% / 58% 62% 55% 65%;
+  filter: url(#pulso-3);
+  pointer-events: none;
+}
+
+.novedades__acciones {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: var(--e-2) 0 var(--e-3);
+}
+
+/* Igual que .globo en reto.css bajo 600px: texto largo sin besar la tinta. */
+@media (width < 600px) {
+  .novedades {
+    width: calc(100vw - 2 * var(--e-3));
+    max-height: calc(100dvh - 2 * var(--e-3));
+  }
+
+  .novedades__hoja {
+    max-height: calc(100dvh - 2 * var(--e-3));
+    padding: var(--e-4) var(--e-3);
+    gap: var(--e-3);
+  }
+
+  .novedades__titulo {
+    font-size: var(--t-5);
+  }
+
+  .novedades__globo {
+    padding: var(--e-5) var(--e-4);
+    font-size: var(--t-3);
+    line-height: 1.3;
+  }
+
+  .novedades__globo::before {
+    border-width: 3px;
+    border-radius: 30px 36px 32px 38px / 28px 32px 30px 34px;
+  }
+}

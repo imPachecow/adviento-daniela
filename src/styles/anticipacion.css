@@ -1,1 +1,193 @@
 /* Anticipación: «Mañana se entinta», cuenta para Nochebuena, recordatorio y botones de la cabecera. */
+
+.fechario__nochebuena {
+  flex: 1 1 100%;
+  margin: 0;
+  font-family: var(--f-versal);
+  font-size: var(--t-1);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.fechario__nochebuena[hidden] {
+  display: none;
+}
+
+.fechario__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e-1) var(--e-2);
+}
+
+.boton--icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  padding-inline: var(--e-3);
+}
+
+.fechario__altavoz {
+  position: relative;
+  width: 1.35rem;
+  height: 1.35rem;
+  color: var(--tinta);
+}
+
+[data-sonido-alternar][aria-pressed='false'] .fechario__altavoz::after {
+  content: "";
+  position: absolute;
+  left: -0.15rem;
+  right: -0.15rem;
+  top: 50%;
+  border-top: var(--trazo-fino) solid var(--tinta);
+  transform: rotate(-42deg);
+}
+
+.anticipacion-manana {
+  margin-top: var(--e-2);
+  text-align: center;
+}
+
+.anticipacion-manana[hidden] {
+  display: none;
+}
+
+.anticipacion-manana__cartela {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-3);
+  max-width: 100%;
+  margin: 0;
+  padding: var(--e-2) var(--e-3);
+  border: var(--trazo-fino) solid var(--tinta);
+  background: var(--papel-claro);
+  color: var(--tinta);
+  font-family: var(--f-mano);
+  font-size: var(--t-2);
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  filter: url(#pulso-2);
+  transition: background var(--d-rapida) var(--salida);
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .anticipacion-manana__cartela:hover {
+    background: var(--trama-y), var(--papel-claro);
+  }
+}
+
+.anticipacion-manana__cartela:focus-visible {
+  outline: none;
+  box-shadow: 4px 4px 0 var(--tinta);
+}
+
+.anticipacion-manana__texto {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+/* Miniatura: contenedor con nombre «vineta» para que cqh/cqw calcen. */
+.anticipacion-manana__mini {
+  flex: none;
+  width: 5.5rem;
+  height: 4rem;
+}
+
+.anticipacion-manana__vistazo {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radio);
+  overflow: hidden;
+  container: vineta / size;
+  pointer-events: none;
+  cursor: default;
+  touch-action: auto;
+  transition: none;
+}
+
+.anticipacion-manana__vistazo:active {
+  transform: none;
+}
+
+.anticipacion-manana__vistazo .vineta__lamina {
+  position: absolute;
+  inset: 0;
+}
+
+.anticipacion-manana__vistazo .vineta__boceto {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.anticipacion-manana__vistazo .vineta__estallido,
+.anticipacion-manana__vistazo .vineta__bocadillo,
+.anticipacion-manana__vistazo .vineta__rayos,
+.anticipacion-manana__vistazo .plancha,
+.anticipacion-manana__vistazo .vineta__vistazo,
+.anticipacion-manana__vistazo .vineta__lamina::after {
+  display: none !important;
+}
+
+.anticipacion-manana__vistazo[data-estado='boceto'] .garabato--suelto {
+  display: var(--ver-suelto, block);
+}
+
+.anticipacion-manana__vistazo[data-estado='boceto'] .garabato--escena {
+  display: var(--ver-escena, none);
+}
+
+.anticipacion-manana__vistazo .vineta__lamina[data-escena] {
+  --ver-suelto: none;
+  --ver-escena: block;
+}
+
+@media (min-width: 900px) {
+  .anticipacion-manana__mini {
+    width: 7rem;
+    height: 5rem;
+  }
+}
+
+.recordatorio--cartela > .recordatorio__texto::before {
+  content: "Recordatorio diario";
+  display: block;
+  margin-bottom: var(--e-2);
+  font-family: var(--f-versal);
+  font-size: var(--t-1);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.recordatorio__texto {
+  margin: 0 0 var(--e-2);
+  font-family: var(--f-mano);
+  font-size: var(--t-2);
+  line-height: 1.45;
+  color: var(--tinta-suave);
+}
+
+@media (max-width: 899px) {
+  .fechario__acciones {
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anticipacion-manana__cartela {
+    transition-duration: 1ms;
+  }
+}

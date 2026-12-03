@@ -342,6 +342,10 @@
   color: var(--verde);
 }
 
+.reto__ruleta-resultado[data-tipo='parejas'] {
+  color: var(--azul-noche);
+}
+
 .reto__acciones--ruleta[hidden] {
   display: none;
 }

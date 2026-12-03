@@ -32,6 +32,7 @@ import {
   tramaPuntos,
   vineta,
 } from '../tinta';
+import { sonar } from '../../../scripts/sonido';
 
 /** Lo que la página muestra en la antesala del reto. */
 export const FICHA: { nombre: string; segundos: number; regla: string } = {
@@ -541,6 +542,7 @@ function montar(contexto: ContextoReto, inicial: Tablero): RetoMontado {
   /** Desliza la hilera hasta `celda`. `avance` es lo que ya se arrastró (0–1). */
   function aplicar(celda: number, t: number, avance: number): boolean {
     if (fase !== 'jugando' || !enHilera(tablero, celda)) return false;
+    sonar('papel');
     const h = hueco(tablero);
     const piezas = pasosDeslizar(tablero, celda).map((c) => tablero[c] ?? 0);
     const dc = Math.sign(columna(h) - columna(celda));

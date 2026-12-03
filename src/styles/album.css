@@ -1,1 +1,329 @@
-/* Álbum de estampillas. */
+/* Álbum de estampillas en un diálogo modal. */
+
+.album {
+  width: min(52rem, calc(100vw - 2 * var(--margen-plana)));
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--e-5));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tinta);
+  overflow: visible;
+}
+
+.album::backdrop {
+  background: var(--trama-pantalla), rgb(231 225 207 / 0.82);
+}
+
+.album__marco {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: var(--trazo-grueso) solid var(--tinta);
+  filter: url(#pulso-3);
+  pointer-events: none;
+}
+
+.album__hoja {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-4);
+  max-height: calc(100dvh - 2 * var(--e-5));
+  padding: var(--e-5);
+  background-color: var(--papel);
+  background-image: var(--grano);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.album__cabecera {
+  text-align: center;
+}
+
+.album__titulo {
+  font-family: var(--f-rotulo);
+  font-size: clamp(2rem, 1.4rem + 2.8vw, 3.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.005em;
+  text-shadow: 0.05em 0.045em 0 var(--rojo);
+}
+
+.album__subtitulo {
+  margin-top: var(--e-2);
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+}
+
+.album__completo {
+  margin: 0;
+  padding: var(--e-3) var(--e-4);
+  font-family: var(--f-rotulo);
+  font-size: clamp(1.35rem, 1rem + 1.8vw, 2rem);
+  line-height: 1.1;
+  text-align: center;
+  color: var(--rojo-tinta);
+  text-shadow: 0.04em 0.04em 0 var(--rojo);
+  border: var(--trazo-grueso) solid var(--tinta);
+  background-color: var(--papel-claro);
+  filter: url(#pulso-2);
+  animation: album-completo var(--d-lenta) var(--salida) both;
+}
+
+@keyframes album-completo {
+  from {
+    opacity: 0;
+    transform: rotate(-4deg) scale(1.12);
+  }
+  45% {
+    opacity: 1;
+  }
+  to {
+    transform: rotate(-2deg) scale(1);
+  }
+}
+
+.album__rejilla {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--e-3);
+  margin: 0;
+}
+
+.album__pie {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--e-2);
+}
+
+/* ── Hueco (día sin abrir) ───────────────────────────────────── */
+.album__celda--hueco {
+  position: relative;
+  aspect-ratio: 5 / 6;
+  display: grid;
+  place-items: center;
+  padding: 0.55rem 0.45rem 0.7rem;
+  background-color: var(--papel-claro);
+  background-image: var(--grano);
+}
+
+.album__hueco-marco {
+  position: absolute;
+  inset: 0.55rem 0.45rem 0.7rem;
+  border: var(--trazo-fino) dashed var(--boceto);
+  background: transparent;
+  pointer-events: none;
+}
+
+/* ── Estampilla ──────────────────────────────────────────────── */
+.album__estampilla {
+  position: relative;
+  aspect-ratio: 5 / 6;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tinta);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.album__estampilla:focus-visible {
+  z-index: 1;
+}
+
+.album__estampilla-cuerpo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 8px 7px 10px;
+  transform: rotate(var(--giro, 0deg));
+  background-color: var(--papel-claro);
+  background-image: var(--grano);
+  border: var(--trazo-fino) solid var(--tinta);
+  filter: url(#pulso-4);
+  -webkit-mask: url(#album-dientes);
+  mask: url(#album-dientes);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+
+/* Ventana del dibujo: misma proporción que la viñeta de la plana. */
+.album__estampilla-ventana {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  width: calc(100% - 0.35rem);
+  max-height: 100%;
+  aspect-ratio: 220 / 140;
+  min-height: 0;
+}
+
+.album__estampilla-arte {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container: vineta / size;
+  overflow: hidden;
+  background-color: var(--papel-claro);
+  background-image: var(--grano);
+}
+
+.album__estampilla-arte .vineta__lamina {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.album__estampilla-arte .vineta__numeral--plana,
+.album__estampilla-arte .vineta__estallido,
+.album__estampilla-arte .vineta__bocadillo,
+.album__estampilla-arte .vineta__rayos,
+.album__estampilla-arte .vineta__lapiz,
+.album__estampilla-arte .vineta__boceto,
+.album__estampilla-arte .vineta__vistazo {
+  display: none !important;
+}
+
+.album__estampilla-arte[data-estado="leida"] .plancha {
+  display: block;
+  inset: 0;
+  z-index: 0;
+  transform: none;
+}
+
+.album__estampilla-arte[data-estado="leida"] .garabato .g-color {
+  opacity: 1;
+  transform: none;
+}
+
+.album__estampilla-arte[data-estado="leida"] .garabato .g-reserva {
+  display: inline;
+  transform: none;
+}
+
+.album__estampilla-arte .garabato {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+}
+
+.album__estampilla-arte .garabato--suelto {
+  position: absolute;
+  left: 50% !important;
+  top: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  display: block;
+  width: min(72cqw, 68cqh) !important;
+  height: min(72cqw, 68cqh) !important;
+  margin: 0;
+  transform: translate(-50%, -50%) !important;
+}
+
+.album__estampilla-arte .garabato--suelto svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.album__estampilla-arte .garabato--escena {
+  position: relative !important;
+  left: auto !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  inset: auto !important;
+  display: block;
+  width: min(96cqw, 100%) !important;
+  height: auto !important;
+  max-height: 88cqh !important;
+  aspect-ratio: 300 / 120;
+  margin: 0;
+  flex: 0 0 auto;
+  transform: none !important;
+}
+
+.album__estampilla-arte .garabato--escena svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.album__estampilla-arte .vineta__lamina[data-escena] {
+  --ver-suelto: none;
+  --ver-escena: block;
+}
+
+.album__estampilla-arte .garabato--escena {
+  display: var(--ver-escena, none);
+}
+
+.album__estampilla-arte .garabato--suelto {
+  display: var(--ver-suelto, block);
+}
+
+@container vineta (min-aspect-ratio: 9 / 5) {
+  .album__estampilla-arte .vineta__lamina[data-escena] {
+    --ver-suelto: none;
+    --ver-escena: block;
+  }
+}
+
+.album__estampilla-arte .vineta__lamina::after {
+  display: none !important;
+}
+
+.album__numeral {
+  position: absolute;
+  z-index: 2;
+  right: 10%;
+  bottom: 6%;
+  font-family: var(--f-rotulo);
+  font-size: clamp(0.85rem, 0.62rem + 1vw, 1.1rem);
+  line-height: 1;
+  text-shadow: 0.05em 0.04em 0 var(--rojo);
+  pointer-events: none;
+}
+
+.album__numeral--boceto {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(1.2rem, 0.88rem + 1.4vw, 1.65rem);
+  color: color-mix(in srgb, var(--boceto) 42%, transparent);
+  -webkit-text-stroke: 0.04em var(--lapiz);
+  paint-order: normal;
+  text-shadow: none;
+}
+
+@media (max-width: 559px) {
+  .album__rejilla {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 22.5rem) {
+  .album__rejilla {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--e-2);
+  }
+
+  .album__hoja {
+    padding: var(--e-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .album__completo {
+    animation: none;
+  }
+}

@@ -15,6 +15,7 @@ type ModuloPregunta = typeof import('../lib/retos/pregunta-lienzo');
 type ModuloMemoria = typeof import('../lib/retos/juegos/memoria');
 type ModuloAtrapar = typeof import('../lib/retos/juegos/atrapar');
 type ModuloDeslizante = typeof import('../lib/retos/juegos/deslizante');
+type ModuloParejas = typeof import('../lib/retos/juegos/parejas');
 
 export type Montador = (contexto: ContextoReto) => RetoMontado;
 
@@ -36,6 +37,7 @@ const MODULOS = import.meta.glob([
   '../lib/retos/juegos/memoria.ts',
   '../lib/retos/juegos/atrapar.ts',
   '../lib/retos/juegos/deslizante.ts',
+  '../lib/retos/juegos/parejas.ts',
 ]);
 
 async function cargar<T>(ruta: string): Promise<T> {
@@ -62,6 +64,10 @@ export async function cargarReto(reto: Reto): Promise<RetoCargado> {
     case 'deslizante': {
       const m = await cargar<ModuloDeslizante>('../lib/retos/juegos/deslizante.ts');
       return { montar: m.montarDeslizante, ficha: m.FICHA };
+    }
+    case 'parejas': {
+      const m = await cargar<ModuloParejas>('../lib/retos/juegos/parejas.ts');
+      return { montar: m.montarParejas, ficha: m.FICHA };
     }
   }
 }

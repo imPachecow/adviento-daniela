@@ -107,7 +107,7 @@ Recarga la página después. El sitio no tiene botón de reinicio.
 
 ## Los retos
 
-Antes de cada intento, Daniela gira una ruleta de cinco gajos (Cuentas, Cultura, Memoria, Estrellas y La tira). El reto se sortea primero y la rueda gira hasta caer en él (`src/scripts/ruleta.ts`); los cinco tipos tienen la misma probabilidad. Las familias son:
+Antes de cada intento, Daniela gira una ruleta de seis gajos (Cuentas, Cultura, Memoria, Estrellas, La tira y Parejas). El reto se sortea primero y la rueda gira hasta caer en él (`src/scripts/ruleta.ts`); los seis tipos tienen la misma probabilidad. Las familias son:
 
 - **Matemáticas.** Ocho variantes de cálculo mental: suma, resta, multiplicación, división, porcentajes, secuencias, operaciones combinadas y número faltante. Las operaciones usan números de dos y tres cifras y opciones con los errores típicos (llevarse mal una cifra, ±1, ±10). El tiempo es de 12 segundos para multiplicación, 13 para suma, resta, división y número faltante, y 15 para porcentajes, secuencias y operaciones combinadas.
 - **Cultura general.** Preguntas de opción múltiple de un banco de 150 entradas en `src/data/trivia.ts`. Tiempo límite de 13 o 15 segundos según la longitud de la pregunta.
@@ -116,7 +116,18 @@ Antes de cada intento, Daniela gira una ruleta de cinco gajos (Cuentas, Cultura,
   - **Lluvia de estrellas** (`atrapar.ts`, 18 segundos): atrapa 8 estrellas con la cesta. Cada mancha de tinta que caiga dentro te quita una.
   - **La tira desordenada** (`deslizante.ts`, 40 segundos): desliza las viñetas hasta que la tira quede en orden, del 1 al 8.
 
-La ruleta es totalmente al azar: cada giro es independiente y cada gajo sale con probabilidad 1/5, así que el mismo tipo puede repetirse. Dentro de matemáticas no se repite la misma variante seguida, ni dentro de cultura el mismo tema. Si el reto falla, se agota el tiempo o se abandona, la carta sigue cerrada; se puede volver a girar cuantas veces haga falta.
+La ruleta es totalmente al azar: cada giro es independiente y cada gajo sale con probabilidad 1/6, así que el mismo tipo puede repetirse. Dentro de matemáticas no se repite la misma variante seguida, ni dentro de cultura el mismo tema. Si el reto falla, se agota el tiempo o se abandona, la carta sigue cerrada; se puede volver a girar cuantas veces haga falta.
+
+## Ritual, colección y anticipación
+
+- **Sonido de imprenta** (`src/scripts/sonido.ts`): efectos sintetizados con Web Audio, sin archivos (clavijas de la ruleta, sellos, planchas, papel, campana). Botón de altavoz en la cabecera; la preferencia se recuerda por dispositivo y en iPhone respeta el interruptor de silencio.
+- **La carta se entinta** (`src/scripts/carta.ts`): los párrafos pasan de lápiz a tinta uno tras otro y la firma se escribe al final. Al ganar un día cae una **lluvia de trama** (`src/scripts/confeti.ts`).
+- **Entintado en vivo**: si la página está abierta a medianoche, la viñeta del día nuevo se entinta y estampa su «¡HOY!» (`src/scripts/plana.ts`; en desarrollo, `__pasarMedianoche()` lo simula).
+- **Mañana se entinta / Nochebuena / recordatorio** (`src/scripts/anticipacion.ts`): miniatura del boceto de mañana con su cuenta atrás, días que faltan para Nochebuena y un botón que descarga un `.ics` con un recordatorio diario a las 8:00.
+- **Álbum de estampillas** (`src/components/Album.astro`): cada día abierto deja una estampilla; tocarla abre su carta.
+- **¡Novedades!** (`src/components/Novedades.astro`): tira que explica lo nuevo una sola vez por dispositivo, cuando no hay otro diálogo abierto.
+- **QR de respaldo** (`src/scripts/respaldo.ts`): «Mostrar código QR» muestra el enlace de respaldo para escanearlo desde el otro dispositivo.
+- **Parejas** (`src/lib/retos/juegos/parejas.ts`): sexto minijuego de la ruleta, 6 parejas en 35 segundos.
 
 ## Cierre por obras (hasta el 3 de diciembre a las 00:00)
 

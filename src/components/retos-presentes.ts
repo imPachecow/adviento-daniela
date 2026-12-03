@@ -8,6 +8,7 @@ const MODULOS = import.meta.glob([
   '../lib/retos/juegos/memoria.ts',
   '../lib/retos/juegos/atrapar.ts',
   '../lib/retos/juegos/deslizante.ts',
+  '../lib/retos/juegos/parejas.ts',
 ]);
 
 const ESPERADOS = [
@@ -15,6 +16,7 @@ const ESPERADOS = [
   '../lib/retos/juegos/memoria.ts',
   '../lib/retos/juegos/atrapar.ts',
   '../lib/retos/juegos/deslizante.ts',
+  '../lib/retos/juegos/parejas.ts',
 ];
 
 let avisado = false;

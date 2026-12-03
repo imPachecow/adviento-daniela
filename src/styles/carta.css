@@ -106,6 +106,18 @@
   white-space: pre-line;
 }
 
+.carta__cuerpo p.carta__parrafo--boceto {
+  color: var(--boceto);
+  transform: translate(1px, 1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carta__cuerpo p.carta__parrafo--boceto {
+    color: var(--tinta);
+    transform: none;
+  }
+}
+
 .carta__cuerpo p + p {
   margin-top: 0.9em;
 }
@@ -121,6 +133,7 @@
   line-height: 1.15;
   transform: rotate(-2deg);
   transform-origin: left center;
+  clip-path: inset(0 0 0 0);
 }
 
 .carta__posdata {

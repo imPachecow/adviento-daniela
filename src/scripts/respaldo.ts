@@ -1,4 +1,5 @@
 /** Guardar y recuperar progreso por enlace en el pie de la plana. */
+import qrcode from 'qrcode-generator';
 import { codificarRespaldo, decodificarRespaldo } from '../lib/respaldo';
 import { importarProgreso, leerProgreso, pedirAlmacenPersistente } from '../lib/progreso';
 
@@ -7,6 +8,8 @@ export { pedirAlmacenPersistente };
 let uiListo = false;
 let pendienteBanner: { texto: string; error: boolean } | null = null;
 let temporizadorBanner: ReturnType<typeof setTimeout> | undefined;
+let ultimaUrlRespaldo = '';
+let dialogoQr: HTMLDialogElement | null = null;
 
 function avisoPie(texto: string, copiado = false): void {
   const nodo = document.getElementById('respaldo-aviso');
@@ -110,11 +113,86 @@ function crearBanner(): void {
   plana.insertBefore(banner, plana.firstChild);
 }
 
+function pintarQrSvg(url: string): SVGSVGElement {
+  const qr = qrcode(0, 'M');
+  qr.addData(url);
+  qr.make();
+  const contenedor = document.createElement('div');
+  contenedor.innerHTML = qr.createSvgTag(4, 4);
+  const svg = contenedor.querySelector('svg');
+  if (!svg) throw new Error('No se pudo generar el código QR.');
+  svg.classList.add('respaldo-qr__matriz');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  svg.querySelector('rect[fill="white"]')?.remove();
+  svg.querySelectorAll<SVGElement>('[fill="#000000"]').forEach((n) => n.setAttribute('fill', 'currentColor'));
+  svg.querySelectorAll<SVGElement>('[fill="black"]').forEach((n) => n.setAttribute('fill', 'currentColor'));
+  svg.querySelectorAll<SVGElement>('[stroke="#000000"]').forEach((n) => n.setAttribute('stroke', 'currentColor'));
+  return svg;
+}
+
+function cerrarDialogoQr(): void {
+  dialogoQr?.close();
+}
+
+function asegurarDialogoQr(): HTMLDialogElement {
+  if (dialogoQr) return dialogoQr;
+  dialogoQr = document.createElement('dialog');
+  dialogoQr.className = 'respaldo-qr';
+  dialogoQr.setAttribute('aria-labelledby', 'respaldo-qr-titulo');
+  dialogoQr.innerHTML =
+    '<div class="respaldo-qr__hoja">' +
+    '<span class="respaldo-qr__marco" aria-hidden="true"></span>' +
+    '<p class="respaldo-qr__titulo" id="respaldo-qr-titulo">Pasa tus cartas con un QR</p>' +
+    '<div class="respaldo-qr__codigo" data-respaldo-qr-codigo></div>' +
+    '<p class="respaldo-qr__texto">Escanéalo con la cámara de tu otro celular para pasar tus cartas.</p>' +
+    '<button type="button" class="boton boton--cartela boton--chico respaldo-qr__cerrar">Cerrar</button>' +
+    '</div>';
+  document.body.appendChild(dialogoQr);
+  dialogoQr.querySelector('.respaldo-qr__cerrar')?.addEventListener('click', cerrarDialogoQr);
+  dialogoQr.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    cerrarDialogoQr();
+  });
+  return dialogoQr;
+}
+
+function mostrarDialogoQr(url: string): void {
+  const dialogo = asegurarDialogoQr();
+  const codigo = dialogo.querySelector('[data-respaldo-qr-codigo]');
+  codigo?.replaceChildren(pintarQrSvg(url));
+  dialogo.showModal();
+}
+
+function asegurarBotonQr(): void {
+  if (document.getElementById('respaldo-qr')) return;
+  const guardar = document.getElementById('respaldo-guardar');
+  if (!guardar?.parentElement) return;
+  const boton = document.createElement('button');
+  boton.type = 'button';
+  boton.id = 'respaldo-qr';
+  boton.className = 'boton boton--cartela boton--chico respaldo__qr';
+  boton.textContent = 'Mostrar código QR';
+  boton.hidden = true;
+  boton.addEventListener('click', () => {
+    const url = ultimaUrlRespaldo || urlRespaldo();
+    mostrarDialogoQr(url);
+  });
+  guardar.insertAdjacentElement('afterend', boton);
+}
+
+function ofrecerQr(): void {
+  asegurarBotonQr();
+  const boton = document.getElementById('respaldo-qr');
+  if (boton) boton.hidden = false;
+}
+
 function asegurarUi(): void {
   if (uiListo) return;
   uiListo = true;
   crearBanner();
   observarAcceso();
+  asegurarBotonQr();
 }
 
 export function restaurarDesdeEnlace(): void {
@@ -144,6 +222,8 @@ export function enlazarGuardadoRespaldo(): void {
 async function guardarRespaldo(): Promise<void> {
   ocultarEnlaceManual();
   const url = urlRespaldo();
+  ultimaUrlRespaldo = url;
+  ofrecerQr();
   const compartir = navigator.share;
   if (typeof compartir === 'function') {
     try {

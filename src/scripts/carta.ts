@@ -4,10 +4,40 @@
  * como una viñeta a toda plana.
  */
 import { abrir as abrirSellada, type CartaLista } from '../lib/cifrado';
-import { movimientoReducido } from './imprenta';
+import { leerProgreso } from '../lib/progreso';
+import { movimientoReducido, tomarAperturaTrasImprimir } from './imprenta';
 import { pintarSorpresa } from './sorpresas';
+import { sonar } from './sonido';
 
 const SALIDA = 'cubic-bezier(0.16, 1, 0.3, 1)';
+const DESPLIEGUE_MS = 520;
+
+function diasLeidos(dia: number): boolean {
+  const dias = new Set(leerProgreso().abiertos);
+  if (import.meta.env.DEV) {
+    for (const d of new URLSearchParams(location.search).get('leidas')?.split(',') ?? []) {
+      const [a, b] = d.split('-').map((x) => Number(x.trim()));
+      if (!Number.isInteger(a)) continue;
+      const fin = Number.isInteger(b) ? b! : a!;
+      for (let n = Math.max(1, a!); n <= Math.min(24, fin); n++) dias.add(n);
+    }
+  }
+  return dias.has(dia);
+}
+
+function esReleyendo(dia: number): boolean {
+  if (tomarAperturaTrasImprimir(dia)) return false;
+  return diasLeidos(dia);
+}
+
+function esperar(ms: number): Promise<void> {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+async function animar(elemento: Element, fotogramas: Keyframe[], opciones: KeyframeEffectOptions): Promise<void> {
+  if (typeof elemento.animate !== 'function') return;
+  await elemento.animate(fotogramas, opciones).finished.catch(() => undefined);
+}
 
 export interface LectorCartas {
   /** Devuelve false si la carta no se pudo abrir. */
@@ -42,6 +72,97 @@ export function crearLectorCartas(dialogo: HTMLDialogElement, alCerrar: (dia: nu
   let diaAbierto = 0;
   let origen: HTMLElement | null = null;
   let cerrando = false;
+  let genEntintar = 0;
+
+  function restablecerTextoEntintado(): void {
+    titulo.style.removeProperty('transform');
+    firma.style.removeProperty('clip-path');
+    firma.style.removeProperty('opacity');
+    sorpresa.style.removeProperty('opacity');
+    sorpresa.style.removeProperty('transform');
+    for (const p of cuerpo.querySelectorAll('p')) {
+      p.classList.remove('carta__parrafo--boceto');
+      p.style.removeProperty('color');
+      p.style.removeProperty('transform');
+    }
+  }
+
+  function prepararEntintado(): void {
+    restablecerTextoEntintado();
+    for (const p of cuerpo.querySelectorAll('p')) p.classList.add('carta__parrafo--boceto');
+    if (!sorpresa.hidden) {
+      sorpresa.style.opacity = '0';
+    }
+    firma.style.clipPath = 'inset(0 100% 0 0)';
+  }
+
+  async function entintarTexto(releyendo: boolean): Promise<void> {
+    const gen = ++genEntintar;
+    const f = releyendo ? 0.5 : 1;
+    if (movimientoReducido()) {
+      restablecerTextoEntintado();
+      return;
+    }
+
+    prepararEntintado();
+
+    const tituloMs = 220 * f;
+    titulo.style.transformOrigin = 'left top';
+    await animar(titulo, [{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }], {
+      duration: tituloMs,
+      easing: SALIDA,
+      fill: 'forwards',
+    });
+    if (gen !== genEntintar) return;
+
+    const escalon = 140 * f;
+    const parrafoMs = 420 * f;
+    const parrafos = [...cuerpo.querySelectorAll<HTMLElement>('p')];
+    const anims = parrafos.map((p, i) => {
+      const retrazo = i * escalon;
+      if (typeof p.animate !== 'function') {
+        p.classList.remove('carta__parrafo--boceto');
+        return Promise.resolve();
+      }
+      return p
+        .animate(
+          [
+            { color: 'var(--boceto)', transform: 'translate(1px, 1px)' },
+            { color: 'var(--tinta)', transform: 'translate(0, 0)' },
+          ],
+          { duration: parrafoMs, delay: retrazo, easing: SALIDA, fill: 'forwards' },
+        )
+        .finished.then(() => {
+          p.classList.remove('carta__parrafo--boceto');
+        })
+        .catch(() => undefined);
+    });
+    const finCuerpo =
+      parrafos.length > 0 ? escalon * (parrafos.length - 1) + parrafoMs : 0;
+    await Promise.all([...anims, esperar(finCuerpo)]);
+    if (gen !== genEntintar) return;
+
+    if (!sorpresa.hidden) {
+      await animar(
+        sorpresa,
+        [
+          { opacity: 0, transform: 'translateY(6px)' },
+          { opacity: 1, transform: 'translateY(0)' },
+        ],
+        { duration: 220 * f, easing: SALIDA, fill: 'forwards' },
+      );
+      if (gen !== genEntintar) return;
+    }
+
+    const firmaMs = 500 * f;
+    await animar(
+      firma,
+      [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }],
+      { duration: firmaMs, easing: SALIDA, fill: 'forwards' },
+    );
+    if (gen !== genEntintar) return;
+    restablecerTextoEntintado();
+  }
 
   function pintar(carta: CartaLista, desde: HTMLElement | null): void {
     titulo.textContent = carta.titulo;
@@ -101,26 +222,45 @@ export function crearLectorCartas(dialogo: HTMLDialogElement, alCerrar: (dia: nu
     dialogo.showModal();
     titulo.focus({ preventScroll: true });
 
+    sonar('papel');
+    prepararEntintado();
+
     const reducido = movimientoReducido();
     const recorte = reducido ? null : recorteDesde(desde);
+    let despliegue: Promise<void> = Promise.resolve();
     if (recorte && typeof dialogo.animate === 'function') {
-      dialogo.animate([{ clipPath: recorte }, { clipPath: 'inset(0px 0px 0px 0px)' }], {
-        duration: 520,
+      const a = dialogo.animate([{ clipPath: recorte }, { clipPath: 'inset(0px 0px 0px 0px)' }], {
+        duration: DESPLIEGUE_MS,
         easing: SALIDA,
       });
       // El papel es opaco desde el primer cuadro; solo el contenido aparece después.
       for (const hijo of Array.from(plana.children)) {
-        hijo.animate([{ opacity: 0 }, { opacity: 0, offset: 0.25 }, { opacity: 1 }], { duration: 520, easing: 'linear' });
+        hijo.animate([{ opacity: 0 }, { opacity: 0, offset: 0.25 }, { opacity: 1 }], {
+          duration: DESPLIEGUE_MS,
+          easing: 'linear',
+        });
       }
+      despliegue = a.finished.then(() => undefined).catch(() => undefined);
     } else if (typeof dialogo.animate === 'function') {
-      dialogo.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'linear' });
+      despliegue = dialogo
+        .animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'linear' })
+        .finished.then(() => undefined)
+        .catch(() => undefined);
+    } else if (!reducido) {
+      despliegue = esperar(DESPLIEGUE_MS);
     }
+
+    const releyendo = esReleyendo(dia);
+    void despliegue.then(() => void entintarTexto(releyendo));
     return true;
   }
 
   async function cerrar(): Promise<void> {
     if (cerrando || !dialogo.open) return;
     cerrando = true;
+    genEntintar++;
+    restablecerTextoEntintado();
+    sonar('papel');
     const reducido = movimientoReducido();
     const recorte = reducido ? null : recorteDesde(origen);
     if (typeof dialogo.animate === 'function') {

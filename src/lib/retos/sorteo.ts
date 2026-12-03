@@ -8,7 +8,7 @@ import { elegir } from '../azar';
 import { generarMatematicas } from './matematicas';
 import { preguntaDeCultura } from './cultura';
 
-export const JUEGOS = ['memoria', 'atrapar', 'deslizante'] as const;
+export const JUEGOS = ['memoria', 'atrapar', 'deslizante', 'parejas'] as const;
 export type IdJuego = (typeof JUEGOS)[number];
 
 export const TIPOS = ['matematicas', 'cultura', ...JUEGOS] as const;

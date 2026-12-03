@@ -5,6 +5,8 @@
  * Gramática de imprenta: las planchas se deslizan y asientan; nada rebota.
  */
 import { PASADAS, paletaDe, variablesPlancha, type IdPlancha } from './tintas';
+import { lanzarTrama } from './confeti';
+import { sonar } from './sonido';
 
 const SALIDA = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
@@ -25,6 +27,17 @@ async function esperar(animaciones: Animation[]): Promise<void> {
 
 export function movimientoReducido(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+let diaTrasImprimir = 0;
+
+/** La carta que se abre justo después de imprimir esta viñeta va a entera duración. */
+export function tomarAperturaTrasImprimir(dia: number): boolean {
+  if (diaTrasImprimir === dia) {
+    diaTrasImprimir = 0;
+    return true;
+  }
+  return false;
 }
 
 /** Pasa la viñeta a «leída» imprimiéndola. Se resuelve cuando la tinta asienta. */
@@ -105,6 +118,8 @@ export async function imprimirVineta(boton: HTMLElement): Promise<void> {
         }
       }
 
+      if (!reducido) sonar('plancha');
+
       for (const pieza of piezas) {
         const final = getComputedStyle(pieza).transform;
         const asentada = final === 'none' ? 'translate(0px, 0px)' : final;
@@ -140,6 +155,10 @@ export async function imprimirVineta(boton: HTMLElement): Promise<void> {
   }
 
   await esperar(animaciones);
+
+  sonar('campana');
+  if (!reducido) lanzarTrama(boton.getBoundingClientRect());
+  diaTrasImprimir = dia;
 
   // 3. Las planchas sueltas se funden en el color compuesto, ya en registro.
   for (const clon of clones) clon.remove();

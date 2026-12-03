@@ -1,3 +1,38 @@
 ---
-/** Álbum de estampillas (diálogo). Lo construye la tarea del álbum. */
+/** Álbum de estampillas (diálogo). Colección de los días ya abiertos. */
+
+const paso = 0.078;
+const radio = 0.032;
+const circulos: string[] = [];
+for (let x = paso / 2; x < 1; x += paso) {
+  circulos.push(`<circle cx="${x.toFixed(3)}" cy="0" r="${radio}" fill="black"/>`);
+  circulos.push(`<circle cx="${x.toFixed(3)}" cy="1" r="${radio}" fill="black"/>`);
+}
+for (let y = paso / 2; y < 1; y += paso) {
+  circulos.push(`<circle cx="0" cy="${y.toFixed(3)}" r="${radio}" fill="black"/>`);
+  circulos.push(`<circle cx="1" cy="${y.toFixed(3)}" r="${radio}" fill="black"/>`);
+}
+const dientesSvg = circulos.join('');
 ---
+<dialog class="album" id="album" data-album aria-labelledby="album-titulo">
+  <span class="album__marco" aria-hidden="true"></span>
+  <div class="album__hoja">
+    <header class="album__cabecera">
+      <h2 class="album__titulo" id="album-titulo" tabindex="-1">Álbum de diciembre</h2>
+      <p class="album__subtitulo" data-album-cuenta>0 de 24 estampillas</p>
+    </header>
+    <p class="album__completo" data-album-completo hidden>¡Colección completa!</p>
+    <div class="album__rejilla" data-album-rejilla></div>
+    <footer class="album__pie">
+      <button type="button" class="boton boton--cartela" data-album-cerrar>Cerrar</button>
+    </footer>
+  </div>
+  <svg class="solo-lector" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <mask id="album-dientes" maskUnits="objectBoundingBox" maskContentUnits="objectBoundingBox">
+        <rect width="1" height="1" fill="white" />
+        <Fragment set:html={dientesSvg} />
+      </mask>
+    </defs>
+  </svg>
+</dialog>

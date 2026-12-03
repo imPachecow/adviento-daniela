@@ -48,6 +48,29 @@ const capas = [
     <p class="fechario__numero" data-numero>Año I</p>
     <div class="fechario__centro">
       <p class="fechario__fecha" data-fecha aria-live="polite">Comprobando la fecha de hoy…</p>
+      <p class="fechario__nochebuena" data-nochebuena hidden></p>
+      <div class="fechario__acciones">
+        <button type="button" class="boton boton--cartela boton--chico" data-album-abrir>Álbum</button>
+        <button
+          type="button"
+          class="boton boton--cartela boton--chico boton--icono"
+          data-sonido-alternar
+          aria-pressed="true"
+          aria-label="Sonido activado"
+        >
+          <svg class="fechario__altavoz" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M4 10v4h4l5 4V6L8 10H4zm9.5 2a4 4 0 0 0-2.2-3.6"
+            />
+            <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M17 8.5c1.2 1.3 1.9 2.9 1.9 4.5s-.7 3.2-1.9 4.5" />
+          </svg>
+        </button>
+      </div>
       <button type="button" class="boton boton--cartela boton--chico" data-reintentar hidden>Reintentar</button>
       <a class="fechario__hoy" href="#tiras-titulo" data-atajo-hoy hidden>
         <svg class="fechario__globo" viewBox="160 10 220 140" aria-hidden="true" focusable="false">
@@ -58,5 +81,13 @@ const capas = [
       </a>
     </div>
     <p class="fechario__cuenta" data-cuenta>0 de 24 cartas leídas</p>
+  </div>
+  <div class="anticipacion-manana" data-anticipacion-manana hidden>
+    <button type="button" class="anticipacion-manana__cartela">
+      <span class="anticipacion-manana__mini" data-anticipacion-mini aria-hidden="true">
+        <span class="anticipacion-manana__vistazo vineta" data-estado="boceto" data-anticipacion-vineta></span>
+      </span>
+      <span class="anticipacion-manana__texto" data-anticipacion-texto></span>
+    </button>
   </div>
 </header>

@@ -14,6 +14,7 @@ import { crearCronometro } from './cronometro';
 import type { Ficha, RetoCargado } from './montadores';
 import { movimientoReducido } from './imprenta';
 import { crearRuleta, type Ruleta } from './ruleta';
+import { sonar } from './sonido';
 
 export type TipoForzado = TipoReto;
 export type AvisoForzado = 'fallo' | 'tiempo' | 'trampa';
@@ -500,6 +501,7 @@ export function crearControladorReto(
         ponerFase('exito');
         pintarSerie(s);
         exitoEl.textContent = '¡Bien!';
+        sonar('acierto');
         setTimeout(
           () => {
             if (s !== sesion || !dialogo.open) return;
@@ -553,6 +555,8 @@ export function crearControladorReto(
     ultimoAviso = tipo;
     ponerFase('aviso', tipo);
     onomatopeya.textContent = aviso.onomatopeya;
+    sonar('sello');
+    if (tipo === 'fallo' || tipo === 'tiempo' || tipo === 'trampa') sonar('fallo');
     avisoTitulo.textContent = aviso.titulo;
     // El marcador dice hasta dónde llegó; el motivo dice, además, que la serie se reinicia.
     avisoMotivo.textContent = motivoAviso(s, tipo, aviso.motivo, infraccion);
@@ -605,6 +609,7 @@ export function crearControladorReto(
     if (ultimaDeSerie) {
       pintarSerie(s, true);
       exitoEl.textContent = '¡ADELANTADO!';
+      sonar('campana');
       estamparSerieVictoria(() => {
         if (s !== sesion || !dialogo.open) return;
         exitoEl.textContent = '¡Lo lograste!';
@@ -615,6 +620,7 @@ export function crearControladorReto(
     }
     marcarAbierto(s.dia);
     exitoEl.textContent = '¡Lo lograste!';
+    sonar('acierto');
     cerrarTrasExito(s);
   }
 

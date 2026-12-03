@@ -160,3 +160,98 @@ html[data-acceso='cerrado'] .respaldo-tope {
   position: relative;
   margin-top: var(--e-2);
 }
+
+.respaldo__qr {
+  margin-top: var(--e-2);
+}
+
+.respaldo__qr[hidden] {
+  display: none;
+}
+
+/* Diálogo del código QR de respaldo. */
+.respaldo-qr {
+  width: min(22rem, calc(100vw - 2 * var(--margen-plana)));
+  max-width: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tinta);
+  overflow: visible;
+}
+
+.respaldo-qr::backdrop {
+  background: var(--trama-pantalla), rgb(231 225 207 / 0.82);
+}
+
+.respaldo-qr__hoja {
+  position: relative;
+  display: grid;
+  gap: var(--e-3);
+  padding: var(--e-4);
+  background-color: var(--papel-claro);
+  background-image: var(--grano);
+  text-align: center;
+}
+
+.respaldo-qr__marco {
+  position: absolute;
+  inset: 0;
+  border: var(--trazo-medio) solid var(--tinta);
+  filter: url(#pulso-2);
+  pointer-events: none;
+}
+
+.respaldo-qr__titulo {
+  position: relative;
+  margin: 0;
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.respaldo-qr__codigo {
+  position: relative;
+  justify-self: center;
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 0;
+  color: var(--tinta);
+  background: var(--papel-claro);
+  line-height: 0;
+}
+
+.respaldo-qr__codigo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--trazo-fino) solid var(--tinta);
+  filter: url(#pulso-3);
+  pointer-events: none;
+}
+
+.respaldo-qr__matriz {
+  display: block;
+  width: auto;
+  max-width: min(14rem, calc(100vw - 2 * var(--margen-plana) - 2 * var(--e-4)));
+  height: auto;
+  margin-inline: auto;
+}
+
+.respaldo-qr__texto {
+  position: relative;
+  margin: 0;
+  font-family: var(--f-mano);
+  font-size: var(--t-2);
+  line-height: 1.4;
+  color: var(--tinta);
+}
+
+.respaldo-qr__cerrar {
+  position: relative;
+  justify-self: center;
+}

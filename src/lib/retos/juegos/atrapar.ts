@@ -33,6 +33,7 @@ import {
   tramaPuntos,
   vineta,
 } from '../tinta';
+import { sonar } from '../../../scripts/sonido';
 
 /** Lo que la página muestra en la antesala del reto. */
 export const FICHA: { nombre: string; segundos: number; regla: string } = {
@@ -953,12 +954,14 @@ export function montarAtraparConSonda(contexto: ContextoReto): RetoMontado & { s
 
   const atender = (s: Suceso): void => {
     if (s.tipo === 'estrella') {
+      sonar('clavija');
       capturas++;
       const c = plan[s.indice] as Caida;
       const media = AJUSTES.anchoCesta * 0.36;
       efectos.push({ tipo: 'zas', edad: 0, dx: acotar(c.x - s.cesta, -media, media), semilla: c.semilla });
       marcas[partida.estrellas - 1] = { edad: 0, gana: true };
     } else if (s.tipo === 'plaf') {
+      sonar('rascar');
       plafs++;
       const c = plan[s.indice] as Caida;
       efectos.push({ tipo: 'plaf', edad: 0, dx: acotar(c.x - s.cesta, -0.06, 0.06), semilla: c.semilla });

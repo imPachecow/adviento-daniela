@@ -1,14 +1,16 @@
 /**
- * Ruleta del reto: rueda SVG de cinco gajos; el sorteo va aparte y la rueda solo lo muestra.
+ * Ruleta del reto: rueda SVG de un gajo por tipo de reto; el sorteo va aparte y la rueda solo lo muestra.
  */
 import type { TipoReto } from '../lib/retos/sorteo';
 import { movimientoReducido } from './imprenta';
+import { sonar } from './sonido';
 
 const SVG = 'http://www.w3.org/2000/svg';
-const GAJO = 72;
 const RADIO = 100;
 const DURACION_MS = 3800;
-const ORDEN: readonly TipoReto[] = ['matematicas', 'cultura', 'memoria', 'atrapar', 'deslizante'];
+const ORDEN: readonly TipoReto[] = ['matematicas', 'cultura', 'memoria', 'atrapar', 'deslizante', 'parejas'];
+/** Grados de cada gajo: la rueda se reparte entre todos los tipos de reto. */
+const GAJO = 360 / ORDEN.length;
 
 const ROTULOS: Record<TipoReto, string> = {
   matematicas: 'Cuentas',
@@ -16,6 +18,7 @@ const ROTULOS: Record<TipoReto, string> = {
   memoria: 'Memoria',
   atrapar: 'Estrellas',
   deslizante: 'La tira',
+  parejas: 'Parejas',
 };
 
 const ROTULOS_SELLO: Record<TipoReto, string> = {
@@ -24,6 +27,7 @@ const ROTULOS_SELLO: Record<TipoReto, string> = {
   memoria: 'Memoria de viñetas',
   atrapar: 'Lluvia de estrellas',
   deslizante: 'La tira desordenada',
+  parejas: 'Parejas',
 };
 
 const PLANCHA: Record<TipoReto, string> = {
@@ -32,6 +36,7 @@ const PLANCHA: Record<TipoReto, string> = {
   memoria: 'var(--cian)',
   atrapar: 'var(--rojo)',
   deslizante: 'var(--verde)',
+  parejas: 'var(--azul-noche)',
 };
 
 export interface OpcionesGiro {
@@ -56,7 +61,8 @@ function indiceDe(tipo: TipoReto): number {
 
 function destinoAngulo(actual: number, indice: number, azar: number, vueltas = 4): number {
   const centro = indice * GAJO + GAJO / 2;
-  const desvio = azar * 54 - 27;
+  // Cae en cualquier punto del gajo salvo cerca de sus fronteras (9° de margen a cada lado).
+  const desvio = (azar - 0.5) * (GAJO - 18);
   const objetivo = centro + desvio;
   let falta = (360 - ((actual + objetivo) % 360)) % 360;
   if (falta < 0) falta += 360;
@@ -163,12 +169,32 @@ function simboloDeslizante(g: SVGGElement): void {
   }
 }
 
+function simboloParejas(g: SVGGElement): void {
+  // Dos cartas iguales, una al lado de la otra, cada una con su estrellita.
+  for (const x of [-11, 2]) {
+    g.appendChild(
+      el('rect', { x: String(x), y: '-8', width: '9', height: '13', fill: 'var(--papel-claro)', stroke: 'var(--tinta)', 'stroke-width': '2' }),
+    );
+    g.appendChild(
+      el('polygon', {
+        points: [0, -4.5, 1.2, -1.4, 4.4, -1.2, 1.9, 0.8, 2.8, 4, 0, 2.2, -2.8, 4, -1.9, 0.8, -4.4, -1.2, -1.2, -1.4]
+          .map((v, i) => (i % 2 === 0 ? v + x + 4.5 : v - 1.5))
+          .join(' '),
+        fill: 'var(--amarillo)',
+        stroke: 'var(--tinta)',
+        'stroke-width': '1',
+      }),
+    );
+  }
+}
+
 const SIMBOLO: Record<TipoReto, (g: SVGGElement) => void> = {
   matematicas: simboloMatematicas,
   cultura: simboloCultura,
   memoria: simboloMemoria,
   atrapar: simboloAtrapar,
   deslizante: simboloDeslizante,
+  parejas: simboloParejas,
 };
 
 export function crearRuleta(raiz: HTMLElement): Ruleta {
@@ -300,6 +326,7 @@ export function crearRuleta(raiz: HTMLElement): Ruleta {
 
   /** El gajo elegido queda impreso; los demás se apagan contra el papel (ver reto.css). */
   function resaltar(indice: number): void {
+    sonar('sello');
     quitarResaltado();
     const tipo = ORDEN[indice];
     const gajo = grupoGira.querySelector(`[data-tipo="${tipo}"]`);
@@ -402,6 +429,7 @@ export function crearRuleta(raiz: HTMLElement): Ruleta {
             ultimaClavija = clavija;
             inclinacionFin = now + 130;
             inclinacion = -13;
+            sonar('clavija');
           }
           if (inclinacion !== 0) {
             const f = Math.max(0, 1 - (inclinacionFin - now) / 130);

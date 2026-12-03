@@ -421,6 +421,20 @@
   stroke: var(--lapiz);
 }
 
+/* Entintado en vivo: barrido de tinta sobre el lápiz que había en pantalla. */
+.vineta[data-entintando-vivo="si"] .vineta__marco {
+  display: block;
+}
+.vineta[data-entintando-vivo="si"] .vineta__boceto,
+.vineta[data-entintando-vivo="si"] .vineta__lapiz {
+  display: block;
+}
+.vineta[data-entintando-vivo="si"][data-estado="hoy"] .vineta__estallido,
+.vineta[data-entintando-vivo="si"][data-estado="hoy"] .vineta__bocadillo,
+.vineta[data-entintando-vivo="si"][data-estado="hoy"] .vineta__rayos {
+  display: block;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .vineta,
   .vineta__vistazo,

@@ -6,6 +6,7 @@
 import type { SorpresaLista } from '../lib/cifrado';
 import { estadoSorpresa, marcarSorpresa } from '../lib/progreso';
 import { movimientoReducido } from './imprenta';
+import { sonar } from './sonido';
 
 type De<T extends SorpresaLista['tipo']> = Extract<SorpresaLista, { tipo: T }>;
 
@@ -120,6 +121,7 @@ function vale(s: De<'vale'>, dia: number): HTMLElement[] {
     const fecha = new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long' });
     marcarSorpresa(dia, { canjeado: fecha });
     pintar(fecha);
+    sonar('sello');
     avisar.focus({ preventScroll: true });
   });
 
@@ -142,6 +144,7 @@ function lista(s: De<'lista'>): HTMLElement[] {
     tapa.addEventListener('click', () => {
       tapa.hidden = true;
       contenido.hidden = false;
+      sonar('papel');
       cuenta.textContent = `${++destapadas} de ${total}`;
       (tapas.find((t) => !t.hidden) ?? contenido).focus({ preventScroll: true });
     });
@@ -247,6 +250,7 @@ function rasca(s: De<'rasca'>, dia: number): HTMLElement[] {
   };
   function trazar(a: { x: number; y: number }, b: { x: number; y: number }): void {
     if (!ctx) return;
+    sonar('rascar');
     ctx.globalCompositeOperation = 'destination-out';
     ctx.lineWidth = 34;
     ctx.lineCap = 'round';

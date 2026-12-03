@@ -25,6 +25,7 @@ import { crearCartela } from './cartela';
 import { crearLectorCartas } from './carta';
 import { crearControladorReto } from './reto';
 import { imprimirVineta, movimientoReducido } from './imprenta';
+import { sonar } from './sonido';
 import type { OpcionesDesarrollo } from './desarrollo';
 
 type Estado = 'boceto' | 'entintada' | 'hoy' | 'leida';
@@ -32,6 +33,9 @@ type Estado = 'boceto' | 'entintada' | 'hoy' | 'leida';
 const CINCO_MINUTOS = 5 * 60 * 1000;
 const DIA_MS = 24 * 3600 * 1000;
 const DESFASE_BOGOTA_MS = 5 * 3600 * 1000;
+const SALIDA = 'cubic-bezier(0.16, 1, 0.3, 1)';
+const BARRIDO_VIVO_MS = 600;
+const SELLO_HOY_MS = 220;
 
 export function iniciarPlana(): void {
   void arrancar();
@@ -75,6 +79,142 @@ async function arrancar(): Promise<void> {
   let ultimaSync = -Infinity;
   let sincronizando: Promise<Reloj> | null = null;
   let medianoche: ReturnType<typeof setTimeout> | undefined;
+  /** Tras el primer pintado post-sync, las transiciones boceto→abierto se animan. */
+  let entintadoVivo = false;
+
+  function recortesEntintado(boton: HTMLButtonElement): HTMLElement[] {
+    const piezas: HTMLElement[] = [];
+    const marco = boton.querySelector<HTMLElement>('.vineta__marco');
+    if (marco) piezas.push(marco);
+    for (const g of boton.querySelectorAll<HTMLElement>('.garabato')) {
+      if (g.getClientRects().length > 0) piezas.push(g);
+    }
+    const lapiz = boton.querySelector<HTMLElement>('.vineta__lapiz');
+    if (lapiz) piezas.push(lapiz);
+    return piezas;
+  }
+
+  function terminarEntintadoVivo(boton: HTMLButtonElement): void {
+    delete boton.dataset.entintandoVivo;
+    for (const el of recortesEntintado(boton)) {
+      el.style.removeProperty('clip-path');
+      el.getAnimations().forEach((a) => a.cancel());
+    }
+    const lapiz = boton.querySelector<HTMLElement>('.vineta__lapiz');
+    const boceto = boton.querySelector<HTMLElement>('.vineta__boceto');
+    lapiz?.style.removeProperty('opacity');
+    boceto?.style.removeProperty('opacity');
+    for (const el of boton.querySelectorAll<HTMLElement>('.vineta__estallido, .vineta__bocadillo, .vineta__rayos')) {
+      el.style.removeProperty('opacity');
+      el.style.removeProperty('transform');
+    }
+  }
+
+  function estamparHoy(boton: HTMLButtonElement): void {
+    const reducido = movimientoReducido();
+    sonar('sello');
+    const piezas = [
+      ...boton.querySelectorAll<HTMLElement>('.vineta__estallido, .vineta__bocadillo'),
+    ];
+    for (const el of piezas) {
+      if (reducido) {
+        el.style.opacity = '1';
+        continue;
+      }
+      if (typeof el.animate !== 'function') {
+        el.style.opacity = '1';
+        continue;
+      }
+      void el
+        .animate(
+          [
+            { opacity: 0, transform: 'scale(1.3)' },
+            { opacity: 1, transform: 'scale(1)' },
+          ],
+          { duration: SELLO_HOY_MS, easing: SALIDA, fill: 'forwards' },
+        )
+        .finished.then(() => el.style.removeProperty('transform'))
+        .catch(() => undefined);
+    }
+    const rayos = boton.querySelector<HTMLElement>('.vineta__rayos');
+    if (rayos) {
+      rayos.style.opacity = reducido ? '1' : '';
+      if (!reducido && typeof rayos.animate === 'function') {
+        void rayos
+          .animate([{ opacity: 0 }, { opacity: 1 }], { duration: SELLO_HOY_MS, easing: 'linear', fill: 'forwards' })
+          .finished.then(() => rayos.style.removeProperty('opacity'))
+          .catch(() => undefined);
+      }
+    }
+  }
+
+  function entintarEnVivo(boton: HTMLButtonElement, nuevo: 'hoy' | 'entintada'): void {
+    boton.dataset.entintandoVivo = 'si';
+    boton.dataset.estado = nuevo;
+    const reducido = movimientoReducido();
+    const recortes = recortesEntintado(boton);
+    const lapiz = boton.querySelector<HTMLElement>('.vineta__lapiz');
+    const bocetoMarco = boton.querySelector<HTMLElement>('.vineta__boceto');
+
+    if (nuevo === 'hoy') {
+      for (const el of boton.querySelectorAll<HTMLElement>('.vineta__estallido, .vineta__bocadillo, .vineta__rayos')) {
+        el.style.opacity = '0';
+      }
+    }
+
+    const despuesDelBarrido = (): void => {
+      if (boton.dataset.entintandoVivo !== 'si') return;
+      if (lapiz) lapiz.style.opacity = '0';
+      if (bocetoMarco) bocetoMarco.style.opacity = '0';
+      if (nuevo === 'hoy') {
+        estamparHoy(boton);
+        setTimeout(() => terminarEntintadoVivo(boton), SELLO_HOY_MS);
+      } else {
+        terminarEntintadoVivo(boton);
+      }
+    };
+
+    const duracionBarrido = reducido ? 220 : BARRIDO_VIVO_MS;
+
+    if (reducido) {
+      for (const el of recortes) {
+        if (typeof el.animate === 'function') {
+          void el
+            .animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: duracionBarrido, easing: 'linear', fill: 'forwards' })
+            .finished.catch(() => undefined);
+        }
+      }
+    } else {
+      for (const el of recortes) {
+        if (typeof el.animate !== 'function') continue;
+        void el
+          .animate(
+            [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }],
+            { duration: duracionBarrido, easing: SALIDA, fill: 'forwards' },
+          )
+          .finished.catch(() => undefined);
+      }
+      if (lapiz && typeof lapiz.animate === 'function') {
+        void lapiz
+          .animate([{ opacity: 1 }, { opacity: 0 }], {
+            duration: duracionBarrido,
+            easing: 'linear',
+            fill: 'forwards',
+          })
+          .finished.catch(() => undefined);
+      }
+      if (bocetoMarco && typeof bocetoMarco.animate === 'function') {
+        void bocetoMarco
+          .animate([{ opacity: 1 }, { opacity: 0 }], {
+            duration: duracionBarrido,
+            easing: 'linear',
+            fill: 'forwards',
+          })
+          .finished.catch(() => undefined);
+      }
+    }
+    setTimeout(despuesDelBarrido, duracionBarrido);
+  }
 
   // ── Estado ───────────────────────────────────────────────────
   function leidas(): Set<number> {
@@ -107,9 +247,14 @@ async function arrancar(): Promise<void> {
   function pintarPlana(): void {
     const yaLeidas = leidas();
     for (const [dia, boton] of botones) {
-      if (boton.dataset.imprimiendo) continue;
+      if (boton.dataset.imprimiendo || boton.dataset.entintandoVivo === 'si') continue;
       const estado = estadoDe(dia, yaLeidas);
-      if (boton.dataset.estado !== estado) boton.dataset.estado = estado;
+      const previo = (boton.dataset.estado as Estado | undefined) ?? 'boceto';
+      if (entintadoVivo && previo === 'boceto' && (estado === 'hoy' || estado === 'entintada')) {
+        entintarEnVivo(boton, estado);
+      } else if (boton.dataset.estado !== estado) {
+        boton.dataset.estado = estado;
+      }
       const texto = etiqueta(dia, estado);
       if (boton.getAttribute('aria-label') !== texto) boton.setAttribute('aria-label', texto);
       if (estado === 'boceto') {
@@ -369,9 +514,32 @@ async function arrancar(): Promise<void> {
     if (document.visibilityState === 'visible' && !retos.abierto) void sincronizar();
   });
 
+  function avanzarUnDiaDesarrollo(): void {
+    const ms = reloj?.ahoraMs();
+    if (ms === null || ms === undefined) return;
+    const siguiente = ms + DIA_MS;
+    if (dev) dev = { ...dev, simularMs: siguiente };
+    else if (import.meta.env.DEV) dev = { leidas: new Set(), empezar: false, sinGuardia: false, simularMs: siguiente };
+    reloj = relojDeDesarrollo() ?? {
+      verificado: true,
+      fuente: 'memoria',
+      ahoraMs: () => siguiente,
+      hoy: () => fechaEnBogota(siguiente),
+    };
+    programarMedianoche();
+    pintarTodo();
+  }
+
+  if (import.meta.env.DEV) {
+    (globalThis as Record<string, unknown>).__pasarMedianoche = () => {
+      avanzarUnDiaDesarrollo();
+    };
+  }
+
   // ── Arranque ─────────────────────────────────────────────────
   pintarTodo();
   await sincronizar();
+  entintadoVivo = true;
 
   if (dev?.carta) {
     const boton = botones.get(dev.carta);

@@ -33,6 +33,7 @@ import {
   tramaPuntos,
   vineta,
 } from '../tinta';
+import { sonar } from '../../../scripts/sonido';
 
 /** Lo que la página muestra en la antesala del reto. */
 export const FICHA: { nombre: string; segundos: number; regla: string } = {
@@ -572,6 +573,8 @@ export function montarMemoria(contexto: ContextoReto): RetoMontado {
   let terminado = false;
   let destruido = false;
   let listo = false;
+  /** Último paso de la secuencia que ya disparó clavija en la fase mirar. */
+  let ultimoPasoSonido = -1;
   let comp = componer(320, 400);
 
   const superficie = prepararSuperficie(lienzo, (s) => {
@@ -667,6 +670,7 @@ export function montarMemoria(contexto: ContextoReto): RetoMontado {
   function pulsar(i: number): void {
     if (destruido || fase !== 'repetir' || i < 0 || i >= NUM_VINETAS) return;
     foco = i;
+    sonar('clavija');
     const veredicto = comprobarPulsacion(secuencia, posicion, i);
     if (veredicto === 'fallo') {
       fallida = i;
@@ -696,8 +700,14 @@ export function montarMemoria(contexto: ContextoReto): RetoMontado {
       const d = destellos[i] ?? -1;
       if (d >= 0) destellos[i] = d + dt > DESTELLO ? -1 : d + dt;
     }
-    if (fase === 'mirar' && momentoMirar(reloj, secuencia).fin) empezarTurno();
-    else if (fase === 'victoria' && reloj >= ESPERA_VICTORIA) terminar({ superado: true });
+    if (fase === 'mirar') {
+      const mirando = momentoMirar(reloj, secuencia);
+      if (mirando.encendida >= 0 && mirando.paso !== ultimoPasoSonido) {
+        ultimoPasoSonido = mirando.paso;
+        sonar('clavija');
+      }
+      if (mirando.fin) empezarTurno();
+    } else if (fase === 'victoria' && reloj >= ESPERA_VICTORIA) terminar({ superado: true });
     else if (fase === 'fallo' && reloj >= ESPERA_FALLO) terminar({ superado: false, motivo: 'fallo' });
     else if (fase === 'tiempo' && reloj >= ESPERA_TIEMPO) terminar({ superado: false, motivo: 'tiempo' });
   }
