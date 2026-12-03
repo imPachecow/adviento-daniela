@@ -434,8 +434,12 @@ async function dibujoDelDia(arte: HTMLElement | null): Promise<HTMLImageElement 
   );
   try {
     const img = new Image();
-    img.src = url;
-    await img.decode();
+    // onload y no decode(): WebKit ha rechazado decode() con imágenes SVG.
+    await new Promise((listo, fallo) => {
+      img.onload = listo;
+      img.onerror = fallo;
+      img.src = url;
+    });
     // Si el navegador mancha el lienzo con este SVG, mejor el panel sin dibujo que ninguna postal.
     const prueba = document.createElement('canvas').getContext('2d');
     prueba?.drawImage(img, 0, 0, 1, 1);
@@ -455,13 +459,19 @@ function panel(dia: number, dibujo: HTMLImageElement | null, proporcion: number)
     alto: h,
     pintar(ctx, y) {
       const x = MARGEN;
+      // El plano de color cae fuera de registro: asoma por abajo a la derecha y deja papel arriba a la izquierda.
+      const [rx, ry] = [6, 5];
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x + rx, y + ry, w, h);
+      ctx.clip();
+      planchas(ctx, dia, x + rx, y + ry, w, h);
+      ctx.restore();
       ctx.save();
       ctx.beginPath();
       ctx.rect(x, y, w, h);
+      ctx.rect(x + rx, y + ry, w, h);
       ctx.clip();
-      ctx.fillStyle = tinta.papel;
-      ctx.fillRect(x, y, w, h);
-      planchas(ctx, dia, x, y, w, h);
       if (dibujo) {
         const escala = Math.min(w / dibujo.width, h / dibujo.height);
         const dw = dibujo.width * escala;
@@ -473,10 +483,10 @@ function panel(dia: number, dibujo: HTMLImageElement | null, proporcion: number)
         ctx.font = fuente(tam, ROTULO);
         numeral(ctx, dia, x + (w - ctx.measureText(String(dia)).width) / 2, y + (h - tam) / 2, tam, tinta.rojo);
       }
-      const granos = grano(ctx, 0.5);
+      const granos = grano(ctx, 0.3);
       if (granos) {
         ctx.fillStyle = granos;
-        ctx.fillRect(x, y, w, h);
+        ctx.fillRect(x, y, w + rx, h + ry);
       }
       ctx.restore();
       marco(ctx, x, y, w, h, 6);
@@ -813,7 +823,7 @@ export async function imprimirPostal(carta: CartaLista, arte: HTMLElement | null
 
   ctx.fillStyle = tinta.papel;
   ctx.fillRect(0, 0, ANCHO, alto);
-  const granos = grano(ctx, 0.42);
+  const granos = grano(ctx, 0.36);
   if (granos) {
     ctx.fillStyle = granos;
     ctx.fillRect(0, 0, ANCHO, alto);
@@ -848,7 +858,7 @@ export async function entregarPostal(png: Blob, dia: number): Promise<boolean> {
     } catch (e) {
       if (e instanceof DOMException && e.name === 'AbortError') return true;
       if (e instanceof DOMException && e.name === 'NotAllowedError') return false;
-      throw e;
+      // Cualquier otro fallo al compartir: se descarga.
     }
   }
   const url = URL.createObjectURL(png);
