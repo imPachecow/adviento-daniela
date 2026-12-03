@@ -181,7 +181,7 @@ Mi amor:
 
 Tengo algo preparado para ti que no será tan fácil descubrir.
 
-Uno de tus regalo está relacionado con un ALGO que pertenece más a los relatos que a los mapas, más a los sueños que a los registros y más a la imaginación que a la historia. No te apresures, porque la respuesta está escondida en las palabras. Quiero ver si eres capaz de resolver este pequeño misterio. ❤️
+Uno de tus regalo está relacionado con un ALGO que pertenece más a los relatos que a los mapas, más a los sueños que a los registros y más a la imaginación que a la historia. No te apresures, porque la respuesta está escondida en las palabras. Quiero ver si eres capaz de resolver este pequeño misterio. 
 `,
   sorpresa: {
     tipo: 'pista',
@@ -199,7 +199,7 @@ Hoy quiero que hagamos una pequeña pausa para recordar lo bonito que ha sido es
 `,
   sorpresa: {
     tipo: 'pregunta',
-    pregunta: 'Si pudieras volver a vivir un solo momento de nuestra relación exactamente como sucedió, sin cambiar absolutamente nada, ¿cuál elegirías y qué es lo que lo hace tan especial para ti?'
+    pregunta: 'Si pudieras volver a vivir un solo momento de nuestra relación exactamente como sucedió, sin cambiar absolutamente nada, ¿cuál elegirías y why, po que?'
   },
 },
 
@@ -215,11 +215,11 @@ Está tambien te la dedico mi amorcitow
   {
     // Día con pista de un regalo escondido. Rellena los ✎.
     dia: 12,
-    titulo: 'Adivina, adivinador',
+    titulo: 'Adivina',
     sorpresa: {
       tipo: 'pista',
-      acertijo: 'No se compra ni se envuelve, no cuesta nada y aun así es lo que más me gusta regalarte. Se da con los brazos, se siente en el corazón y, si es larguito, mucho mejor. ¿Qué es?',
-      ayuda: '¡Un abrazo, amor! Y el próximo que te dé va a ser bien larguito, jeje.',
+      acertijo: 'Cuando me veas en persona, dime que te haga el acertijo de este dia, ten en cuenta, durante 3 horas tendrás que... pero al final valdrá la pena confia en mí',
+      ayuda: ' jeje',
     },
   },
   {
@@ -235,7 +235,7 @@ Está cancion te la dedico desde mi lado mas nea jasjkdjaksj, TE AMOOOOO
     // Día con rasca y gana. Rellena los ✎.
     dia: 14,
     titulo: 'Rasca y gana, amor',
-    sorpresa: { tipo: 'rasca', mensaje: 'Ganaste un beso en la frente y un abrazo apretado. Cóbralo cuando me veas, jeje.' },
+    sorpresa: { tipo: 'rasca', mensaje: 'Te ganaste unos besotototototototes. Cóbralos cuando me veas' },
   },
   {
     dia: 15,
@@ -248,7 +248,7 @@ Está cancion te la dedico desde mi lado mas nea jasjkdjaksj, TE AMOOOOO
     // Día con vale canjeable. Rellena los ✎.
     dia: 16,
     titulo: 'Otro cupón para ti',
-    sorpresa: { tipo: 'vale', titulo: 'Cupón por una tarde de películas', detalle: 'Tú escoges la película y el día; yo pongo las crispetas y los abrazos.' },
+    sorpresa: { tipo: 'vale', titulo: 'Cupón por una tarde de Skin Care', detalle: 'Yo me dejo hacer lo que sea (menos con mi culito, alejate que te conozco)' },
   },
   {
     // Día con lista que se destapa (agrega o quita elementos). Rellena los ✎.
@@ -258,12 +258,12 @@ Está cancion te la dedico desde mi lado mas nea jasjkdjaksj, TE AMOOOOO
       tipo: 'lista',
       titulo: 'Cosas que quiero vivir contigo',
       elementos: [
-        'Ver muchos amaneceres juntos',
-        'Cocinar algo juntos, aunque se nos queme, jeje',
-        'Bailar en la sala sin que nadie nos vea',
-        'Una tarde de lluvia, cobija y película',
-        'Conocer un lugar nuevo de tu mano',
-        'Reírnos hasta que nos duela la barriga',
+        'Ir a Murillo por nuestro aniversario',
+        'Cocinar algo juntos, necesitamos que ese plan salga del chat y lo hagamos de verdad',
+        'Bailar tu y yo yo y tu',
+        'Una tarde de arrunchis, comida y una pelicula que si nos veamos y no la dejemos ahí',
+        'Conocer un pueblito juntos solitos',
+        'Maria Victoria',
         'Muchos diciembres más a tu lado',
       ],
     },
@@ -304,18 +304,18 @@ Te amo con todo mi ser, mi amor hermoso, mi mujer, mi princesa, mi vida entera..
     // Día con invitación a una cita. Rellena los ✎.
     dia: 22,
     titulo: 'Una noche de luces',
-    sorpresa: { tipo: 'cita', plan: 'Ver los alumbrados y comer buñuelos', cuando: 'La noche que tú elijas', donde: 'Alumbrados navideños, Medellín' },
+    sorpresa: { tipo: 'cita', plan: 'Ver los alumbrados y comer buñuelos', cuando: 'La noche que tú elijas', donde: 'Alumbrados juntitos jijijiji' },
   },
   {
     // Día con pregunta para los dos. Rellena los ✎.
     dia: 23,
     titulo: 'Cuéntame, amor',
-    sorpresa: { tipo: 'pregunta', pregunta: '¿Qué es lo primero que pensaste de mí cuando me conociste? Y sé sincera, jeje.' },
+    sorpresa: { tipo: 'pregunta', pregunta: '¿Qué es lo primero que te gustó o te atrajo de mi? ' },
   },
   {
     // Día con rasca y gana. Rellena los ✎.
     dia: 24,
     titulo: 'El último regalito',
-    sorpresa: { tipo: 'rasca', mensaje: '¡Feliz Navidad, mi vida! Llegaste al último día y yo sigo igual de enamorado de ti, o más, jeje.' },
+    sorpresa: { tipo: 'rasca', mensaje: '¡Feliz Navidad, mi vida! Cierra los ojos y no te muevas' },
   },
 ];
