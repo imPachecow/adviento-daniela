@@ -157,8 +157,40 @@
 
 .carta__acciones {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: var(--e-3) var(--e-4);
   margin-top: var(--e-7);
+}
+
+/* «Guardar como imagen»: cartela con un cuadrito a tinta delante del rótulo. */
+.carta__guardar {
+  grid-auto-flow: column;
+  gap: var(--e-2);
+}
+
+.carta__guardar-icono {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.carta__guardar[aria-busy="true"] {
+  cursor: progress;
+  background: var(--trama-y), var(--papel-claro);
+}
+
+/* Aviso de la prensa (atasco u otro toque): vacío no ocupa sitio. */
+.carta__aviso {
+  margin-top: var(--e-4);
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  letter-spacing: 0.02em;
+  color: var(--tinta-suave);
+  text-align: center;
+}
+
+.carta__aviso:empty {
+  display: none;
 }
 
 @media (max-width: 699px) {

@@ -20,6 +20,7 @@ import {
 } from '../lib/tiempo';
 import { serieParaAdelantar, type Serie } from '../lib/adelanto';
 import { leerProgreso } from '../lib/progreso';
+import { DIAS_RETENIDOS } from '../data/retenidos';
 import { registrarApertura } from '../lib/logros';
 import { cuantoFalta, cuentaLeidas, fechaLarga } from './formato';
 import { crearCartela } from './cartela';
@@ -60,13 +61,9 @@ async function arrancar(): Promise<void> {
   const tiras = $<HTMLElement>('[data-tiras]');
   const botones = new Map<number, HTMLButtonElement>();
   tiras.querySelectorAll<HTMLButtonElement>('button.vineta').forEach((b) => botones.set(Number(b.dataset.dia), b));
-  // Días con algo todavía por escribir (lo calcula la compilación): no se ofrecen para adelantar.
-  const porEscribir = new Set(
-    (document.getElementById('cartas-selladas')?.dataset.porEscribir ?? '')
-      .split(',')
-      .map(Number)
-      .filter((n) => Number.isInteger(n) && n > 0),
-  );
+  // Días retenidos (src/data/retenidos.ts): se ven normales, pero no se abren ni se adelantan.
+  const retenidos = new Set(DIAS_RETENIDOS);
+  const RETENIDA = 'Esta viñeta todavía se está dibujando. Muy pronto se podrá abrir.';
 
   const ID_CARTELA = 'cartela-boceto';
   const cartela = crearCartela($<HTMLElement>('[data-cartela]'), $<HTMLElement>('.tiras-zona'));
@@ -258,7 +255,7 @@ async function arrancar(): Promise<void> {
       }
       const texto = etiqueta(dia, estado);
       if (boton.getAttribute('aria-label') !== texto) boton.setAttribute('aria-label', texto);
-      if (estado === 'boceto') {
+      if (estado === 'boceto' || (estado !== 'leida' && retenidos.has(dia))) {
         if (boton.getAttribute('aria-controls') !== ID_CARTELA) boton.setAttribute('aria-controls', ID_CARTELA);
         if (!boton.hasAttribute('aria-expanded')) boton.setAttribute('aria-expanded', 'false');
       } else {
@@ -285,7 +282,7 @@ async function arrancar(): Promise<void> {
     if (hoy.anio === ANIO_CALENDARIO && hoy.mes === MES_CALENDARIO) numeroEl.textContent = `Año I · Núm. ${hoy.dia}`;
     else if (diaDisponible(1, hoy)) numeroEl.textContent = 'Año I · Edición completa';
     else numeroEl.textContent = 'Año I · Número cero';
-    const coletilla = modo === 'memoria' ? 'sin conexión: fecha del último día comprobado' : 'Suplemento de Adviento';
+    const coletilla = modo === 'memoria' ? 'sin conexión: fecha del último día comprobado' : 'Calendario de Adviento';
     fechaEl.textContent = `Bogotá · ${fechaLarga(hoy)} · ${coletilla}`;
   }
 
@@ -362,7 +359,7 @@ async function arrancar(): Promise<void> {
 
   // ── Viñetas ──────────────────────────────────────────────────
   function serieDe(dia: number): Serie | null {
-    if (!reloj?.verificado || porEscribir.has(dia)) return null;
+    if (!reloj?.verificado || retenidos.has(dia)) return null;
     const ms = faltaParaDia(dia, reloj.ahoraMs());
     if (ms === null || ms <= 0) return null;
     const distancia = Math.ceil(ms / DIA_MS);
@@ -371,7 +368,7 @@ async function arrancar(): Promise<void> {
     for (const d of leidas()) {
       if (!diaDisponible(d, hoy)) adelantados++;
     }
-    return serieParaAdelantar(distancia, adelantados);
+    return serieParaAdelantar(distancia, adelantados, dia);
   }
 
   function explicarBoceto(boton: HTMLButtonElement, dia: number, porTeclado = false): void {
@@ -386,9 +383,6 @@ async function arrancar(): Promise<void> {
     }
     const serie = serieDe(dia);
     const extras: { oferta?: string; accion?: { texto: string; alPulsar: () => void; enfocar?: boolean } } = {};
-    if (porEscribir.has(dia) && reloj?.verificado) {
-      extras.oferta = 'Esta viñeta todavía se está dibujando: podrás adelantarla cuando esté lista.';
-    }
     if (serie) {
       let oferta = `¿No quieres esperar? Gana ${serie.rondas} retos seguidos`;
       oferta += serie.factor < 1 ? ', con menos tiempo, y ábrelo ya.' : ' y ábrelo ya.';
@@ -437,6 +431,10 @@ async function arrancar(): Promise<void> {
     }
     if (estado === 'boceto') {
       explicarBoceto(boton, dia, porTeclado);
+      return;
+    }
+    if (retenidos.has(dia)) {
+      cartela.mostrar(boton, { principal: RETENIDA, plazo: '' });
       return;
     }
 
@@ -553,7 +551,9 @@ async function arrancar(): Promise<void> {
     const hoy = Array.from(botones.values()).find((b) => b.dataset.estado === 'hoy');
     const dia = dev.abrir ?? (hoy ? Number(hoy.dataset.dia) : 1);
     const boton = botones.get(dia);
-    if (boton) {
+    if (boton && retenidos.has(dia) && boton.dataset.estado !== 'leida') {
+      cartela.mostrar(boton, { principal: RETENIDA, plazo: '' });
+    } else if (boton) {
       void retos.abrir(dia, boton, {
         ...(dev.empezar ? { empezar: true } : {}),
         ...(dev.aviso ? { aviso: dev.aviso } : {}),

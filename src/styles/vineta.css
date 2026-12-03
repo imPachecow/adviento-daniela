@@ -309,7 +309,7 @@
 }
 
 /* ── Marcos ──────────────────────────────────────────────────── */
-/* Banda de suplemento dominical (6, 13, 20): esquina sup. der., recortada en la lámina. */
+/* Banda dominical (6, 13, 20): esquina sup. der., recortada en la lámina. */
 .vineta__domingo-esquina {
   --ancho-cinta: 38cqw;
   position: absolute;

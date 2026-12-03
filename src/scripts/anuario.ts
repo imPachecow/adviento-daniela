@@ -77,7 +77,7 @@ function bloqueSorpresa(s: SorpresaLista): HTMLElement {
       break;
     }
     case 'vale': {
-      encabezado.textContent = 'Vale';
+      encabezado.textContent = 'Cupón';
       const titulo = document.createElement('p');
       titulo.className = 'anuario__sorpresa-texto';
       titulo.textContent = s.titulo;

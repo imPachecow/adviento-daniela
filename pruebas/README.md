@@ -17,16 +17,17 @@ Todas corren en un perfil de incógnito nuevo (sin `localStorage` previo) con pa
 | 1 | Un progreso guardado con el formato antiguo (sin `sorpresas`) se lee igual: 1–2 leídas, 3 «hoy», y se crea la copia `…:v1:copia`. | desarrollo |
 | 2 | Cinco giros de la ruleta: el gajo bajo la aguja (calculado con el ángulo de `.ruleta__gira`) es el elegido y el anunciado. Luego gana el reto y se abre la carta 3. | desarrollo |
 | 3 | Adelantar el día 4 el 3 de diciembre: marcador «Reto 1 de 2», dos victorias, «¡ADELANTADO!» y día 4 leído. Otra serie abandonada en el reto 2: «Llegaste al reto 2 de 2», «La serie empieza de nuevo» y vuelta a «Reto 1 de 2». | desarrollo |
-| 4 | Ningún día por escribir (`data-por-escribir`) ofrece «¡Adelantarlo!». | desarrollo |
+| 4 | El 3 de diciembre, un día por escribir (o, si ya no queda ninguno, el 6) ofrece «¡Adelantarlo!»; los retenidos (18–21) no. | desarrollo |
 | 5 | Un enlace `#respaldo=…` abierto en un navegador limpio restaura los días, se quita de la barra y muestra el aviso. | desarrollo |
 | 6 | Antes del fin del cierre por obras: la pantalla tapa todo, la cuenta atrás cuadra, y adelantar `Date.now()` no la abre. Después: fecha equivocada rechazada, `dd/mm` aceptada, y al recargar entra directo. La fila dice qué rama corrió. | `dist/` |
 | 7 | En producción no existen `__ganarReto` ni `__pasarMedianoche` (ni en la ventana ni en ningún archivo de `dist/`), y `?carta=` / `?abrir=` no hacen nada. | `dist/` |
+| 8 | Días retenidos el 19 de diciembre: 18 entintada y 19 «hoy», pero al tocarlos sale la cartela «se está dibujando» y no se abre el reto; 20 y 21 no ofrecen «¡Adelantarlo!» aunque se quite `data-por-escribir`; `?abrir=19` y `?adelantar=20` no abren nada. | desarrollo |
 
 La prueba 6 no escribe la clave en el repositorio, porque el repositorio es público: la deduce del resumen SHA-256 publicado en `dist/index.html`.
 
 ## Servidores que usa
 
-- **Desarrollo** (pruebas 1–5, que necesitan `?hoy=…` y `__ganarReto`): usa el `astro dev` que Astro tiene registrado en `.astro/dev.json`. Si no hay ninguno, arranca uno en el puerto 4325 y lo cierra al terminar. Se puede forzar otra dirección con `PRUEBA_DEV=http://127.0.0.1:4321/adviento-daniela/`.
+- **Desarrollo** (pruebas 1–5 y 8, que necesitan `?hoy=…` y `__ganarReto`): usa el `astro dev` que Astro tiene registrado en `.astro/dev.json`. Si no hay ninguno, arranca uno en el puerto 4325 y lo cierra al terminar. Se puede forzar otra dirección con `PRUEBA_DEV=http://127.0.0.1:4321/adviento-daniela/`.
 - **Producción** (pruebas 6–7): Astro admite un solo `astro preview` por proyecto. Si ya hay uno (`.astro/preview.json`), lo reutiliza, porque relee `dist/` en cada petición. Si no, arranca uno en el puerto 4347 y lo cierra al terminar.
 - **Chrome**: `C:/Program Files/Google/Chrome/Application/chrome.exe`. Para otra ruta, usa `CHROME_PATH=...`.
 
@@ -34,5 +35,5 @@ La prueba 6 no escribe la clave en el repositorio, porque el repositorio es púb
 
 - Cada fila FALLA explica qué se esperaba y en qué estado quedó la página (fase del reto, marcador, URL).
 - Si alguien está editando `src/` mientras corren las pruebas, Vite puede recargar la página a medias y producir un fallo que no es real. Vuelve a correrlas con el código quieto.
-- **OMITIDA** no bloquea la publicación. Sale cuando no hay días por escribir (prueba 4), cuando no hay hora de red (prueba 6) o cuando faltaba menos de un minuto para el fin del cierre.
+- **OMITIDA** no bloquea la publicación. Sale cuando no hay hora de red (prueba 6) o cuando faltaba menos de un minuto para el fin del cierre.
 - Tarda unos 2 minutos. La ruleta gira a velocidad real: unos 5 s por giro.

@@ -68,7 +68,7 @@ En desarrollo, la URL acepta parámetros de consulta que fuerzan estados concret
 |---|---|---|
 | `hoy` | `AAAA-MM-DD`, p. ej. `2026-12-09` | Fija la fecha de hoy (mediodía en Bogotá) como hora verificada. |
 | `leidas` | números o rangos separados por comas, p. ej. `1-7,10` | Marca esos días como leídos, solo en esta sesión. No escribe en `localStorage`. |
-| `abrir` | `1` a `24` | Abre el reto de ese día al cargar la página. |
+| `abrir` | `1` a `24` | Abre el reto de ese día al cargar la página (salvo días retenidos). |
 | `reto` | `matematicas`, `cultura`, `memoria`, `atrapar`, `deslizante` | Fuerza el tipo de reto (en cada ronda de una serie). |
 | `empezar` | `1` | Salta la ruleta (giro instantáneo) y la antesala. |
 | `adelantar` | `1` a `24` | Abre la serie de retos para adelantar ese día, como el botón «¡Adelantarlo!». Necesita `hoy`. |
@@ -149,7 +149,7 @@ En desarrollo, `__ganarReto()` en la consola gana el reto en curso (sirve para p
 
 El candado por fecha sigue igual: un día que ya llegó se abre con un solo reto. Un día que aún no llega se puede **adelantar**: al tocar su viñeta en boceto, la cartela ofrece «¡Adelantarlo!» y Daniela tiene que ganar una serie de retos seguidos (cada uno sale de la ruleta). Si pierde uno, abandona o sale de la pantalla, la serie vuelve a empezar desde el primero.
 
-El coste depende solo de cuánto falta, nunca de qué día es (`src/lib/adelanto.ts`):
+El coste depende de cuánto falta y de lo cerca que esté el día del último (`src/lib/adelanto.ts`). Se miran las dos tablas y se toma el **mayor** número de retos y el **menor** tiempo:
 
 | Faltan | Retos seguidos | Tiempo de cada reto |
 |---|---|---|
@@ -158,25 +158,40 @@ El coste depende solo de cuánto falta, nunca de qué día es (`src/lib/adelanto
 | 4–7 días | 4 | 85 % |
 | 8 o más | 5 | 80 % |
 
-Además, por cada 2 días ya adelantados que todavía no llegan, la serie suma un reto más (máximo +2). Sin hora de red verificada no se ofrece adelantar.
+| Día | Retos seguidos | Tiempo de cada reto |
+|---|---|---|
+| 1–4 | 2 | normal |
+| 5–8 | 3 | normal |
+| 9–12 | 4 | 90 % |
+| 13–16 | 5 | 90 % |
+| 17–20 | 6 | 85 % |
+| 21–24 | 7 | 80 % |
+
+Por ejemplo, el 15 de diciembre adelantar el 16 pide 5 retos al 90 %, y el 24, 7 retos al 80 %. Además, por cada 2 días ya adelantados que todavía no llegan, la serie suma un reto más (máximo +2, tope 9 retos). Sin hora de red verificada no se ofrece adelantar.
+
+## Días retenidos
+
+`src/data/retenidos.ts` guarda la lista `DIAS_RETENIDOS` (ahora `[18, 19, 20, 21]`). Un día retenido se ve igual que los demás (boceto antes de su fecha, entintado o «¡HOY!» desde su fecha), pero no se puede abrir: no ofrece «¡Adelantarlo!» y al tocarlo la cartela dice «Esta viñeta todavía se está dibujando. Muy pronto se podrá abrir.». Tampoco lo abren `?abrir=` ni `?adelantar=` en desarrollo. Si un día retenido ya estaba abierto, su carta se sigue releyendo.
+
+Para liberar un día, quítalo de la lista y publica. Con la lista vacía (`[]`) no queda ningún día retenido.
 
 ## Sorpresas
 
 Cada carta puede llevar una `sorpresa` además del texto (o en lugar de él). Los ejemplos para copiar están en la cabecera de `src/data/cartas.ts`:
 
 - `cancion`: enlace de Spotify (`open.spotify.com/...`, no `spotify.link/...`). Se ve el reproductor, el código para escanear y un botón para abrirla en Spotify.
-- `vale`: un vale canjeable; al canjearlo queda sellado y ofrece avisarte por WhatsApp.
+- `vale`: un cupón canjeable; al canjearlo queda sellado y ofrece avisarte por WhatsApp.
 - `lista`: elementos que se destapan uno a uno.
 - `rasca`: un mensaje que se raspa con el dedo.
 - `cita`: plan, cuándo y dónde, con botón al mapa.
 - `pista`: un acertijo con una ayuda opcional.
 - `pregunta`: ella responde y te lo manda por WhatsApp.
 
-Si pones `telefono` en un vale o una pregunta, ese número queda en el repositorio público. Sin él, WhatsApp se abre y ella elige tu chat.
+Si pones `telefono` en un cupón o una pregunta, ese número queda en el repositorio público. Sin él, WhatsApp se abre y ella elige tu chat.
 
 ## Clave de entrada
 
-Antes de ver el calendario, la página pide la fecha del aniversario (`src/lib/acceso.ts`, `src/components/Acceso.astro`). Acepta cualquier forma de escribirla («29 de mayo», «29/05», «mayo 29», con o sin año). Se pide una sola vez por navegador: al acertar se guarda la ficha `adviento-daniela:acceso:v1` en `localStorage` y desde entonces entra directo. Un script en el `<head>` decide antes de pintar, así que no hay parpadeo.
+Antes de ver el calendario, la página pide la fecha del aniversario (`src/lib/acceso.ts`, `src/components/Acceso.astro`). Acepta cualquier forma de escribirla («29 de mayo», «29/05», «mayo 29», con o sin año). Se pide una sola vez por navegador: al acertar se guarda la ficha `adviento-daniela:acceso:v2` en `localStorage` y desde entonces entra directo. Subir la versión de esa ficha (`CLAVE_ALMACENAMIENTO`) vuelve a pedir la clave a todos, también a quien ya había entrado; el progreso no se toca. Un script en el `<head>` decide antes de pintar, así que no hay parpadeo.
 
 La fecha no aparece en el código: se guarda solo su resumen SHA-256. Aun así es una cortina de privacidad, no seguridad: el sitio es estático, el repositorio es público y solo hay 366 fechas posibles. Para volver a ver la pantalla en un navegador, borra esa clave de `localStorage`.
 

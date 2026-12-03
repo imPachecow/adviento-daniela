@@ -35,8 +35,8 @@ Las cartas no son contenido genérico: las escribe una persona concreta para otr
 
 - Antes de cada carta, una ruleta de siete gajos sortea el reto: matemáticas básicas, cultura general de opción múltiple o uno de cinco minijuegos en canvas (memoria de secuencia, reflejos, puzle deslizante, parejas y une los puntos).
 - Si falla o abandona, no hay carta; el siguiente intento vuelve a girar la ruleta, que es totalmente al azar (1 de 7 por gajo, puede repetir).
-- Adelantar un día: serie de 2 a 7 retos seguidos según la distancia y lo ya adelantado, con menos tiempo cuanto más lejos. Solo se ofrece para días ya escritos (sin ✎).
-- Cada día puede traer una sorpresa además de la carta: canción de Spotify, vale canjeable, lista, rasca y gana, invitación a una cita, pista de un regalo o pregunta para los dos.
+- Adelantar un día: serie de 2 a 9 retos seguidos según la distancia, lo cerca que esté el día del 24 y lo ya adelantado, con menos tiempo cuanto más lejos o más cerca del final. Se ofrece para todos los días salvo los retenidos (`src/data/retenidos.ts`), que no se abren hasta liberarlos.
+- Cada día puede traer una sorpresa además de la carta: canción de Spotify, cupón canjeable, lista, rasca y gana, invitación a una cita, pista de un regalo o pregunta para los dos.
 - El progreso no se pierde con las actualizaciones (clave fija, campos aditivos, copia espejo, días que solo crecen) y viaja entre dispositivos con un enlace de respaldo. Daniela usa iPhone y PC.
 - Capa anti-trampas activa solo durante el reto: salir de la pantalla anula el intento; temporizador de 12 a 15 segundos por pregunta; enunciados y opciones pintados en `<canvas>`, nunca como texto del DOM; sin clic derecho, selección ni atajos de copia o inspección; desenfoque inmediato del reto ante Impr Pant o pérdida de foco.
 - Sitio totalmente estático: no hay servidor ni secretos. Las protecciones son disuasión, no seguridad.

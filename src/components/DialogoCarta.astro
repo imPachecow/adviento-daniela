@@ -17,8 +17,17 @@
       <p class="carta__firma" data-carta-firma></p>
       <p class="carta__posdata" data-carta-posdata hidden></p>
       <div class="carta__acciones">
+        <button type="button" class="boton boton--cartela carta__guardar" data-carta-guardar>
+          <svg class="carta__guardar-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="miter" d="M3.4 4.6 20.7 4.2 20.4 19.6 3.6 19.9Z" />
+            <path fill="currentColor" d="M5.6 17.6 10 11.4 13 15.2 15.1 12.8 18.5 17.5Z" />
+            <circle cx="15.6" cy="8.6" r="1.7" fill="currentColor" />
+          </svg>
+          <span data-carta-guardar-texto>Guardar como imagen</span>
+        </button>
         <button type="button" class="boton boton--cartela" data-carta-volver>Volver a la plana</button>
       </div>
+      <p class="carta__aviso" role="status" data-carta-aviso></p>
     </div>
   </article>
 </dialog>

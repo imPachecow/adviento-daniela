@@ -31,8 +31,8 @@
  *  El enlace se copia en Spotify con Compartir → Copiar enlace:
  *    sorpresa: { tipo: 'cancion', spotify: 'https://open.spotify.com/track/…' },
  *
- *  Vale canjeable (ella pulsa «Canjear» y queda sellado):
- *    sorpresa: { tipo: 'vale', titulo: 'Vale por una cena', detalle: 'Tú eliges el sitio.' },
+ *  Cupón canjeable (ella pulsa «Canjear» y queda sellado):
+ *    sorpresa: { tipo: 'vale', titulo: 'Cupón por una cena', detalle: 'Tú eliges el sitio.' },
  *
  *  Lista que se destapa una por una:
  *    sorpresa: { tipo: 'lista', titulo: 'Cosas que me encantan de ti', elementos: ['Tu risa', 'Tus ojos', 'Cómo bailas'] },
@@ -118,11 +118,11 @@ Tus ojos me tienen muy enamorado, amor mío, no solo porque son lindos, sino por
   {
     // Día con vale canjeable. Rellena los ✎.
     dia: 4,
-    titulo: 'Un cupon para ti',
+    titulo: 'Un cupón para ti',
     texto: `
 
 `,
-    sorpresa: { tipo: 'vale', titulo: '✎ Vale por muchos chocolatitos', detalle: 'lo puedes canjear cuando quieras' },
+    sorpresa: { tipo: 'vale', titulo: 'Cupón por muchos chocolatitos', detalle: 'Lo puedes canjear cuando quieras.' },
   },
   {
     // Día con invitación a una cita. Rellena los ✎.
@@ -215,11 +215,12 @@ Está tambien te la dedico mi amorcitow
   {
     // Día con pista de un regalo escondido. Rellena los ✎.
     dia: 12,
-    titulo: '✎ Título del día 12',
-    texto: `
-✎ Unas líneas para acompañar la sorpresa (o borra este texto entero, desde «texto:» hasta la coma).
-`,
-    sorpresa: { tipo: 'pista', acertijo: '✎ El acertijo', ayuda: '✎ Una ayudita (o borra este campo)' },
+    titulo: 'Adivina, adivinador',
+    sorpresa: {
+      tipo: 'pista',
+      acertijo: 'No se compra ni se envuelve, no cuesta nada y aun así es lo que más me gusta regalarte. Se da con los brazos, se siente en el corazón y, si es larguito, mucho mejor. ¿Qué es?',
+      ayuda: '¡Un abrazo, amor! Y el próximo que te dé va a ser bien larguito, jeje.',
+    },
   },
   {
     // Día con canción: pega el enlace de Spotify. Rellena los ✎.
@@ -233,11 +234,8 @@ Está cancion te la dedico desde mi lado mas nea jasjkdjaksj, TE AMOOOOO
   {
     // Día con rasca y gana. Rellena los ✎.
     dia: 14,
-    titulo: '✎ Título del día 14',
-    texto: `
-✎ Unas líneas para acompañar la sorpresa (o borra este texto entero, desde «texto:» hasta la coma).
-`,
-    sorpresa: { tipo: 'rasca', mensaje: '✎ El mensaje escondido' },
+    titulo: 'Rasca y gana, amor',
+    sorpresa: { tipo: 'rasca', mensaje: 'Ganaste un beso en la frente y un abrazo apretado. Cóbralo cuando me veas, jeje.' },
   },
   {
     dia: 15,
@@ -249,20 +247,26 @@ Está cancion te la dedico desde mi lado mas nea jasjkdjaksj, TE AMOOOOO
   {
     // Día con vale canjeable. Rellena los ✎.
     dia: 16,
-    titulo: '✎ Título del día 16',
-    texto: `
-✎ Unas líneas para acompañar la sorpresa (o borra este texto entero, desde «texto:» hasta la coma).
-`,
-    sorpresa: { tipo: 'vale', titulo: '✎ Vale por …', detalle: '✎ Detalle o condiciones (o borra este campo)' },
+    titulo: 'Otro cupón para ti',
+    sorpresa: { tipo: 'vale', titulo: 'Cupón por una tarde de películas', detalle: 'Tú escoges la película y el día; yo pongo las crispetas y los abrazos.' },
   },
   {
     // Día con lista que se destapa (agrega o quita elementos). Rellena los ✎.
     dia: 17,
-    titulo: '✎ Título del día 17',
-    texto: `
-✎ Unas líneas para acompañar la sorpresa (o borra este texto entero, desde «texto:» hasta la coma).
-`,
-    sorpresa: { tipo: 'lista', titulo: '✎ Título de la lista', elementos: ['✎ Primera cosa', '✎ Segunda cosa', '✎ Tercera cosa'] },
+    titulo: 'Lo que nos falta por vivir',
+    sorpresa: {
+      tipo: 'lista',
+      titulo: 'Cosas que quiero vivir contigo',
+      elementos: [
+        'Ver muchos amaneceres juntos',
+        'Cocinar algo juntos, aunque se nos queme, jeje',
+        'Bailar en la sala sin que nadie nos vea',
+        'Una tarde de lluvia, cobija y película',
+        'Conocer un lugar nuevo de tu mano',
+        'Reírnos hasta que nos duela la barriga',
+        'Muchos diciembres más a tu lado',
+      ],
+    },
   },
   {
     dia: 18,
@@ -299,28 +303,19 @@ Te amo con todo mi ser, mi amor hermoso, mi mujer, mi princesa, mi vida entera..
   {
     // Día con invitación a una cita. Rellena los ✎.
     dia: 22,
-    titulo: '✎ Título del día 22',
-    texto: `
-✎ Unas líneas para acompañar la sorpresa (o borra este texto entero, desde «texto:» hasta la coma).
-`,
-    sorpresa: { tipo: 'cita', plan: '✎ Qué haremos', cuando: '✎ Día y hora', donde: '✎ Lugar (nombre y ciudad)' },
+    titulo: 'Una noche de luces',
+    sorpresa: { tipo: 'cita', plan: 'Ver los alumbrados y comer buñuelos', cuando: 'La noche que tú elijas', donde: 'Alumbrados navideños, Medellín' },
   },
   {
     // Día con pregunta para los dos. Rellena los ✎.
     dia: 23,
-    titulo: '✎ Título del día 23',
-    texto: `
-✎ Unas líneas para acompañar la sorpresa (o borra este texto entero, desde «texto:» hasta la coma).
-`,
-    sorpresa: { tipo: 'pregunta', pregunta: '✎ La pregunta para los dos' },
+    titulo: 'Cuéntame, amor',
+    sorpresa: { tipo: 'pregunta', pregunta: '¿Qué es lo primero que pensaste de mí cuando me conociste? Y sé sincera, jeje.' },
   },
   {
     // Día con rasca y gana. Rellena los ✎.
     dia: 24,
-    titulo: '✎ Título del día 24',
-    texto: `
-✎ Unas líneas para acompañar la sorpresa (o borra este texto entero, desde «texto:» hasta la coma).
-`,
-    sorpresa: { tipo: 'rasca', mensaje: '✎ El mensaje escondido' },
+    titulo: 'El último regalito',
+    sorpresa: { tipo: 'rasca', mensaje: '¡Feliz Navidad, mi vida! Llegaste al último día y yo sigo igual de enamorado de ti, o más, jeje.' },
   },
 ];

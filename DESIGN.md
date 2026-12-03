@@ -1,6 +1,6 @@
 ---
 name: Calendario de Adviento para Daniela
-description: Un suplemento dominical de historietas que se imprime una viñeta al día, del lápiz azul a la cuatricromía.
+description: Una página dominical de historietas que se imprime una viñeta al día, del lápiz azul a la cuatricromía.
 colors:
   papel: "#e7e1cf"
   papel-claro: "#f2eee2"
@@ -108,7 +108,7 @@ components:
 
 **Creative North Star: "La página dominical"**
 
-Diciembre es un suplemento de historietas de domingo, de los años cincuenta y sesenta, impreso en papel periódico. La plana no se construye con cajitas iguales: es una página de tiras con viñetas de anchos distintos, una por día, y el estado de cada día es la fase de imprenta en la que está su viñeta. Lo que aún no llega está a lápiz azul; lo que ya llegó está entintado en negro; hoy grita «¡HOY!» con un estallido negro; lo leído sale a todo color, con trama Ben-Day y un poco fuera de registro.
+Diciembre es una página de historietas de domingo, de los años cincuenta y sesenta, impresa en papel periódico. La plana no se construye con cajitas iguales: es una página de tiras con viñetas de anchos distintos, una por día, y el estado de cada día es la fase de imprenta en la que está su viñeta. Lo que aún no llega está a lápiz azul; lo que ya llegó está entintado en negro; hoy grita «¡HOY!» con un estallido negro; lo leído sale a todo color, con trama Ben-Day y un poco fuera de registro.
 
 Todo lo que se ve es papel, tinta y planchas. El fondo es papel con grano y manchas de envejecido; los bordes son trazos de pincel que tiemblan (un filtro de desplazamiento sobre un borde recto, nunca una caja limpia); el color llega en planchas planas de cian, amarillo y rojo que se multiplican entre sí, y los tonos intermedios salen de la mezcla de trama sobre plano, como en la rotativa. No hay imágenes rasterizadas: todo es SVG, CSS o lienzo dibujado con la misma caja de tinta.
 
@@ -248,7 +248,7 @@ Cartela amarilla flotante (`z-index: 30`) junto a la viñeta señalada: marco de
 ### Sorpresas de la carta
 Bloque `section.sorpresa.sorpresa--{tipo}` entre cuerpo y despedida; rótulo amarillo versalita girado -2°, mismo marco temblado que las cartelas narrativas. Siete variantes:
 - **cancion:** iframe Spotify (152px alto ≤600px, 352px en escritorio) dentro de marco de tinta gruesa; enlace externo; figura con imagen SVG escaneable de Spotify sobre `papel` (sin `#pulso` en las barras).
-- **vale:** recorte de periódico con contorno discontinuo, título Knewave; canje en dos toques (confirmación 3s) y sello rojo rotado al canjear.
+- **vale** (cupón): recorte de periódico con contorno discontinuo, título Knewave; canje en dos toques (confirmación 3s) y sello rojo rotado al canjear.
 - **lista:** ítems numerados con tapa de tinta («¡Toca!»); cuenta `aria-live` «N de total».
 - **rasca:** mensaje bajo capa de lienzo amarillo trama roja Knewave «¡RASCA AQUÍ!»; rasca horizontal o tras 120ms; &gt;50% revelado o botón «Destapar»; progreso en almacenamiento local.
 - **cita:** boleto con cabeza cian «Admite a dos» y datos en lista; mapa.

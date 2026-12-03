@@ -68,8 +68,15 @@ export function crearLectorCartas(dialogo: HTMLDialogElement, alCerrar: (dia: nu
   const firma = q<HTMLElement>('[data-carta-firma]');
   const posdata = q<HTMLElement>('[data-carta-posdata]');
   const volver = q<HTMLButtonElement>('[data-carta-volver]');
+  const guardar = q<HTMLButtonElement>('[data-carta-guardar]');
+  const guardarTexto = q<HTMLElement>('[data-carta-guardar-texto]');
+  const aviso = q<HTMLElement>('[data-carta-aviso]');
 
   let diaAbierto = 0;
+  /** La carta ya descifrada y en pantalla: lo único que puede volverse postal. */
+  let cartaAbierta: CartaLista | null = null;
+  /** Postal impresa cuyo «compartir» pidió otro toque (el gesto caducó mientras se imprimía). */
+  let postalPendiente: { carta: CartaLista; png: Blob } | null = null;
   let origen: HTMLElement | null = null;
   let cerrando = false;
   let genEntintar = 0;
@@ -215,6 +222,7 @@ export function crearLectorCartas(dialogo: HTMLDialogElement, alCerrar: (dia: nu
     if (!carta) return false;
 
     diaAbierto = dia;
+    cartaAbierta = carta;
     origen = desde;
     cerrando = false;
     pintar(carta, desde);
@@ -279,6 +287,30 @@ export function crearLectorCartas(dialogo: HTMLDialogElement, alCerrar: (dia: nu
     }
   }
 
+  async function guardarComoImagen(): Promise<void> {
+    const carta = cartaAbierta;
+    if (!carta || guardar.getAttribute('aria-busy') === 'true') return;
+    aviso.textContent = '';
+    guardar.setAttribute('aria-busy', 'true');
+    guardarTexto.textContent = 'Imprimiendo…';
+    try {
+      const postal = await import('./postal');
+      const png = postalPendiente?.carta === carta ? postalPendiente.png : await postal.imprimirPostal(carta, arte);
+      postalPendiente = null;
+      if (cartaAbierta !== carta) return;
+      if (!(await postal.entregarPostal(png, carta.dia))) {
+        postalPendiente = { carta, png };
+        aviso.textContent = '¡Ya salió de la prensa! Toca otra vez para guardarla.';
+      }
+    } catch {
+      aviso.textContent = '¡Se atascó la prensa! Inténtalo otra vez.';
+    } finally {
+      guardar.removeAttribute('aria-busy');
+      guardarTexto.textContent = 'Guardar como imagen';
+    }
+  }
+
+  guardar.addEventListener('click', () => void guardarComoImagen());
   volver.addEventListener('click', () => void cerrar());
   dialogo.addEventListener('cancel', (e) => {
     e.preventDefault();
@@ -288,6 +320,9 @@ export function crearLectorCartas(dialogo: HTMLDialogElement, alCerrar: (dia: nu
     cerrando = false;
     // Un reproductor oculto seguiría sonando: la sorpresa se desmonta al cerrar.
     sorpresa.replaceChildren();
+    cartaAbierta = null;
+    postalPendiente = null;
+    aviso.textContent = '';
     const dia = diaAbierto;
     diaAbierto = 0;
     origen?.focus({ preventScroll: true });

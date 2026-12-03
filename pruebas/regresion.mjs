@@ -276,14 +276,32 @@ async function ruletaCae(t, viewport) {
   return `5 giros (${giros.map((g) => g.elegidos[0]).join(', ')}), margen mínimo ${margen}°; carta 3 abierta`;
 }
 
+/** Para evaluateOnNewDocument: quita data-por-escribir en cuanto aparece (como si todo estuviera escrito). */
+const quitarPorEscribir = () =>
+  new MutationObserver((_, o) => {
+    const n = document.getElementById('cartas-selladas');
+    if (!n) return;
+    n.removeAttribute('data-por-escribir');
+    o.disconnect();
+  }).observe(document, { childList: true, subtree: true });
+
+/** Toca la viñeta y devuelve el texto visible de su cartela (falla si la cartela no aparece junto a ella). */
+async function tocarYLeerCartela(p, dia) {
+  await clic(p, `#vineta-${dia}`);
+  await esperar(
+    p,
+    (d) => !document.querySelector('[data-cartela]').hidden && document.getElementById(`vineta-${d}`).hasAttribute('data-senalada'),
+    `la cartela del día ${dia} no apareció`,
+    { args: [dia] },
+  );
+  const texto = await p.$eval('[data-cartela]', (c) => c.innerText);
+  await p.keyboard.press('Escape'); // que la cartela no tape la viñeta siguiente
+  return texto;
+}
+
+const RETENIDOS = [18, 19, 20, 21];
+
 async function serieAdelantar(t) {
-  const quitarPorEscribir = () =>
-    new MutationObserver((_, o) => {
-      const n = document.getElementById('cartas-selladas');
-      if (!n) return;
-      n.removeAttribute('data-por-escribir');
-      o.disconnect();
-    }).observe(document, { childList: true, subtree: true });
   const serieTexto = (p) => p.$eval('[data-serie-texto]', (e) => e.textContent);
   const enRuleta = (texto) =>
     document.querySelector('[data-reto]').dataset.fase === 'ruleta' && document.querySelector('[data-serie-texto]').textContent.includes(texto);
@@ -349,34 +367,63 @@ async function serieAdelantar(t) {
   return 'serie 2/2 ganada → ¡ADELANTADO! y día 4 leído; abandono en 2/2 → «Llegaste al reto 2 de 2» y vuelve a 1/2';
 }
 
-async function sinAdelantarPorEscribir(t) {
+async function adelantarSalvoRetenidos(t) {
   const p = await t.pagina();
   await sembrar(p, DEV, SIN_NOVEDADES);
   await abrirPlana(p, `${DEV}?hoy=2026-12-03`);
-  const dias = await p.evaluate(() =>
-    (document.getElementById('cartas-selladas')?.dataset.porEscribir ?? '')
-      .split(',')
-      .map(Number)
-      .filter((d) => d > 0 && document.getElementById(`vineta-${d}`)?.dataset.estado === 'boceto'),
+  const porEscribir = await p.evaluate(
+    (retenidos) =>
+      (document.getElementById('cartas-selladas')?.dataset.porEscribir ?? '')
+        .split(',')
+        .map(Number)
+        .filter((d) => d > 0 && !retenidos.includes(d) && document.getElementById(`vineta-${d}`)?.dataset.estado === 'boceto'),
+    RETENIDOS,
   );
-  if (!dias.length) throw new Omitida('no hay días por escribir en boceto: nada que comprobar');
-  for (const d of dias) {
-    await clic(p, `#vineta-${d}`);
-    await esperar(
-      p,
-      (d) => {
-        const c = document.querySelector('[data-cartela]');
-        return !c.hidden && c.querySelector('[data-cartela-principal]').textContent.includes(`el ${d} de diciembre`);
-      },
-      `la cartela del día ${d} no apareció`,
-      { args: [d] },
-    );
-    const visible = await p.$eval('[data-cartela]', (c) => c.innerText);
-    afirmar(!visible.includes('Adelantarlo'), `el día ${d} está por escribir y aun así ofrece «¡Adelantarlo!»`);
-    afirmar(visible.includes('se está dibujando'), `el día ${d} no explica que la viñeta se está dibujando: «${visible.trim()}»`);
-    await p.keyboard.press('Escape'); // que la cartela no tape la viñeta siguiente
+  // Si ya no queda nada por escribir, basta cualquier boceto no retenido.
+  const libre = porEscribir[0] ?? 6;
+  const texto = await tocarYLeerCartela(p, libre);
+  afirmar(texto.includes('Adelantarlo'), `el día ${libre} no ofrece «¡Adelantarlo!»: «${texto.trim()}»`);
+  afirmar(!texto.includes('se está dibujando'), `el día ${libre} dice que se está dibujando: «${texto.trim()}»`);
+  for (const d of RETENIDOS) {
+    const visible = await tocarYLeerCartela(p, d);
+    afirmar(visible.includes(`el ${d} de diciembre`), `la cartela del día retenido ${d} no es la de boceto: «${visible.trim()}»`);
+    afirmar(!visible.includes('Adelantarlo'), `el día retenido ${d} ofrece «¡Adelantarlo!»`);
   }
-  return `${dias.length} días por escribir (${dias[0]}–${dias.at(-1)}): ninguno ofrece «¡Adelantarlo!»`;
+  const quien = porEscribir.length ? `día ${libre}, por escribir,` : `día ${libre} (ya no hay días por escribir)`;
+  return `${quien} ofrece «¡Adelantarlo!»; los retenidos ${RETENIDOS.join(', ')} no`;
+}
+
+async function diasRetenidos(t) {
+  const retoAbierto = (p) => p.evaluate(() => Boolean(document.querySelector('[data-reto]')?.open));
+  const p = await t.pagina();
+  await p.evaluateOnNewDocument(quitarPorEscribir);
+  await sembrar(p, DEV, SIN_NOVEDADES);
+  await abrirPlana(p, `${DEV}?hoy=2026-12-19&singuardia=1`);
+  const e = await estados(p, RETENIDOS);
+  afirmar(String(e) === 'entintada,hoy,boceto,boceto', `el 19, las viñetas 18–21 están ${e.join(', ')}`);
+  for (const d of [18, 19]) {
+    const texto = await tocarYLeerCartela(p, d);
+    afirmar(texto.includes('se está dibujando'), `al tocar el día ${d} la cartela no dice que se está dibujando: «${texto.trim()}»`);
+    await dormir(800);
+    afirmar(!(await retoAbierto(p)), `tocar el día retenido ${d} abrió el reto`);
+  }
+  for (const d of [20, 21]) {
+    const texto = await tocarYLeerCartela(p, d);
+    afirmar(!texto.includes('Adelantarlo'), `el día retenido ${d} ofrece «¡Adelantarlo!» sin data-por-escribir`);
+  }
+
+  // Los atajos de desarrollo tampoco lo abren.
+  for (const param of ['abrir=19', 'adelantar=20']) {
+    const q = await t.pagina();
+    await q.evaluateOnNewDocument(quitarPorEscribir);
+    await sembrar(q, DEV, SIN_NOVEDADES);
+    await abrirPlana(q, `${DEV}?hoy=2026-12-19&singuardia=1&${param}`);
+    await dormir(1500);
+    afirmar(!(await retoAbierto(q)), `?${param} abrió el reto de un día retenido`);
+    afirmar(await q.evaluate(() => !document.querySelector('[data-cartela]').hidden), `?${param} no mostró la cartela`);
+  }
+  afirmar(!(await progresoGuardado(p))?.abiertos?.some((d) => RETENIDOS.includes(d)), 'un día retenido quedó guardado como abierto');
+  return '18 entintada y 19 «hoy» muestran la cartela sin abrir el reto; 20–21 sin «¡Adelantarlo!»; ?abrir=19 y ?adelantar=20 no abren nada';
 }
 
 async function enlaceRespaldo(t) {
@@ -611,10 +658,11 @@ async function main() {
   await prueba('2a. Ruleta cae en el reto sorteado (móvil 390×844)', (t) => ruletaCae(t, MOVIL), { sinPoder: sinDev });
   await prueba('2b. Ruleta cae en el reto sorteado (escritorio 1280×800)', (t) => ruletaCae(t, ESCRITORIO), { sinPoder: sinDev });
   await prueba('3. Serie para adelantar un día', serieAdelantar, { sinPoder: sinDev });
-  await prueba('4. No se adelanta un día por escribir', sinAdelantarPorEscribir, { sinPoder: sinDev });
+  await prueba('4. Se adelanta todo salvo los días retenidos', adelantarSalvoRetenidos, { sinPoder: sinDev });
   await prueba('5. Enlace de respaldo', enlaceRespaldo, { sinPoder: sinDev });
   await prueba('6. Cierre por obras o clave de entrada (producción)', (t) => clave(t, dist), { sinPoder: sinProd });
   await prueba('7. Sin atajos de desarrollo en producción', sinAtajos, { sinPoder: sinProd });
+  await prueba('8. Días retenidos no se abren ni jugando', diasRetenidos, { sinPoder: sinDev });
   await navegador.close();
   return imprimirTabla() ? 1 : 0;
 }

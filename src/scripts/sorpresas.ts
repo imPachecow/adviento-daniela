@@ -1,5 +1,5 @@
 /**
- * Sorpresas de la carta: canción, vale, lista, rasca y gana, cita, pista y
+ * Sorpresas de la carta: canción, cupón, lista, rasca y gana, cita, pista y
  * pregunta. Todo el texto del autor entra con textContent o append de
  * cadenas, nunca como HTML.
  */
@@ -86,12 +86,12 @@ function cancion(s: De<'cancion'>): HTMLElement[] {
 
 function vale(s: De<'vale'>, dia: number): HTMLElement[] {
   const sello = el('p', 'vale__sello');
-  const recorte = el('div', 'vale', el('p', 'vale__rotulo', 'Vale'), el('h3', 'vale__titulo', s.titulo));
+  const recorte = el('div', 'vale', el('p', 'vale__rotulo', 'Cupón'), el('h3', 'vale__titulo', s.titulo));
   if (s.detalle) recorte.append(el('p', 'vale__detalle', s.detalle));
   recorte.append(sello);
 
   const canjear = boton('Canjear');
-  const avisar = enlace('Avisarle por WhatsApp', whatsapp(`¡Quiero canjear mi vale: ${s.titulo}!`, s.telefono));
+  const avisar = enlace('Avisarle por WhatsApp', whatsapp(`¡Quiero canjear mi cupón: ${s.titulo}!`, s.telefono));
 
   function pintar(fecha: string | undefined): void {
     sello.hidden = fecha === undefined;

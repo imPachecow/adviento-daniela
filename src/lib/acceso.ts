@@ -4,7 +4,7 @@
  * Solo pide la fecha una vez por dispositivo vía localStorage.
  */
 
-export const CLAVE_ALMACENAMIENTO = 'adviento-daniela:acceso:v1';
+export const CLAVE_ALMACENAMIENTO = 'adviento-daniela:acceso:v2';
 
 /** SHA-256 de `adviento-daniela:` + fecha correcta en formato dd-mm (con ceros). */
 export const RESUMEN_ACCESO =
