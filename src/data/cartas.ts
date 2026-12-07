@@ -156,7 +156,7 @@ Nuestros recuerdos son demasiado hermosos, y los que aun no tenemos, me emociona
   texto: `
 Señorita:
 
-Hoy quiero regalarte ocho razones por las que te amo, aunque siendo sincero podría escribir muchísimas más y aun así sentir que me faltan palabras. Cada una representa algo que admiro, que me enamora y que agradezco de ti. Quiero que las leas despacito y recuerdes que detrás de cada una hay un sentimiento muy sincero. Y si alguna vez te preguntas por qué te amo tanto, vuelve a leerlas, porque siempre encontraré nuevas razones para hacerlo. ❤️
+Hoy darte estas  razones de porque te amo, si algun dia piensas lo contrario puedes recordar estas  razones, y cuando algun dia dudes de eso, quiero que sepas que te lo podre recordar siempre, no solo con estas razones, sino con mis acciones, con mis palabras y con todo de mi Daniela.
 `,
   sorpresa: {
     tipo: 'lista',
@@ -181,7 +181,7 @@ Mi amor:
 
 Tengo algo preparado para ti que no será tan fácil descubrir.
 
-Uno de tus regalo está relacionado con un ALGO que pertenece más a los relatos que a los mapas, más a los sueños que a los registros y más a la imaginación que a la historia. No te apresures, porque la respuesta está escondida en las palabras. Quiero ver si eres capaz de resolver este pequeño misterio. 
+Uno de tus regalos de navidad está relacionado con un ALGO que pertenece más a los relatos que a los mapas, más a los sueños que a los registros y más a la imaginación que a la historia. No te apresures, porque la respuesta está escondida en las palabras. Quiero ver si eres capaz de resolver este pequeño misterio. 
 `,
   sorpresa: {
     tipo: 'pista',
