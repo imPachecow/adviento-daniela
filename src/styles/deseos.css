@@ -749,8 +749,50 @@ html[data-capsula="si"] .fechario__capsula {
 }
 
 /* ── La viñeta 29 se rompe (src/scripts/capsula-rota.ts) ─────── */
-html:not([data-capsula="si"]) #vineta-29 .garabato {
+/* Su boceto no se ve hasta romperla, ni mientras se rompe (los pedazos son copias sin id). */
+html:not([data-capsula="si"]) .vineta[data-dia="29"] .garabato,
+.vineta[data-sin-boceto] .garabato {
   display: none !important;
+}
+
+/* ── Sobre cerrado en las viñetas con carta nueva, tras el abrazo ── */
+.vineta__sobre {
+  display: none;
+}
+
+html[data-abrazo="si"] .vineta[data-estado="leida"]:not([data-nueva-leida]) .vineta__sobre {
+  position: absolute;
+  right: 7%;
+  bottom: 7%;
+  z-index: 5;
+  display: block;
+  width: clamp(1.6rem, 24cqw, 2.8rem);
+  overflow: visible;
+  rotate: 8deg;
+  animation: sobre-espera 2.4s ease-in-out infinite;
+}
+
+.vineta__sobre rect {
+  fill: var(--papel-claro);
+  stroke: var(--tinta);
+  stroke-width: 2;
+}
+
+.vineta__sobre path {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 2;
+}
+
+.vineta__sobre circle {
+  fill: var(--rojo);
+}
+
+@keyframes sobre-espera {
+  50% {
+    translate: 0 -3px;
+    rotate: 2deg;
+  }
 }
 
 .vineta__grietas {
@@ -934,6 +976,9 @@ html:not([data-capsula="si"]) #vineta-29 .garabato {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .vineta__sobre {
+    animation: none !important;
+  }
   .deseos-faroles__farol,
   .capsula-icono,
   .capsula-modal__dibujo {

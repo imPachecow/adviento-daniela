@@ -2,8 +2,8 @@
  * Cómo se desbloquea la cápsula del tiempo: la viñeta 29 (edición extraordinaria)
  * se golpea muchas veces. A partir del tercer golpe se agrieta; con el último
  * revienta en pedazos, de dentro sale la cápsula, que crece en el centro de la
- * pantalla y vuela a su sitio en la cabecera. Después, en la viñeta 29 se dibuja
- * a lápiz una cápsula (sin tinta ni color): la viñeta sigue retenida.
+ * pantalla y vuela a su sitio en la cabecera. Al final, en la viñeta 29 se dibuja
+ * a lápiz lo que guarda dentro (otra cosa, no la cápsula): sigue retenida.
  *
  * plana.ts le pasa cada toque a `golpear`; si devuelve true, el toque es suyo
  * (no se muestra la cartela).
@@ -16,7 +16,7 @@ const SVG = 'http://www.w3.org/2000/svg';
 const SALIDA = 'cubic-bezier(0.16, 1, 0.3, 1)';
 const GOLPE = 'cubic-bezier(0.2, 0.9, 0.1, 1)';
 /** Si pasa este tiempo sin golpes, las grietas se cierran y hay que empezar de nuevo. */
-const PAUSA_MAXIMA_MS = 2600;
+const PAUSA_MAXIMA_MS = 4000;
 /** Los primeros toques son normales (cartela); desde aquí la viñeta empieza a agrietarse. */
 const PRIMER_GOLPE = 3;
 
@@ -166,10 +166,13 @@ export function golpear(boton: HTMLElement, alRomper: () => void, alTerminar: ()
 
   if (golpes >= GOLPES_CAPSULA) {
     rompiendo = true;
+    // El boceto se esconde durante la rotura (también en los pedazos) y se dibuja al final.
+    boton.dataset.sinBoceto = '';
     alRomper();
     void romper(boton).finally(() => {
       rompiendo = false;
       golpes = 0;
+      delete boton.dataset.sinBoceto;
       grietas?.remove();
       grietas = null;
       alTerminar();
@@ -182,7 +185,7 @@ async function romper(boton: HTMLElement): Promise<void> {
   const icono = document.querySelector<HTMLElement>('[data-capsula-abrir]');
   if (movimientoReducido()) {
     sonar('campana');
-    dibujarCapsula(boton, true);
+    delete boton.dataset.sinBoceto;
     return;
   }
 
@@ -291,28 +294,28 @@ async function romper(boton: HTMLElement): Promise<void> {
     sonar('campana');
     void animar(icono, [{ transform: 'scale(1.6)' }, { transform: 'scale(0.9)' }, { transform: 'scale(1)' }], { duration: 520, easing: GOLPE });
   }
-  // La viñeta vuelve entera, sin grietas, y en blanco: el dibujo llega ahora.
+  // La viñeta vuelve entera y sin grietas.
   grietas?.remove();
   grietas = null;
   boton.style.removeProperty('visibility');
 
-  // 4. Vuelta a la viñeta 29: se dibuja a lápiz la cápsula.
+  // 4. Vuelta a la viñeta 29: se dibuja a lápiz lo que guarda.
   await esperar(700);
   boton.scrollIntoView({ block: 'center', behavior: 'smooth' });
   await esperar(800);
-  dibujarCapsula(boton, false);
-  await esperar(2200);
+  dibujarBoceto(boton);
+  await esperar(2400);
 }
 
-/** El garabato de la viñeta 29 aparece trazo a trazo, a lápiz (la viñeta sigue en boceto). */
-function dibujarCapsula(boton: HTMLElement, quieto: boolean): void {
-  if (quieto) return;
-  const trazos = [...boton.querySelectorAll<SVGPathElement>('.garabato .g-tinta path')];
+/** El boceto de la viñeta 29 aparece trazo a trazo, a lápiz. */
+function dibujarBoceto(boton: HTMLElement): void {
+  const trazos = [...boton.querySelectorAll<SVGPathElement>('.garabato path')];
+  for (const p of trazos) p.style.strokeDasharray = '1';
+  delete boton.dataset.sinBoceto;
   trazos.forEach((p, i) => {
-    p.style.strokeDasharray = '1';
-    void animar(p, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 520, delay: i * 180, easing: 'ease-in-out', fill: 'backwards' }).then(() =>
+    void animar(p, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 480, delay: i * 160, easing: 'ease-in-out', fill: 'backwards' }).then(() =>
       p.style.removeProperty('stroke-dasharray'),
     );
-    setTimeout(() => sonar('clavija'), i * 180);
+    setTimeout(() => sonar('clavija'), i * 160);
   });
 }

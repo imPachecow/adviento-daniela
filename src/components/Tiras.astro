@@ -4,10 +4,13 @@ import Vineta from './Vineta.astro';
 import { tramosDe, tramosSuplemento } from './composicion';
 import { garabatoDe } from './garabatos';
 import { paletaDe } from '../scripts/tintas';
-import { DIAS_SUPLEMENTO, DIA_OCULTO, GARABATO_CAPSULA } from '../data/secretos';
+import { BOCETO_29, DIAS_SUPLEMENTO, DIA_OCULTO } from '../data/secretos';
+import { CARTAS } from '../data/cartas';
 
 const dias = Array.from({ length: 24 }, (_, i) => i + 1);
 const suplemento = [...DIAS_SUPLEMENTO, DIA_OCULTO];
+// Días que, tras el abrazo, llevan un sobre cerrado (su carta nueva).
+const conCartaNueva = new Set(CARTAS.filter((c) => c.cartaNueva).map((c) => c.dia));
 ---
 <section class="tiras-zona" aria-labelledby="tiras-titulo">
   <h2 id="tiras-titulo" class="solo-lector">Las 24 viñetas de diciembre</h2>
@@ -21,6 +24,7 @@ const suplemento = [...DIAS_SUPLEMENTO, DIA_OCULTO];
           escena={garabato?.escena ?? null}
           paleta={paletaDe(dia)}
           tramos={tramosDe(dia)}
+          cartaNueva={conCartaNueva.has(dia)}
         />
       );
     })}
@@ -36,7 +40,7 @@ const suplemento = [...DIAS_SUPLEMENTO, DIA_OCULTO];
       {suplemento.map((dia, i) => (
         <Vineta
           dia={dia}
-          svg={dia === 29 ? GARABATO_CAPSULA : null}
+          svg={dia === 29 ? BOCETO_29 : null}
           escena={null}
           paleta={paletaDe(dia)}
           tramos={tramosSuplemento(i)}

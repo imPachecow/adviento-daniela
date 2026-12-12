@@ -21,6 +21,8 @@
   color: var(--tinta);
   text-align: start;
   cursor: pointer;
+  /* Toques seguidos (la viñeta 29 se rompe a golpes): sin zoom por doble toque en iOS. */
+  touch-action: manipulation;
   container: vineta / size;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;

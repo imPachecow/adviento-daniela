@@ -581,6 +581,8 @@ async function regalosPorHora(t) {
   await sembrar(p, DEV, SIN_NOVEDADES);
   await abrirPlana(p, `${DEV}?hoy=2026-12-11&evolucion=1`);
   const golpes = await p.evaluate(async () => (await import('/adviento-daniela/src/data/secretos.ts')).GOLPES_CAPSULA);
+  const bocetoVisible = () => p.evaluate(() => getComputedStyle(document.querySelector('#vineta-29 .garabato')).display !== 'none');
+  afirmar(!(await bocetoVisible()), 'el boceto de la viñeta 29 se ve antes de romperla');
   for (let i = 0; i < golpes; i++) {
     await p.click('#vineta-29');
     await dormir(120);
@@ -592,6 +594,7 @@ async function regalosPorHora(t) {
     { ms: 10000 },
   );
   afirmar((await progresoGuardado(p))?.hitos?.includes('siete-meses'), 'el regalo de los siete meses no quedó guardado');
+  afirmar(await bocetoVisible(), 'tras romperla, la viñeta 29 no muestra su boceto');
   await p.evaluate(() => document.querySelector('[data-secreto-aviso]')?.click());
   await clic(p, '[data-capsula-abrir]');
   await esperar(p, () => document.querySelector('dialog[data-capsula]')?.open && document.querySelector('dialog[data-capsula] .criptico'), 'la cápsula no abrió su modal con el críptico');

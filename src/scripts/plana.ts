@@ -20,7 +20,7 @@ import {
   type Reloj,
 } from '../lib/tiempo';
 import { serieParaAdelantar, type Serie } from '../lib/adelanto';
-import { leerProgreso, marcarHito, marcarSorpresa, tieneHito } from '../lib/progreso';
+import { estadoSorpresa, leerProgreso, marcarHito, marcarSorpresa, tieneHito } from '../lib/progreso';
 import { DIAS_RETENIDOS } from '../data/retenidos';
 import {
   CARTA_REGALO,
@@ -571,6 +571,7 @@ async function arrancar(): Promise<void> {
     if (!carta || document.querySelector('dialog[open]')) return;
     cartela.ocultar();
     const nuevo = marcarHito(id);
+    if (id === 'abrazo') document.documentElement.dataset.abrazo = 'si';
     const { anunciar, ocultarAviso } = await import('./secretos');
     const { lanzarCorazones } = await import('./confeti');
     if (anunciarlo) {
@@ -613,6 +614,7 @@ async function arrancar(): Promise<void> {
     void retos.abrir(dia, boton, {
       alGanar: (d, desde) => {
         marcarSorpresa(d, { nueva: true });
+        pintarSobres();
         sonar('campana');
         setTimeout(() => lector.abrir(d, desde), movimientoReducido() ? 0 : 220);
       },
@@ -624,9 +626,16 @@ async function arrancar(): Promise<void> {
     void import('./capsula').then(({ abrirCapsula }) => abrirCapsula());
   });
 
-  /** La cápsula ya desbloqueada se ve en la cabecera (y la viñeta 29, dibujada a lápiz). */
+  /** La cápsula ya desbloqueada se ve en la cabecera. */
   function regaloDeFecha(): void {
     if (tieneHito('siete-meses')) document.documentElement.dataset.capsula = 'si';
+  }
+
+  /** El sobre cerrado de las viñetas con carta nueva se quita cuando ya se leyó. */
+  function pintarSobres(): void {
+    for (const b of botones.values()) {
+      if (b.dataset.cartaNueva !== undefined) b.toggleAttribute('data-nueva-leida', Boolean(estadoSorpresa(Number(b.dataset.dia)).nueva));
+    }
   }
 
   function alTocarVineta(e: MouseEvent): void {
@@ -634,14 +643,18 @@ async function arrancar(): Promise<void> {
     if (!boton) return;
     if (evolucionando) return;
     // Cápsula del tiempo: la viñeta 29 se rompe a golpes (src/scripts/capsula-rota.ts).
-    if (Number(boton.dataset.dia) === 29 && !tieneHito('siete-meses') && document.documentElement.dataset.evolucion === 'si') {
+    // Se puede volver a romper con la cápsula ya sacada; solo la primera vez se guarda y se anuncia.
+    if (Number(boton.dataset.dia) === 29 && document.documentElement.dataset.evolucion === 'si') {
+      const primera = !tieneHito('siete-meses');
       const suyo = golpear(
         boton,
         () => {
-          marcarHito('siete-meses');
+          if (primera) marcarHito('siete-meses');
           document.documentElement.dataset.capsula = 'si';
         },
-        () => void import('./secretos').then(({ anunciar }) => anunciar('siete-meses', '¡Encontraste un regalo secreto!')),
+        () => {
+          if (primera) void import('./secretos').then(({ anunciar }) => anunciar('siete-meses', '¡Encontraste un regalo secreto!'));
+        },
       );
       if (suyo) {
         cartela.ocultar();
@@ -718,6 +731,7 @@ async function arrancar(): Promise<void> {
   await sincronizar();
   entintadoVivo = true;
   regaloDeFecha();
+  pintarSobres();
 
   if (dev?.evolucionar) {
     void evolucionar();

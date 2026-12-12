@@ -245,3 +245,41 @@
   color: var(--tinta-suave);
   font-style: italic;
 }
+
+/* Carta nueva todavía cerrada: un sobre sellado con el contador (scripts/carta.ts). */
+.carta__sobre {
+  display: grid;
+  justify-items: center;
+  gap: var(--e-2);
+  margin-block: var(--e-2);
+}
+
+.carta__sobre-dibujo {
+  width: min(10rem, 62%);
+  overflow: visible;
+  rotate: -3deg;
+}
+
+.carta__sobre-dibujo rect {
+  fill: var(--papel-claro);
+  stroke: var(--tinta);
+  stroke-width: 2.5;
+}
+
+.carta__sobre-dibujo path {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.carta__sobre-dibujo circle {
+  fill: var(--rojo);
+  stroke: var(--tinta);
+  stroke-width: 2;
+}
+
+.carta__sobre-dibujo .carta__sobre-corazon {
+  fill: var(--papel-claro);
+  stroke: none;
+}

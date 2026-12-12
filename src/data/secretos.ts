@@ -75,10 +75,25 @@ export const HORA_MEDIANOCHE = 0;
 /** Golpes a la viñeta 29 que hacen falta para romperla y sacar la cápsula del tiempo. */
 export const GOLPES_CAPSULA = 12;
 
-/** La cápsula dibujada a lápiz en la viñeta 29 cuando se rompe (viewBox 0 0 120 120, solo trazo). */
-export const GARABATO_CAPSULA =
+/**
+ * Lo que guarda la viñeta 29 (sus siete meses), a lápiz: solo se ve tras romperla
+ * y sigue retenida. Trazos sueltos (viewBox 0 0 120 120) para dibujarlos uno a uno.
+ */
+const VELAS = [40, 47, 53, 60, 67, 73, 80];
+export const BOCETO_29 =
   '<g class="g-tinta">' +
-  ['M38 56H82A16 16 0 0 1 82 88H38A16 16 0 0 1 38 56Z', 'M60 51V93', 'M49 72A9 9 0 1 1 31 72A9 9 0 1 1 49 72', 'M40 66V72L45 75', 'M66 60 72 84M72 59 78 85M78 58 84 86', 'M12 101Q60 96 108 101', 'M97 30V42M91 36H103', 'M22 34V42M18 38H26']
+  [
+    'M12 101Q60 107 108 101',
+    'M24 74Q60 70 96 74V97Q60 101 24 97Z',
+    'M24 81Q30 87 36 81Q42 88 48 81Q54 87 60 81Q66 88 72 81Q78 87 84 81Q90 88 96 81',
+    'M36 73V58Q60 55 84 58V73',
+    'M54 61H66L58 72',
+    VELAS.map((x) => `M${x} 56V45`).join(''),
+    VELAS.map((x) => `M${x} 42Q${x - 2.5} 39 ${x} 35Q${x + 2.5} 39 ${x} 42Z`).join(''),
+    'M20 40C11 33 14 25 20 29C26 25 29 33 20 40Z',
+    'M101 36C93 30 95 23 101 27C107 23 109 30 101 36Z',
+    'M28 54V60M25 57H31M94 48V54M91 51H97',
+  ]
     .map((d) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>`)
     .join('') +
   '</g>';

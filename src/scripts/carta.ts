@@ -200,10 +200,16 @@ export function crearLectorCartas(dialogo: HTMLDialogElement, alCerrar: (dia: nu
     if (ahora === null || ahora < CARTAS_NUEVAS_DESDE_MS) {
       // Carta bloqueada: el mismo contador del abrazo, hasta que empiecen las novenas.
       nueva.dataset.bloqueada = '';
-      nueva.append(
-        parrafo('Esta carta está bloqueada. Se abre cuando empiecen las novenas; ese día, vuelve a jugar la ruleta para leerla.', 'carta__nueva-pendiente'),
+      const sobre = document.createElement('div');
+      sobre.className = 'carta__sobre';
+      sobre.innerHTML =
+        '<svg class="carta__sobre-dibujo" viewBox="0 0 120 80" aria-hidden="true">' +
+        '<rect x="3" y="3" width="114" height="74"/><path d="M3 77 48 38M117 77 72 38"/><path d="M3 3 60 46 117 3"/>' +
+        '<circle cx="60" cy="46" r="11"/><path class="carta__sobre-corazon" d="M60 52C54 48 55 42 60 44.5C65 42 66 48 60 52Z"/></svg>';
+      sobre.append(
         ...cuenta({ tipo: 'cuenta', rotulo: '', hastaMs: CARTAS_NUEVAS_DESDE_MS, pie: CARTAS_NUEVAS_CUANDO, listo: '¡Ya se abrió! Cierra y vuelve a abrir este día.' }).slice(1),
       );
+      nueva.append(sobre, parrafo('Esta carta sigue cerrada. Cuando empiecen las novenas, vuelve a jugar la ruleta de este día para abrirla.', 'carta__nueva-pendiente'));
       return;
     }
     delete nueva.dataset.bloqueada;
