@@ -7,7 +7,7 @@
  * El número `dia` es interno (CARTA_REGALO en src/data/secretos.ts); no lo cambies.
  */
 import type { Carta } from './cartas';
-import { CARTAS_NUEVAS_DESDE_MS } from './secretos';
+import { CARTAS_NUEVAS_CUANDO, CARTAS_NUEVAS_DESDE_MS } from './secretos';
 
 export const REGALOS_SECRETOS: Carta[] = [
   {
@@ -38,12 +38,13 @@ Pediste un deseo a las once y once. Yo tengo once, y todos son contigo. Enciende
     dia: 42,
     titulo: 'Me pulsaste 7 segundos',
     texto: `
-Amorcitow, presionaste 7 segundos, y no sé si adivinaste o qué, pero eran 7 segundos, uno por cada mes. A cambio de encontrar este easter egg, desde ahora todos los días del calendario tienen carta, pero para leerlas debes jugar de nuevo la ruleta cada día y esperar a que sea 12 de diciembre a las 12:12 a. m.
+Amorcitow, presionaste 7 segundos, y no sé si adivinaste o qué, pero eran 7 segundos, uno por cada mes. A cambio de encontrar este easter egg, desde ahora todos los días del calendario tienen carta, pero para leerlas debes jugar de nuevo la ruleta cada día y esperar a que empiecen las novenas, el 16 de diciembre.
 `,
     sorpresa: {
       tipo: 'cuenta',
       rotulo: 'Las cartas nuevas se abren en',
       hastaMs: CARTAS_NUEVAS_DESDE_MS,
+      pie: CARTAS_NUEVAS_CUANDO,
       listo: '¡Ya puedes leerlas! Abre cualquier día y vuelve a jugar la ruleta.',
     },
   },

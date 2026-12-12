@@ -52,10 +52,13 @@ export const REGALOS: readonly Regalo[] = [
 ];
 
 /**
- * Cartas nuevas del abrazo: se pueden leer desde este instante (12 de diciembre,
- * 12:12 a. m. de Bogotá = 05:12 UTC), y cada una pide volver a ganar la ruleta de su día.
+ * Cartas nuevas del abrazo: se abren cuando empiezan las novenas (16 de diciembre,
+ * 00:00 de Bogotá = 05:00 UTC), y cada una pide volver a ganar la ruleta de su día.
  */
-export const CARTAS_NUEVAS_DESDE_MS = Date.UTC(2026, 11, 12, 5, 12);
+export const CARTAS_NUEVAS_DESDE_MS = Date.UTC(2026, 11, 16, 5, 0);
+
+/** Lo que dicen las cartas nuevas mientras siguen cerradas. */
+export const CARTAS_NUEVAS_CUANDO = 'Se abren cuando empiecen las novenas · 16 de diciembre';
 
 /** Abrazo: mantener apretado el título de la plana este tiempo (siete segundos, siete meses). */
 export const ABRAZO_MS = 7000;
@@ -69,8 +72,16 @@ export const ESTRELLA_FUGAZ_CADA_MS = 120_000;
 /** Medianoche: la luna sale en la línea de fecha durante esta hora de Bogotá (00:00–00:59). */
 export const HORA_MEDIANOCHE = 0;
 
-/** Siete meses: desde este día (hora verificada) sale la cápsula del tiempo en la cabecera. */
-export const FECHA_SIETE_MESES = { anio: 2026, mes: 12, dia: 29 } as const;
+/** Golpes a la viñeta 29 que hacen falta para romperla y sacar la cápsula del tiempo. */
+export const GOLPES_CAPSULA = 12;
+
+/** La cápsula dibujada a lápiz en la viñeta 29 cuando se rompe (viewBox 0 0 120 120, solo trazo). */
+export const GARABATO_CAPSULA =
+  '<g class="g-tinta">' +
+  ['M38 56H82A16 16 0 0 1 82 88H38A16 16 0 0 1 38 56Z', 'M60 51V93', 'M49 72A9 9 0 1 1 31 72A9 9 0 1 1 49 72', 'M40 66V72L45 75', 'M66 60 72 84M72 59 78 85M78 58 84 86', 'M12 101Q60 96 108 101', 'M97 30V42M91 36H103', 'M22 34V42M18 38H26']
+    .map((d) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>`)
+    .join('') +
+  '</g>';
 
 /**
  * La cápsula del tiempo: un modal con su críptico. Al descifrarlo, ella sella la
@@ -120,7 +131,7 @@ export const HITOS: readonly InfoHito[] = [
   {
     id: 'abrazo',
     nombre: 'Me pulsaste 7 segundos',
-    premio: 'Desde ahora, todos los días del calendario tienen carta (desde el 12 de diciembre a las 12:12 a. m.).',
+    premio: 'Desde ahora, todos los días del calendario tienen carta. Se abren cuando empiecen las novenas.',
     pista: 'Abraza tu nombre en la cabecera y suéltalo en el número justo.',
   },
   {
@@ -138,7 +149,7 @@ export const HITOS: readonly InfoHito[] = [
   {
     id: 'siete-meses',
     nombre: 'Cápsula del tiempo',
-    premio: 'Una carta que te llegará al correo cuando cumplamos un año. Está en la cabecera.',
-    pista: 'El día que cumplamos siete meses, ven a verme.',
+    premio: 'Rompiste la viñeta 29: una carta que te llegará al correo cuando cumplamos un año. Está en la cabecera.',
+    pista: 'La viñeta 29 guarda algo. Insiste hasta que se rompa.',
   },
 ];

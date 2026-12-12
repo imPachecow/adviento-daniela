@@ -6,7 +6,7 @@
 const DURACION_MS = 1400;
 const GRAVEDAD = 0.42;
 const ROZAMIENTO = 0.992;
-const Z_TRAMA = 35;
+const Z_TRAMA = 95; // por encima de las escenas de los secretos (z 90)
 
 type Particula = {
   x: number;

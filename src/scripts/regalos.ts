@@ -397,7 +397,7 @@ export function cuenta(s: De<'cuenta'>): HTMLElement[] {
       pie.textContent = s.listo;
       return false;
     }
-    pie.textContent = '12 de diciembre · 12:12 a. m.';
+    pie.textContent = s.pie;
     return true;
   };
   if (pintar()) {

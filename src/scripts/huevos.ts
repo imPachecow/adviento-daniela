@@ -5,11 +5,12 @@
  *     (el contador sigue hasta 100).
  *   · Estrella fugaz: tras un rato con la plana a la vista, una estrella cruza
  *     el cielo; hay que atraparla antes de que se vaya.
- * La luna de medianoche y la cápsula de los siete meses dependen de la hora
- * verificada y viven en plana.ts.
+ * La luna de medianoche depende de la hora verificada y vive en plana.ts; la
+ * cápsula del tiempo se saca en capsula-rota.ts.
  */
 import { ABRAZO_MS, ABRAZO_TOPE, ESTRELLA_FUGAZ_CADA_MS, type IdRegaloCarta } from '../data/secretos';
 import { tieneHito } from '../lib/progreso';
+import { lanzarCorazones } from './confeti';
 import { movimientoReducido } from './imprenta';
 import { sonar } from './sonido';
 
@@ -106,8 +107,7 @@ function iniciarAbrazo(): void {
     const justo = cuenta === objetivo;
     limpiar();
     if (!justo) return;
-    sonar('campana');
-    regalar('abrazo');
+    void escenaAbrazo().then(() => regalar('abrazo'));
   };
 
   const alApretar = (e: PointerEvent): void => {
@@ -148,6 +148,67 @@ function iniciarAbrazo(): void {
     zona.addEventListener('pointerup', alSoltar);
     for (const fin of ['pointercancel', 'pointerleave'] as const) zona.addEventListener(fin, limpiar);
   }
+}
+
+const pausa = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+
+/** Al soltar en el 7: el corazón late, se estampa el 7 y caen las cartas que vendrán. */
+async function escenaAbrazo(): Promise<void> {
+  if (movimientoReducido()) {
+    sonar('campana');
+    return;
+  }
+  const crear = (tag: string, clase: string, texto = ''): HTMLElement => {
+    const n = document.createElement(tag);
+    n.className = clase;
+    if (texto) n.textContent = texto;
+    return n;
+  };
+  const escena = crear('div', 'abrazo-escena');
+  escena.setAttribute('aria-hidden', 'true');
+  const latido = crear('div', 'abrazo-escena__latido');
+  const corazon = corazonSvg();
+  corazon.setAttribute('class', 'abrazo-escena__corazon');
+  latido.append(corazon, crear('span', 'abrazo-escena__siete', '7'));
+  const titulo = crear('p', 'abrazo-escena__titulo', '¡Me pulsaste 7 segundos!');
+  const bajada = crear('p', 'abrazo-escena__bajada', 'Uno por cada mes. A cambio, todos los días van a tener carta.');
+  const sobres = crear('div', 'abrazo-escena__sobres');
+  const listaSobres = Array.from({ length: 9 }, () => {
+    const s = document.createElementNS(SVG, 'svg');
+    s.setAttribute('class', 'abrazo-escena__sobre');
+    s.setAttribute('viewBox', '0 0 40 28');
+    s.innerHTML = '<rect x="2" y="2" width="36" height="24"/><path d="M2 2 20 16 38 2"/><circle cx="20" cy="16" r="4"/>';
+    s.style.opacity = '0';
+    sobres.append(s);
+    return s;
+  });
+  for (const n of [titulo, bajada]) n.style.opacity = '0';
+  escena.append(latido, titulo, bajada, sobres);
+  document.body.append(escena);
+
+  const animar = (n: Element, kf: Keyframe[], op: KeyframeAnimationOptions): Promise<void> =>
+    n.animate(kf, op).finished.then(
+      () => undefined,
+      () => undefined,
+    );
+  await animar(escena, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: 'forwards' });
+  await animar(latido, [{ transform: 'scale(0.3)' }, { transform: 'scale(1.15)', offset: 0.7 }, { transform: 'scale(1)' }], { duration: 600, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' });
+  for (let i = 0; i < 3; i++) {
+    sonar('sello');
+    await animar(latido, [{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-in-out' });
+  }
+  sonar('campana');
+  lanzarCorazones();
+  await animar(titulo, [{ opacity: 0, transform: 'scale(1.5) rotate(-6deg)' }, { opacity: 1, transform: 'rotate(-2deg)' }], { duration: 320, easing: 'cubic-bezier(0.2, 0.9, 0.1, 1)', fill: 'forwards' });
+  await animar(bajada, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, fill: 'forwards' });
+  for (const s of listaSobres) {
+    sonar('clavija');
+    void animar(s, [{ opacity: 0, transform: 'translateY(-40px) rotate(-12deg)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(0.2, 0.9, 0.1, 1)', fill: 'forwards' });
+    await pausa(110);
+  }
+  await pausa(1500);
+  await animar(escena, [{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' });
+  escena.remove();
 }
 
 /** Estrella fugaz: cruza el cielo cada tanto con la plana a la vista; atraparla abre el regalo. */

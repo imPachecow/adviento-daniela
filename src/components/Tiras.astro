@@ -4,7 +4,7 @@ import Vineta from './Vineta.astro';
 import { tramosDe, tramosSuplemento } from './composicion';
 import { garabatoDe } from './garabatos';
 import { paletaDe } from '../scripts/tintas';
-import { DIAS_SUPLEMENTO, DIA_OCULTO } from '../data/secretos';
+import { DIAS_SUPLEMENTO, DIA_OCULTO, GARABATO_CAPSULA } from '../data/secretos';
 
 const dias = Array.from({ length: 24 }, (_, i) => i + 1);
 const suplemento = [...DIAS_SUPLEMENTO, DIA_OCULTO];
@@ -36,7 +36,7 @@ const suplemento = [...DIAS_SUPLEMENTO, DIA_OCULTO];
       {suplemento.map((dia, i) => (
         <Vineta
           dia={dia}
-          svg={null}
+          svg={dia === 29 ? GARABATO_CAPSULA : null}
           escena={null}
           paleta={paletaDe(dia)}
           tramos={tramosSuplemento(i)}

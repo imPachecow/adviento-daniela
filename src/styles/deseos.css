@@ -748,6 +748,191 @@ html[data-capsula="si"] .fechario__capsula {
   font-size: var(--t-3);
 }
 
+/* ── La viñeta 29 se rompe (src/scripts/capsula-rota.ts) ─────── */
+html:not([data-capsula="si"]) #vineta-29 .garabato {
+  display: none !important;
+}
+
+.vineta__grietas {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.vineta__grietas path {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 2.4px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.rotura {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+}
+
+.rotura__velo {
+  position: absolute;
+  inset: 0;
+  background: var(--trama-pantalla), rgb(231 225 207 / 0.9);
+  opacity: 0;
+}
+
+.rotura__pedazo {
+  position: fixed;
+  overflow: hidden;
+}
+
+.rotura__pedazo > .vineta {
+  width: 100%;
+  height: 100%;
+}
+
+.rotura__astilla {
+  position: fixed;
+  z-index: 91;
+  width: 7px;
+  height: 5px;
+  margin: -2px 0 0 -3px;
+  background: var(--papel-claro);
+  border: 1.5px solid var(--tinta);
+  pointer-events: none;
+}
+
+.rotura__rayos {
+  position: fixed;
+  left: 50%;
+  top: 42%;
+  width: 150vmax;
+  height: 150vmax;
+  margin: -75vmax 0 0 -75vmax;
+  opacity: 0;
+}
+
+.rotura__capsula.capsula-icono {
+  position: fixed;
+  width: min(46vmin, 15rem);
+  height: auto;
+  translate: -50% -50%;
+  animation: none;
+  overflow: visible;
+}
+
+.rotura__titulo {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: calc(42% + min(16vmin, 5.5rem));
+  padding-inline: var(--margen-plana);
+  text-align: center;
+  opacity: 0;
+}
+
+.rotura__grito {
+  font-family: var(--f-rotulo);
+  font-size: clamp(2.2rem, 1.6rem + 4vw, 3.8rem);
+  line-height: 1;
+  text-shadow:
+    0.05em 0.045em 0 var(--rojo),
+    -0.035em -0.03em 0 var(--cian);
+}
+
+.rotura__bajada {
+  margin-top: var(--e-2);
+  font-family: var(--f-mano);
+  font-size: var(--t-4);
+}
+
+/* ── Abrazo: la escena al soltar en el 7 (src/scripts/huevos.ts) ── */
+.abrazo-escena {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--e-4);
+  padding: var(--e-6) var(--margen-plana);
+  background: var(--trama-pantalla), rgb(22 80 127 / 0.92);
+  color: var(--papel-claro);
+  text-align: center;
+  pointer-events: none;
+}
+
+.abrazo-escena__latido {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.abrazo-escena__corazon {
+  width: min(42vmin, 14rem);
+  overflow: visible;
+  fill: var(--rojo);
+  stroke: var(--tinta);
+  stroke-width: 1.4;
+}
+
+.abrazo-escena__siete {
+  position: absolute;
+  font-family: var(--f-rotulo);
+  font-size: min(16vmin, 5.5rem);
+  color: var(--papel-claro);
+}
+
+.abrazo-escena__titulo {
+  font-family: var(--f-rotulo);
+  font-size: clamp(2rem, 1.5rem + 4vw, 3.4rem);
+  line-height: 1.02;
+  text-shadow:
+    0.05em 0.045em 0 var(--rojo),
+    -0.035em -0.03em 0 var(--cian);
+}
+
+.abrazo-escena__bajada {
+  max-width: 24rem;
+  font-family: var(--f-mano);
+  font-size: var(--t-4);
+  line-height: 1.25;
+}
+
+.abrazo-escena__sobres {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--e-2);
+  max-width: 22rem;
+}
+
+.abrazo-escena__sobre {
+  width: 2.6rem;
+  overflow: visible;
+}
+
+.abrazo-escena__sobre rect {
+  fill: var(--papel-claro);
+  stroke: var(--tinta);
+  stroke-width: 2;
+}
+
+.abrazo-escena__sobre path {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 2;
+}
+
+.abrazo-escena__sobre circle {
+  fill: var(--rojo);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .deseos-faroles__farol,
   .capsula-icono,

@@ -26,7 +26,7 @@ Todas corren en un perfil de incógnito nuevo (sin `localStorage` previo) con pa
 | 10 | Recorre un flujo secreto descrito en `SECRETOS.md` (guía local, fuera del repositorio). No escribe en claro nada de lo que protege: lo deduce de los resúmenes publicados. | desarrollo |
 | 11 | Un regalo secreto (`src/data/secretos.ts`) se abre como carta con su secuencia, queda guardado y no se guarda como imagen. | desarrollo |
 | 12 | La carta del día 9 abre su acertijo con la guardia puesta: sin «Guardar como imagen», copiar no lleva el acertijo, perder el foco lo tapa y «Volver a mirarlo» lo destapa; al cerrar la carta, la guardia se quita. | desarrollo |
-| 13 | Los regalos que dependen de la hora verificada: la luna sale a las 00:20 (`&hora=`) y no a mediodía, y el día de los siete meses sale la cápsula en la cabecera, queda guardada y abre su modal con el críptico. | desarrollo |
+| 13 | La luna y la cápsula: la luna sale a las 00:20 (`&hora=`) y no a mediodía, y romper la viñeta 29 a golpes saca la cápsula a la cabecera, queda guardada y abre su modal con el críptico. | desarrollo |
 
 La prueba 6 no escribe la clave en el repositorio, porque el repositorio es público: la deduce del resumen SHA-256 publicado en `dist/index.html`.
 

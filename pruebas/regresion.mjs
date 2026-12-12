@@ -579,18 +579,23 @@ async function regalosPorHora(t) {
   const p = await t.pagina();
   await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   await sembrar(p, DEV, SIN_NOVEDADES);
-  await abrirPlana(p, `${DEV}?hoy=2026-12-29`);
+  await abrirPlana(p, `${DEV}?hoy=2026-12-11&evolucion=1`);
+  const golpes = await p.evaluate(async () => (await import('/adviento-daniela/src/data/secretos.ts')).GOLPES_CAPSULA);
+  for (let i = 0; i < golpes; i++) {
+    await p.click('#vineta-29');
+    await dormir(120);
+  }
   await esperar(
     p,
     () => document.documentElement.dataset.capsula === 'si' && getComputedStyle(document.querySelector('[data-capsula-abrir]')).display !== 'none',
-    'el día de los siete meses no salió la cápsula en la cabecera',
+    'romper la viñeta 29 no sacó la cápsula a la cabecera',
     { ms: 10000 },
   );
   afirmar((await progresoGuardado(p))?.hitos?.includes('siete-meses'), 'el regalo de los siete meses no quedó guardado');
   await p.evaluate(() => document.querySelector('[data-secreto-aviso]')?.click());
   await clic(p, '[data-capsula-abrir]');
   await esperar(p, () => document.querySelector('dialog[data-capsula]')?.open && document.querySelector('dialog[data-capsula] .criptico'), 'la cápsula no abrió su modal con el críptico');
-  return 'la luna sale a las 00:20 y no a mediodía; el día de los siete meses sale la cápsula en la cabecera, queda guardada y abre su modal con el críptico';
+  return 'la luna sale a las 00:20 y no a mediodía; romper la viñeta 29 saca la cápsula a la cabecera, queda guardada y abre su modal con el críptico';
 }
 
 /** Un acertijo se lee con la guardia puesta: sin copiar, y se tapa si se sale de la página. */

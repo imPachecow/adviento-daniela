@@ -78,7 +78,7 @@ export type Sorpresa =
   | { tipo: 'criptico'; acertijo: string; criptico: PistaCriptica }
   // Solo en los regalos secretos (src/data/regalos-secretos.ts):
   | { tipo: 'deseos'; mios: string[]; pedir: number }
-  | { tipo: 'cuenta'; rotulo: string; hastaMs: number; listo: string }
+  | { tipo: 'cuenta'; rotulo: string; hastaMs: number; pie: string; listo: string }
   | { tipo: 'nana'; mensaje: string; youtube: string }
   | {
       tipo: 'estrella';

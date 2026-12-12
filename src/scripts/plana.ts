@@ -26,7 +26,6 @@ import {
   CARTA_REGALO,
   DIAS_SUPLEMENTO,
   DIA_OCULTO,
-  FECHA_SIETE_MESES,
   HORA_MEDIANOCHE,
   REGALOS,
   RESUMEN_EVOLUCION,
@@ -34,6 +33,7 @@ import {
   type IdRegaloCarta,
 } from '../data/secretos';
 import { crearDetector, patronLiteral, patronPorResumen } from '../lib/secuencias';
+import { golpear } from './capsula-rota';
 import { DIA_SELLADO } from '../lib/clave24';
 import { registrarApertura } from '../lib/logros';
 import { cuantoFalta, cuentaLeidas, fechaLarga } from './formato';
@@ -624,30 +624,30 @@ async function arrancar(): Promise<void> {
     void import('./capsula').then(({ abrirCapsula }) => abrirCapsula());
   });
 
-  /** Siete meses: desde ese día (hora verificada) sale la cápsula en la cabecera y se anuncia una vez. */
+  /** La cápsula ya desbloqueada se ve en la cabecera (y la viñeta 29, dibujada a lápiz). */
   function regaloDeFecha(): void {
-    if (tieneHito('siete-meses')) {
-      document.documentElement.dataset.capsula = 'si';
-      return;
-    }
-    const hoy = reloj?.verificado ? reloj.hoy() : null;
-    if (!hoy) return;
-    const { anio, mes, dia } = FECHA_SIETE_MESES;
-    const llego = hoy.anio !== anio ? hoy.anio > anio : hoy.mes !== mes ? hoy.mes > mes : hoy.dia >= dia;
-    if (!llego) return;
-    marcarHito('siete-meses');
-    document.documentElement.dataset.capsula = 'si';
-    const intentar = (): void => {
-      if (document.querySelector('dialog[open]')) setTimeout(intentar, 2000);
-      else void import('./secretos').then(({ anunciar }) => anunciar('siete-meses', '¡Encontraste un regalo secreto!'));
-    };
-    setTimeout(intentar, 1500);
+    if (tieneHito('siete-meses')) document.documentElement.dataset.capsula = 'si';
   }
 
   function alTocarVineta(e: MouseEvent): void {
     const boton = (e.target as Element).closest<HTMLButtonElement>('button.vineta');
     if (!boton) return;
     if (evolucionando) return;
+    // Cápsula del tiempo: la viñeta 29 se rompe a golpes (src/scripts/capsula-rota.ts).
+    if (Number(boton.dataset.dia) === 29 && !tieneHito('siete-meses') && document.documentElement.dataset.evolucion === 'si') {
+      const suyo = golpear(
+        boton,
+        () => {
+          marcarHito('siete-meses');
+          document.documentElement.dataset.capsula = 'si';
+        },
+        () => void import('./secretos').then(({ anunciar }) => anunciar('siete-meses', '¡Encontraste un regalo secreto!')),
+      );
+      if (suyo) {
+        cartela.ocultar();
+        return;
+      }
+    }
     const completado = detector.tocar(Number(boton.dataset.dia), performance.now());
     if (completado === 'evolucion') {
       void evolucionar();

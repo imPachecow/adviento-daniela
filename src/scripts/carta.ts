@@ -6,7 +6,8 @@
 import { abrir as abrirSellada, type CartaLista } from '../lib/cifrado';
 import { estadoSorpresa, leerProgreso, tieneHito } from '../lib/progreso';
 import { ahoraVerificado } from '../lib/tiempo';
-import { CARTAS_NUEVAS_DESDE_MS } from '../data/secretos';
+import { CARTAS_NUEVAS_CUANDO, CARTAS_NUEVAS_DESDE_MS } from '../data/secretos';
+import { cuenta } from './regalos';
 import { movimientoReducido, tomarAperturaTrasImprimir } from './imprenta';
 import { pintarSorpresa } from './sorpresas';
 import { vigilarAcertijo, type VigilanciaAcertijo } from './guardia-acertijo';
@@ -197,9 +198,15 @@ export function crearLectorCartas(dialogo: HTMLDialogElement, alCerrar: (dia: nu
     nueva.append(parrafo('Carta nueva', 'carta__nueva-rotulo'));
     const ahora = ahoraVerificado();
     if (ahora === null || ahora < CARTAS_NUEVAS_DESDE_MS) {
-      nueva.append(parrafo('Esta carta se abre el 12 de diciembre a las 12:12 a. m. Ese día, vuelve a jugar la ruleta para leerla.', 'carta__nueva-pendiente'));
+      // Carta bloqueada: el mismo contador del abrazo, hasta que empiecen las novenas.
+      nueva.dataset.bloqueada = '';
+      nueva.append(
+        parrafo('Esta carta está bloqueada. Se abre cuando empiecen las novenas; ese día, vuelve a jugar la ruleta para leerla.', 'carta__nueva-pendiente'),
+        ...cuenta({ tipo: 'cuenta', rotulo: '', hastaMs: CARTAS_NUEVAS_DESDE_MS, pie: CARTAS_NUEVAS_CUANDO, listo: '¡Ya se abrió! Cierra y vuelve a abrir este día.' }).slice(1),
+      );
       return;
     }
+    delete nueva.dataset.bloqueada;
     if (carta.nueva === 'pendiente') {
       nueva.append(parrafo('Esta carta se está escribiendo. Muy pronto podrás leerla aquí.', 'carta__nueva-pendiente'));
       return;
