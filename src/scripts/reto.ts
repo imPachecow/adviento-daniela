@@ -34,6 +34,8 @@ export interface AperturaReto {
   aviso?: AvisoForzado;
   /** Serie de adelanto: varias rondas y factor de tiempo. */
   serie?: Serie;
+  /** Qué pasa al ganar, si no es abrir la carta del día (p. ej. ganar su carta nueva). */
+  alGanar?: (dia: number, origen: HTMLElement) => void;
 }
 
 export interface ControladorReto {
@@ -56,6 +58,7 @@ interface Sesion {
   ronda: number;
   rondas: number;
   factor: number;
+  alGanar?: (dia: number, origen: HTMLElement) => void;
 }
 
 const COLA_SERIE = ' La serie empieza de nuevo.';
@@ -573,7 +576,7 @@ export function crearControladorReto(
         cerrandoPorExito = true;
         const desde = origen;
         dialogo.close();
-        if (desde) alGanar(s.dia, desde);
+        if (desde) (s.alGanar ?? alGanar)(s.dia, desde);
       },
       movimientoReducido() ? 700 : 1150,
     );
@@ -707,6 +710,7 @@ export function crearControladorReto(
       ronda: 1,
       rondas,
       factor,
+      ...(apertura.alGanar ? { alGanar: apertura.alGanar } : {}),
     };
     rondaSerieAnterior = 0;
     seriePerdidaAlcanzado = null;

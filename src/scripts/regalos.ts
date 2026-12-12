@@ -7,6 +7,7 @@
  */
 import type { SorpresaLista } from '../lib/cifrado';
 import { estadoSorpresa, marcarSorpresa } from '../lib/progreso';
+import { ahoraVerificado } from '../lib/tiempo';
 import { lanzarCorazones } from './confeti';
 import { movimientoReducido } from './imprenta';
 import { sonar, tocarMelodia } from './sonido';
@@ -366,6 +367,51 @@ export function deseos(s: De<'deseos'>, dia: number): HTMLElement[] {
   return [rotulo(`${total} deseos contigo`), cielo, lista, tuyos];
 }
 
+// ── Cuenta atrás (regalo del abrazo) ──────────────────────────────────
+
+/** Contador hasta `hastaMs` con la hora verificada; al llegar, dice `listo`. */
+export function cuenta(s: De<'cuenta'>): HTMLElement[] {
+  const caja = el('div', 'cuenta-atras');
+  const reloj = el('p', 'cuenta-atras__reloj');
+  reloj.setAttribute('role', 'timer');
+  const pie = el('p', 'cuenta-atras__pie');
+  const unidades = (['días', 'horas', 'min', 'seg'] as const).map((nombre) => {
+    const numero = el('span', 'cuenta-atras__numero', '--');
+    reloj.append(el('span', 'cuenta-atras__unidad', numero, el('span', 'cuenta-atras__nombre', nombre)));
+    return numero;
+  });
+  caja.append(reloj, pie);
+  const base = ahoraVerificado();
+  const t0 = performance.now();
+  const pintar = (): boolean => {
+    if (base === null) {
+      pie.textContent = 'Conéctate a internet para ver cuánto falta.';
+      return false;
+    }
+    const falta = Math.max(0, s.hastaMs - (base + performance.now() - t0));
+    const seg = Math.floor(falta / 1000);
+    const partes = [Math.floor(seg / 86400), Math.floor((seg % 86400) / 3600), Math.floor((seg % 3600) / 60), seg % 60];
+    partes.forEach((n, i) => (unidades[i]!.textContent = String(n).padStart(2, '0')));
+    if (falta === 0) {
+      caja.dataset.listo = '';
+      pie.textContent = s.listo;
+      return false;
+    }
+    pie.textContent = '12 de diciembre · 12:12 a. m.';
+    return true;
+  };
+  if (pintar()) {
+    const intervalo = setInterval(() => {
+      if (!caja.isConnected && performance.now() - t0 > 2000) {
+        clearInterval(intervalo);
+        return;
+      }
+      if (!pintar()) clearInterval(intervalo);
+    }, 1000);
+  }
+  return [rotulo(s.rotulo), caja];
+}
+
 // ── Canción de medianoche ─────────────────────────────────────────────
 
 /** Id de un video de YouTube a partir de su enlace (watch?v=, youtu.be/ o /embed/). */
@@ -449,7 +495,7 @@ export function estrella(s: De<'estrella'>, dia: number): HTMLElement[] {
   const revelado = el(
     'div',
     'cupon-cifra__revelado',
-    el('p', 'cupon-cifra__linea', `La cifra n.º ${s.cifra.posicion} del código del día 24 es`),
+    el('p', 'cupon-cifra__linea', 'Una de las cifras del código del día 24 es'),
     cifra,
     el('p', 'cupon-cifra__nota', lista ? 'Guárdala bien: es la única que te da la estrella.' : 'Tu cifra se está imprimiendo. Vuelve pronto.'),
   );

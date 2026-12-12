@@ -1,13 +1,14 @@
 /**
  * Regalos secretos que no son secuencias de viñetas (los abre plana.ts con el
  * evento `regalo-secreto`):
- *   · Abrazo: mantener apretado «Daniela» en la mancheta siete segundos.
+ *   · Abrazo: mantener apretado «Daniela» en la mancheta y soltarlo justo en el 7
+ *     (el contador sigue hasta 100).
  *   · Estrella fugaz: tras un rato con la plana a la vista, una estrella cruza
  *     el cielo; hay que atraparla antes de que se vaya.
  * La luna de medianoche y la cápsula de los siete meses dependen de la hora
  * verificada y viven en plana.ts.
  */
-import { ABRAZO_MS, ESTRELLA_FUGAZ_CADA_MS, type IdRegaloCarta } from '../data/secretos';
+import { ABRAZO_MS, ABRAZO_TOPE, ESTRELLA_FUGAZ_CADA_MS, type IdRegaloCarta } from '../data/secretos';
 import { tieneHito } from '../lib/progreso';
 import { movimientoReducido } from './imprenta';
 import { sonar } from './sonido';
@@ -75,23 +76,38 @@ function zonasDelNombre(): SVGRectElement[] {
   return zonas;
 }
 
-/** Abrazo: mantener apretado «Daniela» siete segundos; el corazón cuenta los segundos. */
+/**
+ * Abrazo: mantener apretado «Daniela»; el corazón cuenta los segundos y sigue
+ * subiendo hasta ABRAZO_TOPE, pero el regalo solo se abre al soltar justo en el 7.
+ */
 function iniciarAbrazo(): void {
   const zonas = zonasDelNombre();
   if (!zonas.length) return;
+  const objetivo = Math.round(ABRAZO_MS / 1000);
   let inicio: { x: number; y: number; id: number } | null = null;
   let temporizadores: ReturnType<typeof setTimeout>[] = [];
   let indicador: HTMLElement | null = null;
+  let cuenta = 0;
 
   const limpiar = (): void => {
     for (const t of temporizadores) clearTimeout(t);
     temporizadores = [];
     inicio = null;
+    cuenta = 0;
     const quitar = indicador;
     indicador = null;
     if (!quitar) return;
     if (movimientoReducido() || typeof quitar.animate !== 'function') quitar.remove();
     else void quitar.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' }).finished.then(() => quitar.remove());
+  };
+
+  const alSoltar = (e: PointerEvent): void => {
+    if (!inicio || e.pointerId !== inicio.id) return;
+    const justo = cuenta === objetivo;
+    limpiar();
+    if (!justo) return;
+    sonar('campana');
+    regalar('abrazo');
   };
 
   const alApretar = (e: PointerEvent): void => {
@@ -105,28 +121,22 @@ function iniciarAbrazo(): void {
         indicador.className = 'abrazo';
         indicador.style.left = `${x}px`;
         indicador.style.top = `${y}px`;
-        const cuenta = document.createElement('span');
-        cuenta.className = 'abrazo__cuenta';
-        cuenta.textContent = '1';
-        indicador.append(corazonSvg(), cuenta);
+        const numero = document.createElement('span');
+        numero.className = 'abrazo__cuenta';
+        indicador.append(corazonSvg(), numero);
         document.body.append(indicador);
-        if (!movimientoReducido()) {
-          indicador.animate([{ scale: '0.5' }, { scale: '1.6' }], { duration: ABRAZO_MS - ABRAZO_VISIBLE_MS, easing: 'linear', fill: 'forwards' });
-        }
-        for (let s = 2; s <= Math.round(ABRAZO_MS / 1000); s++) {
-          temporizadores.push(
-            setTimeout(() => {
-              cuenta.textContent = String(s);
-              sonar('clavija');
-            }, (s - 1) * 1000 - ABRAZO_VISIBLE_MS),
-          );
+        const marcar = (n: number): void => {
+          cuenta = n;
+          numero.textContent = String(n);
+          // El corazón crece con la cuenta; pasado el 7 sigue creciendo despacio.
+          indicador?.style.setProperty('scale', String(Math.min(2.4, 0.6 + Math.min(n, objetivo) * 0.14 + Math.max(0, n - objetivo) * 0.006)));
+          if (n > 1) sonar('clavija');
+        };
+        marcar(1);
+        for (let n = 2; n <= ABRAZO_TOPE; n++) {
+          temporizadores.push(setTimeout(() => marcar(n), (n - 1) * 1000));
         }
       }, ABRAZO_VISIBLE_MS),
-      setTimeout(() => {
-        limpiar();
-        sonar('campana');
-        regalar('abrazo');
-      }, ABRAZO_MS),
     );
   };
   for (const zona of zonas) {
@@ -135,7 +145,8 @@ function iniciarAbrazo(): void {
     zona.addEventListener('pointermove', (e) => {
       if (inicio && e.pointerId === inicio.id && Math.hypot(e.clientX - inicio.x, e.clientY - inicio.y) > MOVIMIENTO_MAXIMO) limpiar();
     });
-    for (const fin of ['pointerup', 'pointercancel', 'pointerleave'] as const) zona.addEventListener(fin, limpiar);
+    zona.addEventListener('pointerup', alSoltar);
+    for (const fin of ['pointercancel', 'pointerleave'] as const) zona.addEventListener(fin, limpiar);
   }
 }
 

@@ -78,6 +78,7 @@ export type Sorpresa =
   | { tipo: 'criptico'; acertijo: string; criptico: PistaCriptica }
   // Solo en los regalos secretos (src/data/regalos-secretos.ts):
   | { tipo: 'deseos'; mios: string[]; pedir: number }
+  | { tipo: 'cuenta'; rotulo: string; hastaMs: number; listo: string }
   | { tipo: 'nana'; mensaje: string; youtube: string }
   | {
       tipo: 'estrella';
@@ -85,7 +86,7 @@ export type Sorpresa =
       constelacion: string;
       coordenadas: string;
       /** Una cifra del código del día 24: siempre la misma. */
-      cifra: { posicion: number; valor: string };
+      cifra: { valor: string };
     }
   | { tipo: 'pregunta'; pregunta: string; telefono?: string };
 

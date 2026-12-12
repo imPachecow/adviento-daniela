@@ -7,6 +7,7 @@
  * El número `dia` es interno (CARTA_REGALO en src/data/secretos.ts); no lo cambies.
  */
 import type { Carta } from './cartas';
+import { CARTAS_NUEVAS_DESDE_MS } from './secretos';
 
 export const REGALOS_SECRETOS: Carta[] = [
   {
@@ -35,12 +36,16 @@ Pediste un deseo a las once y once. Yo tengo once, y todos son contigo. Enciende
   },
   {
     dia: 42,
-    titulo: 'Un abrazo de siete segundos',
+    titulo: 'Me pulsaste 7 segundos',
     texto: `
-Me abrazaste siete segundos, uno por cada mes. A cambio te regalo algo que el calendario no tenía: desde ahora, todos los días tienen carta.
-
-Los días que solo traían una canción, un cupón o un rasca y gana ahora también traen una carta. Algunas todavía se están escribiendo; cuando una esté lista, la verás al volver a abrir su día.
+Amorcitow, presionaste 7 segundos, y no sé si adivinaste o qué, pero eran 7 segundos, uno por cada mes. A cambio de encontrar este easter egg, desde ahora todos los días del calendario tienen carta, pero para leerlas debes jugar de nuevo la ruleta cada día y esperar a que sea 12 de diciembre a las 12:12 a. m.
 `,
+    sorpresa: {
+      tipo: 'cuenta',
+      rotulo: 'Las cartas nuevas se abren en',
+      hastaMs: CARTAS_NUEVAS_DESDE_MS,
+      listo: '¡Ya puedes leerlas! Abre cualquier día y vuelve a jugar la ruleta.',
+    },
   },
   {
     dia: 43,
@@ -51,22 +56,22 @@ Si estás leyendo esto, ya pasó la medianoche y deberías estar dormida. Antes 
     sorpresa: {
       tipo: 'nana',
       mensaje: 'Duérmete, mi vida. Mañana te espera otra viñeta.',
-      youtube: 'https://www.youtube.com/watch?v=nLtqhfHhcAA',
+      youtube: 'https://www.youtube.com/watch?v=E5wN3voc1us',
     },
   },
   {
     dia: 44,
     titulo: 'Una estrella con tu nombre',
     texto: `
-Atrapaste una estrella fugaz, y como casi nadie lo logra, desde hoy es tuya. Y como las estrellas guían, esta trae una pista para la última viñeta.
+Daniela, atrapaste esta estrellita y ahora es tuya, y como las estrellas guían, esta te trae una ayudita para el código del día 24.
 `,
     sorpresa: {
       tipo: 'estrella',
       nombre: 'Daniela',
       constelacion: 'Constelación del Calendario',
       coordenadas: 'Ascensión recta 05 h 29 min · Declinación +29°',
-      // ✎ La cifra que regala la estrella: su posición en el código del día 24 (1 = la primera) y su valor.
-      cifra: { posicion: 1, valor: '✎' },
+      // La cifra que regala la estrella (una sola, siempre la misma).
+      cifra: { valor: '9' },
     },
   },
 ];

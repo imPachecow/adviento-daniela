@@ -67,6 +67,19 @@ export function ultimaHoraVerificada(): number | null {
   return leerGuardado();
 }
 
+let relojVigente: Reloj | null = null;
+
+/** La plana registra aquí su reloj tras cada sincronización. */
+export function fijarRelojVigente(reloj: Reloj): void {
+  relojVigente = reloj;
+}
+
+/** Instante actual verificado (avanza en vivo), o la última hora verificada guardada, o null. */
+export function ahoraVerificado(): number | null {
+  if (relojVigente?.verificado) return relojVigente.ahoraMs();
+  return leerGuardado();
+}
+
 function leerGuardado(): number | null {
   try {
     const bruto = globalThis.localStorage?.getItem(CLAVE_HORA);

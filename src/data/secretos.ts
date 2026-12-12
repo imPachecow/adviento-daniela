@@ -51,8 +51,17 @@ export const REGALOS: readonly Regalo[] = [
   { id: 'deseo', secuencia: [11, 11], carta: CARTA_REGALO.deseo },
 ];
 
+/**
+ * Cartas nuevas del abrazo: se pueden leer desde este instante (12 de diciembre,
+ * 12:12 a. m. de Bogotá = 05:12 UTC), y cada una pide volver a ganar la ruleta de su día.
+ */
+export const CARTAS_NUEVAS_DESDE_MS = Date.UTC(2026, 11, 12, 5, 12);
+
 /** Abrazo: mantener apretado el título de la plana este tiempo (siete segundos, siete meses). */
 export const ABRAZO_MS = 7000;
+
+/** El contador del abrazo sigue subiendo mientras no se suelte, hasta este número; solo vale soltar en el 7. */
+export const ABRAZO_TOPE = 100;
 
 /** Estrella fugaz: cruza el cielo tras este tiempo con la plana a la vista (y vuelve a cruzar cada tanto). */
 export const ESTRELLA_FUGAZ_CADA_MS = 120_000;
@@ -110,9 +119,9 @@ export const HITOS: readonly InfoHito[] = [
   },
   {
     id: 'abrazo',
-    nombre: 'Un abrazo de siete segundos',
-    premio: 'Desde ahora, todos los días del calendario tienen carta.',
-    pista: 'Abraza tu nombre en la cabecera: no lo sueltes en siete segundos.',
+    nombre: 'Me pulsaste 7 segundos',
+    premio: 'Desde ahora, todos los días del calendario tienen carta (desde el 12 de diciembre a las 12:12 a. m.).',
+    pista: 'Abraza tu nombre en la cabecera y suéltalo en el número justo.',
   },
   {
     id: 'medianoche',

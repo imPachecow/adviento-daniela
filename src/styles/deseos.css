@@ -687,6 +687,67 @@ html[data-capsula="si"] .fechario__capsula {
   -webkit-touch-callout: none;
 }
 
+/* ── Cuenta atrás (regalo del abrazo) ────────────────────────── */
+.cuenta-atras {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e-3);
+  align-self: stretch;
+  max-width: 30rem;
+  padding: var(--e-4);
+  background: var(--azul-noche);
+  border: var(--trazo-grueso) solid var(--tinta);
+  color: var(--papel-claro);
+  text-align: center;
+}
+
+.cuenta-atras__reloj {
+  display: flex;
+  gap: var(--e-2);
+}
+
+.cuenta-atras__unidad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 3.6rem;
+  padding: var(--e-2) var(--e-1);
+  background: var(--papel-claro);
+  border: var(--trazo-medio) solid var(--tinta);
+  color: var(--tinta);
+}
+
+.cuenta-atras__numero {
+  font-family: var(--f-rotulo);
+  font-size: clamp(1.8rem, 1.4rem + 2vw, 2.6rem);
+  line-height: 1;
+  text-shadow: 0.05em 0.045em 0 var(--rojo);
+  font-variant-numeric: tabular-nums;
+}
+
+.cuenta-atras__nombre {
+  font-family: var(--f-versal);
+  font-size: var(--t-1);
+  letter-spacing: 0.04em;
+}
+
+.cuenta-atras__pie {
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  letter-spacing: 0.03em;
+}
+
+.cuenta-atras[data-listo] {
+  background: var(--amarillo);
+  color: var(--tinta);
+}
+
+.cuenta-atras[data-listo] .cuenta-atras__pie {
+  font-family: var(--f-mano);
+  font-size: var(--t-3);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .deseos-faroles__farol,
   .capsula-icono,

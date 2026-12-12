@@ -8,7 +8,7 @@ import { estadoSorpresa, marcarSorpresa } from '../lib/progreso';
 import { movimientoReducido } from './imprenta';
 import { sonar } from './sonido';
 import { montarCriptico } from './criptico';
-import { deseos, estrella, nana } from './regalos';
+import { cuenta, deseos, estrella, nana } from './regalos';
 import { blindarCopia, letraMenuda, parrafoBlindado } from './blindaje-ia';
 
 type De<T extends SorpresaLista['tipo']> = Extract<SorpresaLista, { tipo: T }>;
@@ -439,6 +439,8 @@ export function pintarSorpresa(s: SorpresaLista, dia: number): HTMLElement {
         return pregunta(s, dia);
       case 'deseos':
         return deseos(s, dia);
+      case 'cuenta':
+        return cuenta(s);
       case 'nana':
         return nana(s);
       case 'estrella':

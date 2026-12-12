@@ -711,6 +711,7 @@ function sorpresa(ctx: Ctx, s: SorpresaLista, dia: number): Bloque[] {
       return [rotulo(ctx, 'Un acertijo'), espacio(22), enCaja(s.acertijo)];
     // Los regalos secretos no se guardan como imagen (carta.ts oculta el botón).
     case 'deseos':
+    case 'cuenta':
     case 'nana':
     case 'estrella':
       return [rotulo(ctx, 'Un regalo secreto')];

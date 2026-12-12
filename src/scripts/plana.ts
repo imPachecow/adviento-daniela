@@ -15,11 +15,12 @@ import {
   diaDisponible,
   faltaParaDia,
   fechaEnBogota,
+  fijarRelojVigente,
   sincronizarReloj,
   type Reloj,
 } from '../lib/tiempo';
 import { serieParaAdelantar, type Serie } from '../lib/adelanto';
-import { leerProgreso, marcarHito, tieneHito } from '../lib/progreso';
+import { leerProgreso, marcarHito, marcarSorpresa, tieneHito } from '../lib/progreso';
 import { DIAS_RETENIDOS } from '../data/retenidos';
 import {
   CARTA_REGALO,
@@ -386,6 +387,7 @@ async function arrancar(): Promise<void> {
           ...(dev?.simularMs !== undefined ? { simularMs: dev.simularMs } : {}),
         }));
       reloj = nuevo;
+      fijarRelojVigente(nuevo);
       ultimaSync = performance.now();
       programarMedianoche();
       pintarTodo();
@@ -602,6 +604,20 @@ async function arrancar(): Promise<void> {
     luna.hidden = hora !== HORA_MEDIANOCHE;
   }
   setInterval(pintarLuna, 20_000);
+
+  // Carta nueva (secreto del abrazo): la carta pide volver a ganar la ruleta de su día.
+  document.addEventListener('jugar-carta-nueva', (e) => {
+    const dia = (e as CustomEvent<number>).detail;
+    const boton = botones.get(dia);
+    if (!boton || retos.abierto) return;
+    void retos.abrir(dia, boton, {
+      alGanar: (d, desde) => {
+        marcarSorpresa(d, { nueva: true });
+        sonar('campana');
+        setTimeout(() => lector.abrir(d, desde), movimientoReducido() ? 0 : 220);
+      },
+    });
+  });
 
   // La cápsula del tiempo vive en la cabecera: su icono abre el modal.
   $<HTMLButtonElement>('[data-capsula-abrir]').addEventListener('click', () => {

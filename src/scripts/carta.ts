@@ -4,7 +4,9 @@
  * como una viñeta a toda plana.
  */
 import { abrir as abrirSellada, type CartaLista } from '../lib/cifrado';
-import { leerProgreso, tieneHito } from '../lib/progreso';
+import { estadoSorpresa, leerProgreso, tieneHito } from '../lib/progreso';
+import { ahoraVerificado } from '../lib/tiempo';
+import { CARTAS_NUEVAS_DESDE_MS } from '../data/secretos';
 import { movimientoReducido, tomarAperturaTrasImprimir } from './imprenta';
 import { pintarSorpresa } from './sorpresas';
 import { vigilarAcertijo, type VigilanciaAcertijo } from './guardia-acertijo';
@@ -180,6 +182,44 @@ export function crearLectorCartas(dialogo: HTMLDialogElement, alCerrar: (dia: nu
     restablecerTextoEntintado();
   }
 
+  /**
+   * Carta nueva del abrazo: antes del 12 de diciembre a las 12:12 a. m. dice cuándo
+   * se abre; después pide volver a ganar la ruleta del día; ganada, se lee (o, si
+   * todavía no está escrita, dice que se está escribiendo).
+   */
+  function pintarNueva(carta: CartaLista): void {
+    const parrafo = (texto: string, clase = ''): HTMLParagraphElement => {
+      const p = document.createElement('p');
+      p.textContent = texto;
+      if (clase) p.className = clase;
+      return p;
+    };
+    nueva.append(parrafo('Carta nueva', 'carta__nueva-rotulo'));
+    const ahora = ahoraVerificado();
+    if (ahora === null || ahora < CARTAS_NUEVAS_DESDE_MS) {
+      nueva.append(parrafo('Esta carta se abre el 12 de diciembre a las 12:12 a. m. Ese día, vuelve a jugar la ruleta para leerla.', 'carta__nueva-pendiente'));
+      return;
+    }
+    if (carta.nueva === 'pendiente') {
+      nueva.append(parrafo('Esta carta se está escribiendo. Muy pronto podrás leerla aquí.', 'carta__nueva-pendiente'));
+      return;
+    }
+    if (!estadoSorpresa(carta.dia).nueva) {
+      nueva.append(parrafo('Para leerla, vuelve a jugar la ruleta de este día y gana el reto.', 'carta__nueva-pendiente'));
+      const jugar = document.createElement('button');
+      jugar.type = 'button';
+      jugar.className = 'boton boton--cartela';
+      jugar.textContent = '¡Jugar la ruleta!';
+      jugar.addEventListener('click', () => {
+        const dia = carta.dia;
+        void cerrar().then(() => document.dispatchEvent(new CustomEvent('jugar-carta-nueva', { detail: dia })));
+      });
+      nueva.append(jugar);
+      return;
+    }
+    for (const texto of carta.nueva ?? []) nueva.append(parrafo(texto));
+  }
+
   function pintar(carta: CartaLista, desde: HTMLElement | null): void {
     titulo.textContent = carta.titulo;
     saludo.textContent = carta.saludo;
@@ -194,19 +234,7 @@ export function crearLectorCartas(dialogo: HTMLDialogElement, alCerrar: (dia: nu
     const conNueva = carta.nueva !== undefined && tieneHito('abrazo');
     nueva.hidden = !conNueva;
     nueva.replaceChildren();
-    if (conNueva) {
-      const rotulo = document.createElement('p');
-      rotulo.className = 'carta__nueva-rotulo';
-      rotulo.textContent = 'Carta nueva';
-      nueva.append(rotulo);
-      const lineas = carta.nueva === 'pendiente' ? ['Esta carta se está escribiendo. Muy pronto podrás leerla aquí.'] : (carta.nueva ?? []);
-      for (const texto of lineas) {
-        const p = document.createElement('p');
-        p.textContent = texto;
-        if (carta.nueva === 'pendiente') p.className = 'carta__nueva-pendiente';
-        nueva.append(p);
-      }
-    }
+    if (conNueva) pintarNueva(carta);
     sorpresa.hidden = !carta.sorpresa;
     sorpresa.replaceChildren(...(carta.sorpresa ? [pintarSorpresa(carta.sorpresa, carta.dia)] : []));
     // Un acertijo no se guarda como imagen (sería una captura); un regalo secreto, tampoco.

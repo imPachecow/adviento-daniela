@@ -174,6 +174,7 @@ function sorpresaImpresa(s: SorpresaLista, dia: number): HTMLElement {
         return [rotulo('Una pregunta para los dos'), el('p', 'pregunta__texto', s.pregunta)];
       // Los regalos secretos no entran en el anuario (solo los días abiertos).
       case 'deseos':
+      case 'cuenta':
       case 'nana':
       case 'estrella':
         return [rotulo('Un regalo secreto')];

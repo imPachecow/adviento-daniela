@@ -21,8 +21,10 @@ export interface EstadoSorpresa {
   canjeado?: string;
   /** El rasca y gana ya se destapó. */
   rascado?: true;
-  /** El críptico ya se descifró. */
+  /** El críptico ya se resolvió. */
   descifrado?: true;
+  /** La carta nueva del día (secreto del abrazo) ya se ganó jugando la ruleta. */
+  nueva?: true;
 }
 
 /** Clave del progreso en localStorage (también la lee el script del <head> de Plana.astro). */
@@ -78,6 +80,7 @@ export function validarProgreso(bruto: unknown): Progreso {
       if (typeof e.canjeado === 'string') estado.canjeado = e.canjeado;
       if (e.rascado === true) estado.rascado = true;
       if (e.descifrado === true) estado.descifrado = true;
+      if (e.nueva === true) estado.nueva = true;
       if (Object.keys(estado).length > 0) p.sorpresas[k] = estado;
     }
   }
@@ -210,6 +213,7 @@ function fusionarSorpresa(a: EstadoSorpresa, b: EstadoSorpresa): EstadoSorpresa 
   }
   if (a.rascado || b.rascado) estado.rascado = true;
   if (a.descifrado || b.descifrado) estado.descifrado = true;
+  if (a.nueva || b.nueva) estado.nueva = true;
   return estado;
 }
 
