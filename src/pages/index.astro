@@ -13,6 +13,9 @@ import DialogoCarta from '../components/DialogoCarta.astro';
 import DialogoSellado from '../components/DialogoSellado.astro';
 import CartasSelladas from '../components/CartasSelladas.astro';
 import Anuario from '../components/Anuario.astro';
+import Evolucion from '../components/Evolucion.astro';
+import Secretos from '../components/Secretos.astro';
+import Capsula from '../components/Capsula.astro';
 ---
 <Plana
   titulo="Calendario de Adviento para Daniela"
@@ -35,6 +38,9 @@ import Anuario from '../components/Anuario.astro';
   <Novedades />
   <CartasSelladas />
   <Anuario />
+  <Evolucion />
+  <Secretos />
+  <Capsula />
   <script>
     import { iniciarAcceso } from '../scripts/acceso';
     import { iniciarBloqueo } from '../scripts/bloqueo';
@@ -44,6 +50,7 @@ import Anuario from '../components/Anuario.astro';
     import { iniciarNovedades } from '../scripts/novedades';
     import { iniciarSonidoBoton } from '../scripts/sonido-boton';
     import { iniciarAnuario } from '../scripts/anuario';
+    import { iniciarHuevos } from '../scripts/huevos';
     import { restaurarDesdeEnlace, pedirAlmacenPersistente, enlazarGuardadoRespaldo } from '../scripts/respaldo';
     iniciarAcceso();
     // Después de la clave: así, al abrirse, devuelve la plana al estado que la clave le dejó.
@@ -57,5 +64,6 @@ import Anuario from '../components/Anuario.astro';
     iniciarNovedades();
     iniciarSonidoBoton();
     iniciarAnuario();
+    iniciarHuevos();
   </script>
 </Plana>

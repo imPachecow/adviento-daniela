@@ -31,6 +31,9 @@ Thumbs.db
 .impeccable/build/
 .impeccable/shots/
 .impeccable/config.local.json
+# Guía privada de los secretos (el repositorio es público)
+SECRETOS.md
+
 # Claude Code: ajustes locales
 .claude/
 .impeccable/hook.cache.json

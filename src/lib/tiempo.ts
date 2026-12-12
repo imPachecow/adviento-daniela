@@ -62,6 +62,11 @@ export function faltaParaDia(dia: number, ahoraMs: number | null): number | null
 
 // ---------- almacenamiento ----------
 
+/** La hora verificada más reciente que se guardó (ms epoch), o null. Nunca sale del reloj del dispositivo. */
+export function ultimaHoraVerificada(): number | null {
+  return leerGuardado();
+}
+
 function leerGuardado(): number | null {
   try {
     const bruto = globalThis.localStorage?.getItem(CLAVE_HORA);

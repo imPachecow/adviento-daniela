@@ -1,0 +1,46 @@
+---
+/**
+ * La cápsula del tiempo (src/scripts/capsula.ts): se abre desde su icono en la
+ * cabecera. Para sellarla hay que descifrar su críptico; después ella deja su
+ * correo y la carta le llega ese día (la programa el autor desde su correo).
+ */
+import { CAPSULA } from '../data/secretos';
+
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const [anio, mes, dia] = CAPSULA.abre.split('-').map(Number);
+const fecha = `${dia} de ${MESES[(mes ?? 1) - 1]} de ${anio}`;
+---
+<dialog class="capsula-modal" data-capsula aria-labelledby="capsula-titulo">
+  <span class="capsula-modal__marco" aria-hidden="true"></span>
+  <div class="capsula-modal__hoja">
+    <header class="capsula-modal__cabecera">
+      <p class="sorpresa__rotulo">Cápsula del tiempo</p>
+      <h2 class="capsula-modal__titulo" id="capsula-titulo" tabindex="-1">Una carta para cuando cumplamos un año</h2>
+      <p class="capsula-modal__fecha">Se abre el {fecha}</p>
+    </header>
+    <svg class="capsula-modal__dibujo" viewBox="0 0 160 90" aria-hidden="true" focusable="false">
+      <rect class="capsula-icono__cuerpo" x="14" y="20" width="132" height="50" rx="25" />
+      <path class="capsula-icono__mitad" d="M80 20 H121 A25 25 0 0 1 121 70 H80 Z" />
+      <path class="capsula-icono__junta" d="M80 16 V74" />
+      <circle class="capsula-icono__reloj" cx="48" cy="45" r="13" />
+      <path class="capsula-icono__agujas" d="M48 37 V45 L54 49" />
+    </svg>
+    <p class="capsula-modal__texto" data-capsula-paso="cripto">
+      Esta carta no se lee hoy: se guarda. Para sellarla, descifra el críptico. Cuando lo hagas, déjame tu correo y la carta te llegará ese día.
+    </p>
+    <div class="capsula-modal__cripto" data-capsula-cripto></div>
+    <form class="capsula-modal__envio" data-capsula-envio hidden>
+      <label class="capsula-modal__etiqueta" for="capsula-correo">Tu correo</label>
+      <input class="capsula-modal__campo" id="capsula-correo" type="email" required autocomplete="email" inputmode="email" placeholder="tu@correo.com" />
+      <button type="submit" class="boton boton--cartela">Enviar carta</button>
+      <p class="capsula-modal__aviso" data-capsula-aviso role="status"></p>
+    </form>
+    <div class="capsula-modal__sellada" data-capsula-sellada hidden>
+      <p class="capsula-modal__sello">Sellada</p>
+      <p class="capsula-modal__texto">La carta ya está en camino. Te llegará al correo el {fecha}.</p>
+    </div>
+    <div class="capsula-modal__pie">
+      <button type="button" class="boton boton--cartela" data-capsula-cerrar>Cerrar</button>
+    </div>
+  </div>
+</dialog>

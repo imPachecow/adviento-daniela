@@ -4,9 +4,10 @@
  * llega al sitio publicado.
  *
  *   ?hoy=2026-12-09        mediodía de ese día en Bogotá, como hora verificada
+ *   &hora=00:20            con ?hoy=, esa hora de Bogotá en vez del mediodía
  *   &leidas=1-7,10         días tratados como leídos en esta sesión (sin escribir en localStorage)
  *   &abrir=9               abre el reto de ese día al cargar
- *   &reto=matematicas|cultura|memoria|atrapar|deslizante|parejas|puntos
+ *   &reto=matematicas|cultura|memoria|criptico|deslizante|parejas|puntos
  *   &empezar=1             salta la ruleta (giro instantáneo) y la antesala
  *   &adelantar=9           como pulsar «¡Adelantarlo!» en esa viñeta (pide &hoy=)
  *   &carta=3               abre esa carta
@@ -14,6 +15,8 @@
  *   &cartela=12            muestra la cartela de esa viñeta en boceto
  *   &singuardia=1          no activa la guardia anti-trampas
  *   &reloj=ninguna|memoria sin hora de red (ninguna referencia, o la fecha recordada)
+ *   &evolucion=1           la plana ya evolucionada, solo en esta sesión (lo lee el <head> de Plana.astro)
+ *   &evolucionar=1         reproduce la evolución al cargar (y la guarda, como el gesto real)
  */
 import type { AvisoForzado, TipoForzado } from './reto';
 
@@ -29,9 +32,10 @@ export interface OpcionesDesarrollo {
   aviso?: AvisoForzado;
   sinGuardia: boolean;
   reloj?: 'ninguna' | 'memoria';
+  evolucionar?: true;
 }
 
-const RETOS: readonly TipoForzado[] = ['matematicas', 'cultura', 'memoria', 'atrapar', 'deslizante', 'parejas', 'puntos'];
+const RETOS: readonly TipoForzado[] = ['matematicas', 'cultura', 'memoria', 'criptico', 'deslizante', 'parejas', 'puntos'];
 const AVISOS: readonly AvisoForzado[] = ['fallo', 'tiempo', 'trampa'];
 
 function dia(valor: string | null): number | undefined {
@@ -60,8 +64,11 @@ export function leerOpcionesDesarrollo(busqueda: string): OpcionesDesarrollo {
 
   const hoy = /^(\d{4})-(\d{2})-(\d{2})$/.exec(p.get('hoy') ?? '');
   if (hoy) {
-    // Mediodía en Bogotá (UTC−5) = 17:00 UTC.
-    opciones.simularMs = Date.UTC(Number(hoy[1]), Number(hoy[2]) - 1, Number(hoy[3]), 17, 0, 0);
+    // Mediodía en Bogotá (UTC−5) = 17:00 UTC, salvo que &hora= diga otra.
+    const hora = /^(\d{1,2}):(\d{2})$/.exec(p.get('hora') ?? '');
+    const h = hora ? Number(hora[1]) : 12;
+    const min = hora ? Number(hora[2]) : 0;
+    opciones.simularMs = Date.UTC(Number(hoy[1]), Number(hoy[2]) - 1, Number(hoy[3]), h + 5, min, 0);
   }
 
   const abrir = dia(p.get('abrir'));
@@ -80,5 +87,6 @@ export function leerOpcionesDesarrollo(busqueda: string): OpcionesDesarrollo {
 
   const reloj = p.get('reloj');
   if (reloj === 'ninguna' || reloj === 'memoria') opciones.reloj = reloj;
+  if (p.get('evolucionar') === '1') opciones.evolucionar = true;
   return opciones;
 }

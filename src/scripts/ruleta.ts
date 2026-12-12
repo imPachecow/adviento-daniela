@@ -8,7 +8,7 @@ import { sonar } from './sonido';
 const SVG = 'http://www.w3.org/2000/svg';
 const RADIO = 100;
 const DURACION_MS = 3800;
-const ORDEN: readonly TipoReto[] = ['matematicas', 'cultura', 'memoria', 'atrapar', 'deslizante', 'parejas', 'puntos'];
+const ORDEN: readonly TipoReto[] = ['matematicas', 'cultura', 'memoria', 'criptico', 'deslizante', 'parejas', 'puntos'];
 /** Grados de cada gajo: la rueda se reparte entre todos los tipos de reto. */
 const GAJO = 360 / ORDEN.length;
 
@@ -16,7 +16,7 @@ const ROTULOS: Record<TipoReto, string> = {
   matematicas: 'Cuentas',
   cultura: 'Cultura',
   memoria: 'Memoria',
-  atrapar: 'Estrellas',
+  criptico: 'Críptico',
   deslizante: 'La tira',
   parejas: 'Parejas',
   puntos: 'Puntos',
@@ -26,7 +26,7 @@ const ROTULOS_SELLO: Record<TipoReto, string> = {
   matematicas: 'Matemáticas',
   cultura: 'Cultura general',
   memoria: 'Memoria de viñetas',
-  atrapar: 'Lluvia de estrellas',
+  criptico: 'Críptico del día',
   deslizante: 'La tira desordenada',
   parejas: 'Parejas',
   puntos: 'Une los puntos',
@@ -39,7 +39,7 @@ const PLANCHA: Record<TipoReto, string> = {
   matematicas: 'var(--amarillo)',
   cultura: 'var(--naranja)',
   memoria: 'var(--cian)',
-  atrapar: 'var(--rojo)',
+  criptico: 'var(--rojo)',
   deslizante: 'var(--verde)',
   parejas: 'var(--azul-noche)',
   puntos: `url(#${TRAMA_PUNTOS})`,
@@ -144,15 +144,17 @@ function simboloMemoria(g: SVGGElement): void {
   }
 }
 
-function simboloAtrapar(g: SVGGElement): void {
-  const p = el('polygon', {
-    points: '0,-16 4,-5 16,-4 6,4 9,16 0,9 -9,16 -6,4 -16,-4 -4,-5',
-    fill: 'var(--amarillo)',
-    stroke: 'var(--tinta)',
-    'stroke-width': '2',
-    'stroke-linejoin': 'round',
-  });
-  g.appendChild(p);
+function simboloCriptico(g: SVGGElement): void {
+  // Tres casillas de crucigrama (la del medio, con su letra) y la enumeración debajo.
+  for (const x of [-14, -4.5, 5]) {
+    g.appendChild(el('rect', { x: String(x), y: '-12', width: '9', height: '10', fill: x === -4.5 ? 'var(--amarillo)' : 'var(--papel-claro)', stroke: 'var(--tinta)', 'stroke-width': '1.6' }));
+  }
+  const letra = el('text', { x: '0', y: '-3.5', 'text-anchor': 'middle', 'font-family': 'var(--f-rotulo)', 'font-size': '8', fill: 'var(--tinta)' });
+  letra.textContent = 'A';
+  g.appendChild(letra);
+  const enumeracion = el('text', { x: '0', y: '10', 'text-anchor': 'middle', 'font-family': 'var(--f-versal)', 'font-size': '10', fill: 'var(--tinta)' });
+  enumeracion.textContent = '(3)';
+  g.appendChild(enumeracion);
 }
 
 function simboloDeslizante(g: SVGGElement): void {
@@ -198,7 +200,7 @@ const SIMBOLO: Record<TipoReto, (g: SVGGElement) => void> = {
   matematicas: simboloMatematicas,
   cultura: simboloCultura,
   memoria: simboloMemoria,
-  atrapar: simboloAtrapar,
+  criptico: simboloCriptico,
   deslizante: simboloDeslizante,
   parejas: simboloParejas,
   puntos: simboloPuntos,

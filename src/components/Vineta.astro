@@ -23,9 +23,13 @@ interface Props {
   escena: string | null;
   paleta: Paleta;
   tramos: Tramos;
+  /** Lo que se rotula en el numeral, si no es el número del día (el día oculto lleva «?»). */
+  rotulo?: string;
+  /** El día oculto de la edición extraordinaria. */
+  oculto?: boolean;
 }
 
-const { dia, svg, escena, paleta, tramos } = Astro.props;
+const { dia, svg, escena, paleta, tramos, rotulo = String(dia), oculto = false } = Astro.props;
 
 const ORDEN: readonly IdPlancha[] = ['y', 'r', 'c', 'k'];
 const planchas = ORDEN.flatMap((p) => {
@@ -49,12 +53,15 @@ const panorama = conIdColor(escena, `ge-${dia}`);
 const ANCHO_NUMERAL = [
   0.38, 0.525, 0.577, 0.568, 0.583, 0.562, 0.528, 0.638, 0.583, 0.96, 0.76, 0.905,
   0.957, 0.948, 0.963, 0.942, 0.908, 1.018, 0.963, 1.105, 0.905, 1.05, 1.102, 1.093,
+  // Edición extraordinaria (25–31, estimados) y el oculto («?»).
+  1.108, 1.087, 1.053, 1.108, 1.087, 1.145, 0.94, 0.55,
 ];
 
 const lapiz = ((dia * 5) % 6) + 1;
 const pulso = (dia % 4) + 1;
 const estilo = `${variablesGarabato(paleta)}--pulso:url(#pulso-${pulso});--num:${ANCHO_NUMERAL[dia - 1] ?? 1};`;
-const esDomingo = dia === 6 || dia === 13 || dia === 20;
+const esDomingo = dia === 6 || dia === 13 || dia === 20 || dia === 27;
+const nombre = oculto ? 'Día oculto' : `Día ${dia}`;
 ---
 <li class="celda" style={`--sp-d:${tramos.d};--sp-t:${tramos.t};--sp-m:${tramos.m};`}>
   <button
@@ -63,8 +70,9 @@ const esDomingo = dia === 6 || dia === 13 || dia === 20;
     id={`vineta-${dia}`}
     data-dia={dia}
     data-domingo={esDomingo ? '' : undefined}
+    data-oculto={oculto ? '' : undefined}
     data-estado="boceto"
-    aria-label={`Día ${dia}, en boceto`}
+    aria-label={`${nombre}, en boceto`}
     style={estilo}
   >
     <span class="vineta__lamina" aria-hidden="true" data-escena={panorama ? '' : undefined}>
@@ -90,9 +98,9 @@ const esDomingo = dia === 6 || dia === 13 || dia === 20;
       )}
       <span class="vineta__estallido">
         <svg viewBox="16 3 152 150" focusable="false"><use href="#estallido" /></svg>
-        <span class="vineta__numeral vineta__numeral--hoy">{dia}</span>
+        <span class="vineta__numeral vineta__numeral--hoy">{rotulo}</span>
       </span>
-      <span class="vineta__numeral vineta__numeral--plana">{dia}</span>
+      <span class="vineta__numeral vineta__numeral--plana">{rotulo}</span>
       <span class="vineta__bocadillo">
         <svg viewBox="160 10 220 140" focusable="false">
           <use href="#bocadillo" />
@@ -102,6 +110,14 @@ const esDomingo = dia === 6 || dia === 13 || dia === 20;
       {esDomingo && (
         <span class="vineta__domingo-esquina" aria-hidden="true">
           <span class="vineta__domingo">DOMINGO</span>
+        </span>
+      )}
+      {oculto && (
+        <span class="vineta__oculto" aria-hidden="true">
+          <svg class="vineta__oculto-cielo" viewBox="0 0 100 60" preserveAspectRatio="none" focusable="false">
+            <path d="M46 20l1.2 3 3 .3-2.3 2 .7 3-2.6-1.6-2.6 1.6.7-3-2.3-2 3-.3zM70 9l.9 2.2 2.3.2-1.8 1.5.6 2.3-2-1.2-2 1.2.6-2.3-1.8-1.5 2.3-.2zM86 32l.8 1.9 2 .2-1.5 1.3.5 2-1.8-1.1-1.8 1.1.5-2-1.5-1.3 2-.2zM34 40l.6 1.5 1.6.1-1.2 1 .4 1.6-1.4-.8-1.4.8.4-1.6-1.2-1 1.6-.1z" />
+          </svg>
+          <span class="vineta__oculto-cinta">Día oculto</span>
         </span>
       )}
       {dia === 24 && (

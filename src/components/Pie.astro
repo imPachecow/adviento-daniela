@@ -1,44 +1,58 @@
 ---
-/** Pie de plana: una línea de rótulo entre filetes. */
+/**
+ * Pie de plana: la contraportada. Avisos de la casa en columnas entre
+ * filetes y, abajo, el pie de imprenta. Cada botón va en .pie__acciones
+ * porque respaldo.ts mete el botón del QR justo después de «Guardar».
+ */
 ---
 <footer class="pie">
-  <p class="pie__linea">24 cartas · una por día · o antes, si te la ganas</p>
-  <section class="respaldo respaldo--cartela" aria-labelledby="respaldo-titulo">
-    <p id="respaldo-titulo" class="respaldo__texto">
-      ¿Cambias de celular o vas a borrar el navegador? Guarda tu progreso.
-    </p>
-    <button type="button" id="respaldo-guardar" class="boton boton--cartela boton--chico">
-      Guardar mi progreso
-    </button>
-    <p id="respaldo-aviso" class="respaldo__aviso" role="status" aria-live="polite" hidden></p>
-    <div id="respaldo-enlace" class="respaldo__enlace" hidden>
-      <input type="text" id="respaldo-input" class="respaldo__input" readonly aria-label="Enlace de respaldo" />
-    </div>
-    <p id="respaldo-nota" class="respaldo__nota" hidden>
-      Abre ese enlace en tu otro celular o computador para recuperar tus cartas.
-    </p>
-  </section>
-  <section class="respaldo respaldo--cartela recordatorio--cartela" aria-labelledby="recordatorio-titulo">
-    <p id="recordatorio-titulo" class="recordatorio__texto">
-      Te aviso cada mañana a las 8:00 en tu calendario.
-    </p>
-    <button type="button" id="recordatorio-ics" class="boton boton--cartela boton--chico">
-      Recordármelo cada día
-    </button>
-  </section>
-  <section class="respaldo respaldo--cartela anuario--cartela" aria-labelledby="anuario-pie-titulo">
-    <p id="anuario-pie-titulo" class="anuario__pie-texto">
-      Junta en un cuadernillo las cartas que ya abriste, para guardarlas o imprimirlas.
-    </p>
-    <button
-      type="button"
-      id="anuario-abrir"
-      class="boton boton--cartela boton--chico"
-      data-anuario-abrir
-      disabled
-      aria-disabled="true"
-    >
-      Todavía no tienes cartas abiertas; cuando abras alguna, podrás imprimir tu anuario.
-    </button>
-  </section>
+  <h2 class="pie__rotulo"><span class="pie__bandera">Avisos de la casa</span></h2>
+  <div class="pie__avisos">
+    <section class="pie__aviso" aria-labelledby="respaldo-titulo">
+      <h3 id="respaldo-titulo" class="pie__titulo">¿Cambias de celular?</h3>
+      <p class="pie__texto">Guarda tus cartas en un enlace y recupéralas donde quieras.</p>
+      <div class="pie__acciones">
+        <button type="button" id="respaldo-guardar" class="boton boton--cartela boton--chico">
+          Guardar mi progreso
+        </button>
+      </div>
+      <p id="respaldo-aviso" class="respaldo__aviso" role="status" aria-live="polite" hidden></p>
+      <div id="respaldo-enlace" class="respaldo__enlace" hidden>
+        <input type="text" id="respaldo-input" class="respaldo__input" readonly aria-label="Enlace de respaldo" />
+      </div>
+      <p id="respaldo-nota" class="respaldo__nota" hidden>
+        Abre ese enlace en tu otro celular o computador para recuperar tus cartas.
+      </p>
+    </section>
+    <section class="pie__aviso" aria-labelledby="recordatorio-titulo">
+      <h3 id="recordatorio-titulo" class="pie__titulo">Cada mañana, a las 8</h3>
+      <p class="pie__texto">Un aviso en tu calendario para que no se te pase ninguna carta.</p>
+      <div class="pie__acciones">
+        <button type="button" id="recordatorio-ics" class="boton boton--cartela boton--chico">
+          Recordármelo cada día
+        </button>
+      </div>
+    </section>
+    <section class="pie__aviso" aria-labelledby="anuario-pie-titulo">
+      <h3 id="anuario-pie-titulo" class="pie__titulo">Tu anuario</h3>
+      <p class="pie__texto">Las cartas que ya abriste, juntas en un cuadernillo para guardar o imprimir.</p>
+      <div class="pie__acciones">
+        <button
+          type="button"
+          id="anuario-abrir"
+          class="boton boton--cartela boton--chico"
+          data-anuario-abrir
+          disabled
+          aria-disabled="true"
+        >
+          Todavía no tienes cartas abiertas; cuando abras alguna, podrás imprimir tu anuario.
+        </button>
+      </div>
+    </section>
+  </div>
+  <div class="pie__imprenta">
+    <p class="pie__linea pie__linea--adviento">24 cartas&nbsp;· una por día&nbsp;· o antes, si te la ganas</p>
+    <p class="pie__linea pie__linea--extraordinaria">24 cartas&nbsp;· 7 en edición extraordinaria&nbsp;· y una que no sale en ningún calendario</p>
+    <p class="pie__colofon">Impreso con amor en Bogotá&nbsp;· diciembre de 2026&nbsp;· tiraje: un solo ejemplar</p>
+  </div>
 </footer>

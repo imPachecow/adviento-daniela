@@ -19,8 +19,20 @@ import {
   type Reloj,
 } from '../lib/tiempo';
 import { serieParaAdelantar, type Serie } from '../lib/adelanto';
-import { leerProgreso } from '../lib/progreso';
+import { leerProgreso, marcarHito, tieneHito } from '../lib/progreso';
 import { DIAS_RETENIDOS } from '../data/retenidos';
+import {
+  CARTA_REGALO,
+  DIAS_SUPLEMENTO,
+  DIA_OCULTO,
+  FECHA_SIETE_MESES,
+  HORA_MEDIANOCHE,
+  REGALOS,
+  RESUMEN_EVOLUCION,
+  type IdRegalo,
+  type IdRegaloCarta,
+} from '../data/secretos';
+import { crearDetector, patronLiteral, patronPorResumen } from '../lib/secuencias';
 import { DIA_SELLADO } from '../lib/clave24';
 import { registrarApertura } from '../lib/logros';
 import { cuantoFalta, cuentaLeidas, fechaLarga } from './formato';
@@ -61,8 +73,23 @@ async function arrancar(): Promise<void> {
   const atajo = $<HTMLAnchorElement>('[data-atajo-hoy]');
   const atajoDia = $<HTMLElement>('[data-atajo-dia]');
   const tiras = $<HTMLElement>('[data-tiras]');
+  const tirasSuplemento = $<HTMLElement>('[data-tiras-suplemento]');
   const botones = new Map<number, HTMLButtonElement>();
-  tiras.querySelectorAll<HTMLButtonElement>('button.vineta').forEach((b) => botones.set(Number(b.dataset.dia), b));
+  for (const lista of [tiras, tirasSuplemento]) {
+    lista.querySelectorAll<HTMLButtonElement>('button.vineta').forEach((b) => botones.set(Number(b.dataset.dia), b));
+  }
+  // Edición extraordinaria (src/data/secretos.ts): se ven tras la evolución, pero todavía se están dibujando.
+  const secretos = new Set([...DIAS_SUPLEMENTO, DIA_OCULTO]);
+  const DIBUJANDOSE = 'Edición extraordinaria: esta viñeta todavía se está dibujando.';
+  const DIBUJANDOSE_PLAZO = 'Vuelve pronto: diciembre no termina el 24.';
+  const OCULTA = 'Esta viñeta no sale en ningún calendario.';
+  const OCULTA_PLAZO = 'Todavía se está dibujando. Nadie sabe cuándo se abrirá.';
+  // Secuencias secretas de viñetas: la evolución (por resumen) y los regalos secretos.
+  const detector = crearDetector<'evolucion' | IdRegalo>([
+    patronPorResumen('evolucion', 3, RESUMEN_EVOLUCION),
+    ...REGALOS.map((r) => patronLiteral(r.id, r.secuencia)),
+  ]);
+  if (tieneHito('evolucion')) document.documentElement.dataset.evolucion = 'si';
   // Días retenidos (src/data/retenidos.ts): se ven normales, pero no se abren ni se adelantan.
   const retenidos = new Set(DIAS_RETENIDOS);
   const RETENIDA = 'Esta viñeta todavía se está dibujando. Muy pronto se podrá abrir.';
@@ -234,6 +261,8 @@ async function arrancar(): Promise<void> {
   }
 
   function etiqueta(dia: number, estado: Estado): string {
+    if (dia === DIA_OCULTO) return estado === 'leida' ? 'Día oculto: carta leída' : 'Día oculto, todavía se está dibujando';
+    if (secretos.has(dia) && estado !== 'leida') return `Día ${dia}, edición extraordinaria: todavía se está dibujando`;
     switch (estado) {
       case 'leida':
         return `Día ${dia}: carta leída`;
@@ -275,7 +304,7 @@ async function arrancar(): Promise<void> {
   }
 
   function pintarCabecera(): void {
-    cuentaEl.textContent = cuentaLeidas(leidas().size, DIAS_CALENDARIO);
+    cuentaEl.textContent = cuentaLeidas([...leidas()].filter((d) => d <= DIAS_CALENDARIO).length, DIAS_CALENDARIO);
     const hoy = reloj?.hoy() ?? null;
     const modo = !reloj ? 'comprobando' : reloj.verificado ? 'verificado' : reloj.fuente === 'memoria' ? 'memoria' : 'ninguna';
     fechario.dataset.reloj = modo;
@@ -321,6 +350,7 @@ async function arrancar(): Promise<void> {
     pintarPlana();
     pintarCabecera();
     pintarAtajo();
+    pintarLuna();
   }
 
   // ── Hora ─────────────────────────────────────────────────────
@@ -444,6 +474,11 @@ async function arrancar(): Promise<void> {
       sellado.abrir(boton);
       return;
     }
+    if (secretos.has(dia)) {
+      const oculto = dia === DIA_OCULTO;
+      cartela.mostrar(boton, { principal: oculto ? OCULTA : DIBUJANDOSE, plazo: oculto ? OCULTA_PLAZO : DIBUJANDOSE_PLAZO });
+      return;
+    }
     if (estado === 'boceto') {
       explicarBoceto(boton, dia, porTeclado);
       return;
@@ -501,10 +536,117 @@ async function arrancar(): Promise<void> {
     medida = requestAnimationFrame(pintarAtajo);
   });
 
-  tiras.addEventListener('click', (e) => {
-    const boton = (e.target as Element).closest<HTMLButtonElement>('button.vineta');
-    if (boton) void pulsar(boton, e.detail === 0);
+  let evolucionando = false;
+
+  /** La plana evoluciona: cinemática, y la edición extraordinaria queda a la vista para siempre. */
+  async function evolucionar(): Promise<void> {
+    if (evolucionando) return;
+    evolucionando = true;
+    cartela.ocultar();
+    let nuevo = false;
+    try {
+      const { reproducirEvolucion } = await import('./evolucion');
+      const despertadas = [5, 2, 9].flatMap((d) => botones.get(d) ?? []);
+      await reproducirEvolucion({
+        despertadas,
+        suplemento: $<HTMLElement>('[data-suplemento]'),
+        nuevas: [...DIAS_SUPLEMENTO, DIA_OCULTO].flatMap((d) => botones.get(d) ?? []),
+        alRevelar: () => {
+          nuevo = marcarHito('evolucion');
+          document.documentElement.dataset.evolucion = 'si';
+          pintarTodo();
+        },
+      });
+      if (nuevo) (await import('./secretos')).anunciar('evolucion');
+    } finally {
+      evolucionando = false;
+    }
+  }
+
+  /** Un regalo secreto: se guarda, se anuncia y se abre su carta como si fuera la de un día. */
+  async function abrirRegalo(id: IdRegaloCarta, desde: HTMLElement, anunciarlo = true): Promise<void> {
+    const carta = CARTA_REGALO[id];
+    if (!carta || document.querySelector('dialog[open]')) return;
+    cartela.ocultar();
+    const nuevo = marcarHito(id);
+    const { anunciar, ocultarAviso } = await import('./secretos');
+    const { lanzarCorazones } = await import('./confeti');
+    if (anunciarlo) {
+      anunciar(id, nuevo ? '¡Encontraste un regalo secreto!' : 'Tu regalo secreto');
+      lanzarCorazones();
+    }
+    setTimeout(
+      () => {
+        ocultarAviso();
+        if (!document.querySelector('dialog[open]')) lector.abrir(carta, desde);
+      },
+      anunciarlo && !movimientoReducido() ? 1700 : 0,
+    );
+  }
+
+  // Los regalos que no salen de una secuencia llegan por evento: el abrazo y la
+  // estrella fugaz (scripts/huevos.ts) y el álbum, que reabre los ya encontrados.
+  document.addEventListener('regalo-secreto', (e) => {
+    const { id, desdeAlbum } = (e as CustomEvent<{ id: IdRegalo; desdeAlbum?: boolean }>).detail;
+    if (desdeAlbum && !tieneHito(id)) return;
+    if (id === 'siete-meses') void import('./capsula').then(({ abrirCapsula }) => abrirCapsula());
+    else void abrirRegalo(id, tiras, !desdeAlbum);
   });
+
+  // Medianoche: entre las 00:00 y las 00:59 de Bogotá (hora verificada) sale una luna en la línea de fecha.
+  const luna = $<HTMLButtonElement>('[data-luna]');
+  luna.addEventListener('click', () => void abrirRegalo('medianoche', luna));
+  function pintarLuna(): void {
+    const ms = reloj?.verificado ? reloj.ahoraMs() : null;
+    const hora = ms === null || ms === undefined ? -1 : new Date(ms - DESFASE_BOGOTA_MS).getUTCHours();
+    luna.hidden = hora !== HORA_MEDIANOCHE;
+  }
+  setInterval(pintarLuna, 20_000);
+
+  // La cápsula del tiempo vive en la cabecera: su icono abre el modal.
+  $<HTMLButtonElement>('[data-capsula-abrir]').addEventListener('click', () => {
+    void import('./capsula').then(({ abrirCapsula }) => abrirCapsula());
+  });
+
+  /** Siete meses: desde ese día (hora verificada) sale la cápsula en la cabecera y se anuncia una vez. */
+  function regaloDeFecha(): void {
+    if (tieneHito('siete-meses')) {
+      document.documentElement.dataset.capsula = 'si';
+      return;
+    }
+    const hoy = reloj?.verificado ? reloj.hoy() : null;
+    if (!hoy) return;
+    const { anio, mes, dia } = FECHA_SIETE_MESES;
+    const llego = hoy.anio !== anio ? hoy.anio > anio : hoy.mes !== mes ? hoy.mes > mes : hoy.dia >= dia;
+    if (!llego) return;
+    marcarHito('siete-meses');
+    document.documentElement.dataset.capsula = 'si';
+    const intentar = (): void => {
+      if (document.querySelector('dialog[open]')) setTimeout(intentar, 2000);
+      else void import('./secretos').then(({ anunciar }) => anunciar('siete-meses', '¡Encontraste un regalo secreto!'));
+    };
+    setTimeout(intentar, 1500);
+  }
+
+  function alTocarVineta(e: MouseEvent): void {
+    const boton = (e.target as Element).closest<HTMLButtonElement>('button.vineta');
+    if (!boton) return;
+    if (evolucionando) return;
+    const completado = detector.tocar(Number(boton.dataset.dia), performance.now());
+    if (completado === 'evolucion') {
+      void evolucionar();
+      return;
+    }
+    // Algunos regalos pasan por viñetas que solo existen tras la evolución.
+    const regalo = REGALOS.find((r) => r.id === completado);
+    if (regalo && (!regalo.conEvolucion || document.documentElement.dataset.evolucion === 'si')) {
+      void abrirRegalo(regalo.id, boton);
+      return;
+    }
+    void pulsar(boton, e.detail === 0);
+  }
+  tiras.addEventListener('click', alTocarVineta);
+  tirasSuplemento.addEventListener('click', alTocarVineta);
 
   // El código del sorteo se pide en cuanto la mano se acerca a una viñeta jugable.
   let precargado = false;
@@ -552,14 +694,18 @@ async function arrancar(): Promise<void> {
     (globalThis as Record<string, unknown>).__pasarMedianoche = () => {
       avanzarUnDiaDesarrollo();
     };
+    (globalThis as Record<string, unknown>).__evolucionar = () => evolucionar();
   }
 
   // ── Arranque ─────────────────────────────────────────────────
   pintarTodo();
   await sincronizar();
   entintadoVivo = true;
+  regaloDeFecha();
 
-  if (dev?.carta) {
+  if (dev?.evolucionar) {
+    void evolucionar();
+  } else if (dev?.carta) {
     const boton = botones.get(dev.carta);
     if (boton) lector.abrir(dev.carta, boton);
   } else if (dev?.abrir || dev?.aviso) {

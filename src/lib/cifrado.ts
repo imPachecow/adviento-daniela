@@ -23,6 +23,8 @@ export interface CartaLista {
   firma: string;
   posdata?: string;
   sorpresa?: SorpresaLista;
+  /** Carta nueva del secreto del abrazo: sus párrafos, o 'pendiente' mientras se escribe. */
+  nueva?: string[] | 'pendiente';
 }
 
 const SAL = 0x5ca1ab1e;

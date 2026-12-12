@@ -1,0 +1,241 @@
+/*
+ * Regalos secretos (src/scripts/regalos.ts, huevos.ts y capsula.ts): los once
+ * deseos, la canción de medianoche, el certificado de estrella con su cupón, la
+ * cápsula del tiempo, la luna, el abrazo sobre «Daniela» y la estrella fugaz.
+ */
+
+/* ── Nana ────────────────────────────────────────────────────── */
+.nana {
+  align-self: stretch;
+  max-width: 30rem;
+  padding: var(--e-4) var(--e-4) var(--e-5);
+  background: var(--azul-noche);
+  border: var(--trazo-grueso) solid var(--tinta);
+  color: var(--papel-claro);
+  text-align: center;
+}
+
+.nana__cielo {
+  width: 100%;
+  overflow: visible;
+}
+
+.nana__luna {
+  fill: var(--amarillo);
+  stroke: var(--tinta);
+  stroke-width: 2;
+}
+
+.nana__estrella {
+  fill: var(--amarillo);
+}
+
+.nana[data-sonando] .nana__estrella {
+  animation: nana-brilla 1.4s ease-in-out infinite alternate;
+}
+
+.nana[data-sonando] .nana__estrella:nth-child(2n) {
+  animation-delay: 0.7s;
+}
+
+@keyframes nana-brilla {
+  from {
+    opacity: 0.25;
+  }
+}
+
+.nana__mensaje {
+  margin-top: var(--e-3);
+  font-size: var(--t-4);
+  line-height: 1.3;
+}
+
+/* ── Certificado de estrella ─────────────────────────────────── */
+.certificado {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e-2);
+  align-self: stretch;
+  max-width: 30rem;
+  padding: var(--e-5) var(--e-5) var(--e-4);
+  background: var(--papel-claro);
+  border: var(--trazo-grueso) double var(--tinta);
+  outline: var(--trazo-fino) solid var(--tinta);
+  outline-offset: -10px;
+  text-align: center;
+}
+
+.certificado__cabeza {
+  font-family: var(--f-versal);
+  font-size: var(--t-3);
+  letter-spacing: 0.08em;
+}
+
+.certificado__mapa {
+  width: min(12rem, 70%);
+  padding: var(--e-2);
+  background: var(--azul-noche);
+  overflow: visible;
+}
+
+.certificado__linea {
+  fill: none;
+  stroke: var(--boceto);
+  stroke-width: 1.2;
+  stroke-dasharray: 1;
+}
+
+.certificado__astro {
+  fill: var(--amarillo);
+}
+
+.certificado__texto {
+  font-size: var(--t-3);
+  line-height: 1.35;
+}
+
+.certificado__nombre {
+  font-family: var(--f-rotulo);
+  font-size: clamp(2.4rem, 1.8rem + 4vw, 3.5rem);
+  line-height: 1;
+  text-shadow:
+    0.05em 0.045em 0 var(--rojo),
+    -0.035em -0.03em 0 var(--cian);
+  transform: rotate(-3deg);
+}
+
+.certificado__coordenadas,
+.certificado__sello {
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  letter-spacing: 0.03em;
+  color: var(--tinta-suave);
+}
+
+.certificado__sello {
+  margin-top: var(--e-2);
+  padding: var(--e-1) var(--e-3);
+  border: 2px solid var(--rojo-tinta);
+  color: var(--rojo-tinta);
+  transform: rotate(-2deg);
+}
+
+/* ── La luna de medianoche (línea de fecha) ──────────────────── */
+.fechario__luna {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0.35rem;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  animation: luna-asoma 2.4s ease-in-out infinite alternate;
+}
+
+.fechario__luna[hidden] {
+  display: none;
+}
+
+.fechario__luna svg {
+  width: 100%;
+  height: 100%;
+  fill: var(--amarillo);
+  stroke: var(--tinta);
+  stroke-width: 1.6;
+}
+
+@keyframes luna-asoma {
+  from {
+    transform: rotate(-8deg) translateY(1px);
+  }
+  to {
+    transform: rotate(6deg) translateY(-2px);
+  }
+}
+
+/* ── Abrazo (mantener el título) ─────────────────────────────── */
+.cabecera__titulo {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.abrazo {
+  position: fixed;
+  z-index: 70;
+  width: 4.5rem;
+  height: 4.5rem;
+  margin: -2.25rem 0 0 -2.25rem;
+  pointer-events: none;
+}
+
+.abrazo svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--rojo);
+  stroke: var(--tinta);
+  stroke-width: 1.6;
+}
+
+.abrazo__cuenta {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-bottom: 0.4rem;
+  font-family: var(--f-rotulo);
+  font-size: 1.4rem;
+  color: var(--papel-claro);
+}
+
+/* ── Estrella fugaz ──────────────────────────────────────────── */
+.estrella-fugaz {
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  left: 0;
+  width: 7.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* Área de toque generosa: atraparla debe ser posible con el dedo. */
+.estrella-fugaz::before {
+  content: "";
+  position: absolute;
+  inset: -1.25rem -0.5rem -1.25rem -1.25rem;
+}
+
+.estrella-fugaz svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.estrella-fugaz__estela {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 2 5;
+}
+
+.estrella-fugaz__astro {
+  fill: var(--amarillo);
+  stroke: var(--tinta);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fechario__luna,
+  .nana[data-sonando] .nana__estrella {
+    animation: none;
+  }
+}

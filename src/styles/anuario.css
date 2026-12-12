@@ -1,24 +1,5 @@
 /* Anuario imprimible: vista previa en pantalla y cuadernillo al imprimir. */
 
-.anuario--cartela > .anuario__pie-texto::before {
-  content: "Tu anuario";
-  display: block;
-  margin-bottom: var(--e-2);
-  font-family: var(--f-versal);
-  font-size: var(--t-1);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--tinta-suave);
-}
-
-.anuario__pie-texto {
-  margin: 0 0 var(--e-2);
-  font-family: var(--f-mano);
-  font-size: var(--t-2);
-  line-height: 1.45;
-  color: var(--tinta);
-}
-
 /* ── Diálogo a pantalla completa: el propio diálogo se desplaza ── */
 .anuario {
   width: 100vw;

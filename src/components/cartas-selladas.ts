@@ -4,6 +4,8 @@
  */
 import { CARTAS, DESPEDIDA, FIRMA, MARCADOR, SALUDO, type Carta, type Sorpresa } from '../data/cartas';
 import { sellar, type CartaLista, type ClaseSpotify, type SorpresaLista } from '../lib/cifrado';
+import { REGALOS_SECRETOS } from '../data/regalos-secretos';
+import { validarPista } from '../lib/criptico';
 import { diasSinGarabato } from './garabatos';
 
 /** open.spotify.com/[intl-xx/][embed/]track|album|playlist|episode/<id>[?si=…] */
@@ -18,6 +20,11 @@ function sorpresaLista(s: Sorpresa, dia: number, avisos: string[]): SorpresaList
       avisos.push(`día ${dia}: el enlace de Spotify no es válido (usa Compartir → Copiar enlace, con forma https://open.spotify.com/track/…)`);
     }
     return undefined;
+  }
+  if (s.tipo === 'criptico') {
+    const errores = validarPista(s.criptico);
+    if (errores.length > 0) throw new Error(`[adviento] El críptico del día ${dia} no cuadra: ${errores.join('; ')}`);
+    return s;
   }
   if (s.tipo === 'lista') {
     const elementos = s.elementos.map((e) => e.trim()).filter((e) => e.length > 0);
@@ -58,12 +65,19 @@ function lista(c: Carta, avisos: string[]): CartaLista {
   if (posdata) carta.posdata = posdata;
   const sorpresa = c.sorpresa && sorpresaLista(c.sorpresa, c.dia, avisos);
   if (sorpresa) carta.sorpresa = sorpresa;
+  if (c.cartaNueva !== undefined) {
+    carta.nueva = c.cartaNueva.includes(MARCADOR) ? 'pendiente' : parrafos(c.cartaNueva);
+  }
   return carta;
 }
 
-/** ¿Algo propio de esta carta (título, texto, posdata, sorpresa o sus propios saludo/despedida/firma) sigue sin escribir? */
+/**
+ * ¿Algo propio de esta carta (título, texto, posdata, sorpresa o sus propios saludo/despedida/firma) sigue sin escribir?
+ * La carta nueva del abrazo no cuenta: se avisa aparte y puede esperar.
+ */
 function tieneMarcador(c: Carta): boolean {
-  const propios = [c.titulo, c.texto, c.posdata, c.saludo, c.despedida, c.firma, ...Object.values(c.sorpresa ?? {}).flat()];
+  const sorpresa = c.sorpresa ? JSON.stringify(c.sorpresa) : '';
+  const propios = [c.titulo, c.texto, c.posdata, c.saludo, c.despedida, c.firma, sorpresa];
   return propios.some((t) => typeof t === 'string' && t.includes(MARCADOR));
 }
 
@@ -83,6 +97,12 @@ export function cartasSelladas(): Record<string, string> {
     if (tieneMarcador(c)) pendientes.push(c.dia);
     bloques[String(c.dia)] = sellar(lista(c, avisos));
   }
+  // Los regalos secretos se sellan igual; su número es interno (src/data/secretos.ts).
+  const regalosPorEscribir: string[] = [];
+  for (const c of REGALOS_SECRETOS) {
+    bloques[String(c.dia)] = sellar(lista(c, avisos));
+    if (tieneMarcador(c)) regalosPorEscribir.push(`«${c.titulo}»`);
+  }
 
   if (!avisado) {
     avisado = true;
@@ -99,6 +119,13 @@ export function cartasSelladas(): Record<string, string> {
       console.warn(`[adviento] Falta escribir en cartas.ts: ${sinEscribir.join(', ')}.`);
     }
     for (const aviso of avisos) console.warn(`[adviento] Sorpresa sin publicar, ${aviso}.`);
+    const nuevasPendientes = CARTAS.filter((c) => c.cartaNueva?.includes(MARCADOR)).map((c) => c.dia);
+    if (nuevasPendientes.length > 0) {
+      console.warn(`[adviento] Cartas nuevas del abrazo por escribir: días ${nuevasPendientes.join(', ')}.`);
+    }
+    if (regalosPorEscribir.length > 0) {
+      console.warn(`[adviento] Regalos secretos con texto por escribir (${MARCADOR}): ${regalosPorEscribir.join(', ')}.`);
+    }
     const sinDibujo = diasSinGarabato();
     if (sinDibujo.length > 0) {
       console.warn(`[adviento] Viñetas sin garabato: días ${sinDibujo.join(', ')}.`);

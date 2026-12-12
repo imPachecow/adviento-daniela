@@ -7,6 +7,9 @@ import type { SorpresaLista } from '../lib/cifrado';
 import { estadoSorpresa, marcarSorpresa } from '../lib/progreso';
 import { movimientoReducido } from './imprenta';
 import { sonar } from './sonido';
+import { montarCriptico } from './criptico';
+import { deseos, estrella, nana } from './regalos';
+import { blindarCopia, letraMenuda, parrafoBlindado } from './blindaje-ia';
 
 type De<T extends SorpresaLista['tipo']> = Extract<SorpresaLista, { tipo: T }>;
 
@@ -364,6 +367,22 @@ function pista(s: De<'pista'>): HTMLElement[] {
   return [...partes, ayuda, acciones(pedir)];
 }
 
+/** Acertijo blindado con su críptico jugable debajo. */
+function criptico(s: De<'criptico'>, dia: number): HTMLElement[] {
+  return [
+    rotulo('Un acertijo'),
+    parrafoBlindado(s.acertijo, 'pista__acertijo'),
+    letraMenuda(),
+    rotulo('El críptico'),
+    el('p', 'criptico-entrada', 'La respuesta del acertijo quedó escrita en clave. Si eres capaz de descifrarla, es tuya.'),
+    montarCriptico(s.criptico, {
+      resuelta: Boolean(estadoSorpresa(dia).descifrado),
+      pie: 'Eso dice el críptico.',
+      alResolver: () => marcarSorpresa(dia, { descifrado: true }),
+    }),
+  ];
+}
+
 function claveBorradorPregunta(dia: number): string {
   const hoy = new Date().toLocaleDateString('es-CO');
   return `adviento:borrador-pregunta:${dia}:${hoy}`;
@@ -414,9 +433,19 @@ export function pintarSorpresa(s: SorpresaLista, dia: number): HTMLElement {
         return cita(s);
       case 'pista':
         return pista(s);
+      case 'criptico':
+        return criptico(s, dia);
       case 'pregunta':
         return pregunta(s, dia);
+      case 'deseos':
+        return deseos(s, dia);
+      case 'nana':
+        return nana(s);
+      case 'estrella':
+        return estrella(s, dia);
     }
   })();
-  return el('section', `sorpresa sorpresa--${s.tipo}`, ...(partes ?? []));
+  const seccion = el('section', `sorpresa sorpresa--${s.tipo}`, ...(partes ?? []));
+  if (s.tipo === 'criptico') blindarCopia(seccion);
+  return seccion;
 }

@@ -38,6 +38,17 @@ const dientesSvg = circulos.join('');
         <p class="album__insignia-cartela-como" data-album-insignia-cartela-como></p>
       </div>
     </section>
+    <!-- Secretos de imprenta: aparece con el primer secreto descubierto (src/scripts/secretos.ts). -->
+    <section class="album__insignias album__secretos" data-album-secretos hidden aria-labelledby="album-secretos-titulo">
+      <h3 class="album__insignias-titulo" id="album-secretos-titulo">Secretos de imprenta</h3>
+      <p class="album__secretos-cuenta" data-album-secretos-cuenta></p>
+      <ul class="album__insignias-lista" data-album-secretos-lista></ul>
+      <div class="album__insignia-cartela" data-album-secreto-cartela hidden role="status" aria-live="polite">
+        <p class="album__insignia-cartela-nombre" data-album-secreto-nombre></p>
+        <p class="album__insignia-cartela-como" data-album-secreto-texto></p>
+        <button type="button" class="boton boton--cartela boton--chico album__secreto-abrir" data-album-secreto-abrir hidden>Abrir el regalo</button>
+      </div>
+    </section>
     <footer class="album__pie">
       <button type="button" class="boton boton--cartela" data-album-cerrar>Cerrar</button>
     </footer>

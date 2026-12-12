@@ -2,6 +2,7 @@
  * Álbum de estampillas: cada día abierto deja una estampilla con su dibujo.
  */
 import { leerProgreso } from '../lib/progreso';
+import { HITOS, type IdHito } from '../data/secretos';
 import {
   CATALOGO_INSIGNIAS,
   calcularRacha,
@@ -21,6 +22,15 @@ const ESCALON = 30;
 const INSIGNIA_MS = 420;
 const LLAMAS_MAX = 7;
 const SVG_NS = 'http://www.w3.org/2000/svg';
+/** Tinta y glifo del sello de cada secreto en el álbum. */
+const SELLO_SECRETO: Record<IdHito, { plancha: 'cian' | 'amarillo' | 'rojo'; glifo: string; giro: number }> = {
+  evolucion: { plancha: 'rojo', glifo: '+7', giro: -5 },
+  deseo: { plancha: 'amarillo', glifo: '11:11', giro: 4 },
+  abrazo: { plancha: 'rojo', glifo: 'corazon', giro: -3 },
+  medianoche: { plancha: 'cian', glifo: 'luna', giro: 6 },
+  estrella: { plancha: 'amarillo', glifo: 'estrella', giro: -6 },
+  'siete-meses': { plancha: 'cian', glifo: '29·XII', giro: 3 },
+};
 
 const PLANCHA_INSIGNIA: Record<IdInsignia, 'cian' | 'amarillo' | 'rojo'> = {
   primera: 'amarillo',
@@ -205,6 +215,58 @@ function selloInsignia(id: IdInsignia, conseguida: boolean): SVGSVGElement {
   return svg;
 }
 
+function selloSecreto(id: IdHito, conseguido: boolean, nombre: string): SVGSVGElement {
+  const { plancha, glifo } = SELLO_SECRETO[id];
+  const svg = elSvg('svg', {
+    class: `album__insignia-svg${conseguido ? '' : ' album__insignia-svg--boceto'}`,
+    viewBox: '0 0 80 80',
+    'aria-hidden': 'true',
+  });
+  const defs = elSvg('defs');
+  const pathId = `album-secreto-aro-${id}`;
+  defs.appendChild(elSvg('path', { id: pathId, d: 'M 40,8 A 32,32 0 1,1 39.95,8', fill: 'none' }));
+  svg.appendChild(defs);
+  if (conseguido) {
+    svg.appendChild(elSvg('circle', { cx: '42', cy: '41', r: '19', class: `album__insignia-tinta album__insignia-tinta--${plancha}` }));
+  }
+  svg.append(
+    elSvg('circle', { cx: '40', cy: '40', r: '31', class: 'album__insignia-aro album__insignia-aro--fuera' }),
+    elSvg('circle', { cx: '40', cy: '40', r: '27', class: 'album__insignia-aro album__insignia-aro--dentro' }),
+  );
+  const aro = elSvg('text', { class: 'album__insignia-arotext' });
+  const camino = elSvg('textPath', { href: `#${pathId}`, startOffset: '50%', 'text-anchor': 'middle' });
+  camino.textContent = conseguido ? nombre.toLowerCase() : 'secreto';
+  aro.appendChild(camino);
+  svg.appendChild(aro);
+
+  const centro = elSvg('g', { class: 'album__secreto-glifo', transform: 'translate(40 40)' });
+  if (!conseguido) {
+    const t = elSvg('text', { 'text-anchor': 'middle', y: '8' });
+    t.textContent = '?';
+    centro.appendChild(t);
+  } else if (glifo === 'corazon') {
+    centro.appendChild(
+      elSvg('path', { d: 'M0,9 C-13,0 -10.5,-10.5 0,-4.2 C10.5,-10.5 13,0 0,9 Z', class: 'album__insignia-trazo album__insignia-relleno' }),
+    );
+  } else if (glifo === 'luna') {
+    centro.appendChild(elSvg('path', { d: 'M3,-11 A11,11 0 1 0 9,7 A9,9 0 1 1 3,-11 Z', class: 'album__insignia-trazo album__insignia-relleno' }));
+  } else if (glifo === 'estrella') {
+    centro.appendChild(
+      elSvg('path', {
+        d: 'M0,-11 L3.2,-3.4 L11,-3 L5,2.2 L6.8,10 L0,5.8 L-6.8,10 L-5,2.2 L-11,-3 L-3.2,-3.4 Z',
+        class: 'album__insignia-trazo album__insignia-relleno',
+      }),
+    );
+  } else {
+    const t = elSvg('text', { 'text-anchor': 'middle', y: glifo.length > 2 ? '5' : '7' });
+    if (glifo.length > 2) t.setAttribute('class', 'album__secreto-glifo--chico');
+    t.textContent = glifo;
+    centro.appendChild(t);
+  }
+  svg.appendChild(centro);
+  return svg;
+}
+
 function rotacion(dia: number): number {
   return ((dia * 5 + 1) % 5) - 2;
 }
@@ -267,6 +329,14 @@ export function iniciarAlbum(): void {
   const insigniaCartelaEl = cartelaInsignia;
   const insigniaCartelaNombreEl = cartelaNombre;
   const insigniaCartelaComoEl = cartelaComo;
+  const secretosEl = dialogo.querySelector<HTMLElement>('[data-album-secretos]');
+  const secretosCuentaEl = dialogo.querySelector<HTMLElement>('[data-album-secretos-cuenta]');
+  const secretosListaEl = dialogo.querySelector<HTMLElement>('[data-album-secretos-lista]');
+  const secretoCartelaEl = dialogo.querySelector<HTMLElement>('[data-album-secreto-cartela]');
+  const secretoNombreEl = dialogo.querySelector<HTMLElement>('[data-album-secreto-nombre]');
+  const secretoTextoEl = dialogo.querySelector<HTMLElement>('[data-album-secreto-texto]');
+  const secretoAbrirEl = dialogo.querySelector<HTMLButtonElement>('[data-album-secreto-abrir]');
+  let secretoActivo: IdHito | null = null;
 
   let botonAbrir: HTMLButtonElement | null = null;
   let origen: HTMLElement | null = null;
@@ -410,6 +480,69 @@ export function iniciarAlbum(): void {
     paso();
   }
 
+  function ocultarCartelaSecreto(): void {
+    secretoActivo = null;
+    if (secretoCartelaEl) secretoCartelaEl.hidden = true;
+    secretosListaEl?.querySelectorAll<HTMLButtonElement>('.album__insignia').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+  }
+
+  /** Sección «Secretos de imprenta»: solo existe a partir del primer secreto. */
+  function pintarSecretos(): void {
+    if (!secretosEl || !secretosListaEl || !secretosCuentaEl || !secretoCartelaEl || !secretoNombreEl || !secretoTextoEl) return;
+    const lista = secretosListaEl;
+    const cartelaSecreto = secretoCartelaEl;
+    const nombreSecreto = secretoNombreEl;
+    const textoSecreto = secretoTextoEl;
+    const hitos = new Set(leerProgreso().hitos);
+    const encontrados = HITOS.filter((h) => hitos.has(h.id)).length;
+    secretosEl.hidden = encontrados === 0;
+    lista.replaceChildren();
+    ocultarCartelaSecreto();
+    if (encontrados === 0) return;
+    secretosCuentaEl.textContent = `${encontrados} de ${HITOS.length} descubiertos`;
+    for (const info of HITOS) {
+      const conseguido = hitos.has(info.id);
+      const li = document.createElement('li');
+      li.className = 'album__insignia-item';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `album__insignia${conseguido ? '' : ' album__insignia--boceto'}`;
+      btn.dataset.secretoId = info.id;
+      btn.setAttribute('aria-pressed', 'false');
+      btn.setAttribute('aria-label', conseguido ? `${info.nombre}. Toca para recordarlo.` : 'Secreto sin descubrir. Toca para una pista.');
+      const sello = document.createElement('span');
+      sello.className = 'album__insignia-sello';
+      sello.style.setProperty('--giro-insignia', `${SELLO_SECRETO[info.id].giro}deg`);
+      sello.appendChild(selloSecreto(info.id, conseguido, info.nombre));
+      btn.appendChild(sello);
+      btn.addEventListener('click', () => {
+        if (secretoActivo === info.id) {
+          ocultarCartelaSecreto();
+          return;
+        }
+        secretoActivo = info.id;
+        lista.querySelectorAll<HTMLButtonElement>('.album__insignia').forEach((b) => {
+          b.setAttribute('aria-pressed', b.dataset.secretoId === info.id ? 'true' : 'false');
+        });
+        nombreSecreto.textContent = conseguido ? info.nombre : 'Sin descubrir';
+        textoSecreto.textContent = conseguido ? info.premio : info.pista;
+        if (secretoAbrirEl) {
+          // Un regalo ya encontrado se vuelve a abrir desde aquí (lo abre plana.ts).
+          secretoAbrirEl.hidden = !conseguido || info.id === 'evolucion';
+          secretoAbrirEl.textContent = info.id === 'siete-meses' ? 'Abrir la cápsula' : 'Abrir el regalo';
+          secretoAbrirEl.onclick = () => {
+            cerrarSinFoco = true;
+            cerrarAlbum();
+            document.dispatchEvent(new CustomEvent('regalo-secreto', { detail: { id: info.id, desdeAlbum: true } }));
+          };
+        }
+        cartelaSecreto.hidden = false;
+      });
+      li.appendChild(btn);
+      lista.appendChild(li);
+    }
+  }
+
   function crearHueco(dia: number): HTMLElement {
     const celda = document.createElement('div');
     celda.className = 'album__celda album__celda--hueco';
@@ -529,6 +662,7 @@ export function iniciarAlbum(): void {
     const estampillas = construirRejilla(reducido);
     pintarRacha();
     const insigniaBtns = pintarInsignias(n);
+    pintarSecretos();
     const porId = new Map(insigniaBtns.map((b) => [b.dataset.insigniaId as IdInsignia, b]));
     dlg.showModal();
     tituloEl.focus({ preventScroll: true });
@@ -539,6 +673,7 @@ export function iniciarAlbum(): void {
 
   dlg.addEventListener('close', () => {
     ocultarCartelaInsignia();
+    ocultarCartelaSecreto();
     grid.replaceChildren();
     const btn = cerrarSinFoco ? null : (origen ?? botonAbrir);
     cerrarSinFoco = false;

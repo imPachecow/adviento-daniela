@@ -1,11 +1,13 @@
 ---
 /** Las 24 viñetas en orden de lectura, compuestas en tiras de anchos variados. */
 import Vineta from './Vineta.astro';
-import { tramosDe } from './composicion';
+import { tramosDe, tramosSuplemento } from './composicion';
 import { garabatoDe } from './garabatos';
 import { paletaDe } from '../scripts/tintas';
+import { DIAS_SUPLEMENTO, DIA_OCULTO } from '../data/secretos';
 
 const dias = Array.from({ length: 24 }, (_, i) => i + 1);
+const suplemento = [...DIAS_SUPLEMENTO, DIA_OCULTO];
 ---
 <section class="tiras-zona" aria-labelledby="tiras-titulo">
   <h2 id="tiras-titulo" class="solo-lector">Las 24 viñetas de diciembre</h2>
@@ -23,6 +25,26 @@ const dias = Array.from({ length: 24 }, (_, i) => i + 1);
       );
     })}
   </ol>
+  <!-- Edición extraordinaria: solo se ve cuando la plana ya evolucionó (html[data-evolucion]). -->
+  <div class="suplemento" data-suplemento>
+    <h3 class="solo-lector" id="suplemento-titulo">Edición extraordinaria</h3>
+    <p class="suplemento__rotulo" aria-hidden="true">
+      <span class="suplemento__titular">Edición extraordinaria</span>
+      <span class="suplemento__bajada">del 25 al 31 de diciembre · y un día que no sale en ningún calendario</span>
+    </p>
+    <ol class="tiras tiras--suplemento" data-tiras-suplemento aria-labelledby="suplemento-titulo">
+      {suplemento.map((dia, i) => (
+        <Vineta
+          dia={dia}
+          svg={null}
+          escena={null}
+          paleta={paletaDe(dia)}
+          tramos={tramosSuplemento(i)}
+          {...(dia === DIA_OCULTO ? { rotulo: '?', oculto: true } : {})}
+        />
+      ))}
+    </ol>
+  </div>
   <div class="cartela" id="cartela-boceto" data-cartela hidden>
     <div class="cartela__texto" aria-live="polite">
       <p class="cartela__linea" data-cartela-principal></p>

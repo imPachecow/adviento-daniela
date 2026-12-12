@@ -69,7 +69,7 @@ En desarrollo, la URL acepta parámetros de consulta que fuerzan estados concret
 | `hoy` | `AAAA-MM-DD`, p. ej. `2026-12-09` | Fija la fecha de hoy (mediodía en Bogotá) como hora verificada. |
 | `leidas` | números o rangos separados por comas, p. ej. `1-7,10` | Marca esos días como leídos, solo en esta sesión. No escribe en `localStorage`. |
 | `abrir` | `1` a `24` | Abre el reto de ese día al cargar la página (salvo días retenidos; el 24 pide la contraseña). |
-| `reto` | `matematicas`, `cultura`, `memoria`, `atrapar`, `deslizante` | Fuerza el tipo de reto (en cada ronda de una serie). |
+| `reto` | `matematicas`, `cultura`, `memoria`, `criptico`, `deslizante`, `parejas`, `puntos` | Fuerza el tipo de reto (en cada ronda de una serie). |
 | `empezar` | `1` | Salta la ruleta (giro instantáneo) y la antesala. |
 | `adelantar` | `1` a `24` | Abre la serie de retos para adelantar ese día, como el botón «¡Adelantarlo!». Necesita `hoy`. El 24 no se adelanta: pide la contraseña. |
 | `acceso` | `1` | Muestra la pantalla de la clave (en desarrollo se salta si no está). |
@@ -107,13 +107,13 @@ Recarga la página después. El sitio no tiene botón de reinicio.
 
 ## Los retos
 
-Antes de cada intento, Daniela gira una ruleta de siete gajos (Cuentas, Cultura, Memoria, Estrellas, La tira, Parejas y Puntos). El reto se sortea primero y la rueda gira hasta caer en él (`src/scripts/ruleta.ts`); los siete tipos tienen la misma probabilidad. Las familias son:
+Antes de cada intento, Daniela gira una ruleta de siete gajos (Cuentas, Cultura, Memoria, Críptico, La tira, Parejas y Puntos). El reto se sortea primero y la rueda gira hasta caer en él (`src/scripts/ruleta.ts`); los siete tipos tienen la misma probabilidad. Las familias son:
 
 - **Matemáticas.** Ocho variantes de cálculo mental: suma, resta, multiplicación, división, porcentajes, secuencias, operaciones combinadas y número faltante. Las operaciones usan números de dos y tres cifras y opciones con los errores típicos (llevarse mal una cifra, ±1, ±10). El tiempo es de 12 segundos para multiplicación, 13 para suma, resta, división y número faltante, y 15 para porcentajes, secuencias y operaciones combinadas.
 - **Cultura general.** Preguntas de opción múltiple de un banco de 150 entradas en `src/data/trivia.ts`. Tiempo límite de 13 o 15 segundos según la longitud de la pregunta.
 - **Minijuegos en canvas.** Tres juegos, cada uno con su ficha en `src/lib/retos/juegos/`:
   - **Memoria de viñetas** (`memoria.ts`, 10 segundos): mira en qué orden se encienden las viñetas y repítelo. Los 10 segundos corren en la fase de respuesta, después de ver la secuencia.
-  - **Lluvia de estrellas** (`atrapar.ts`, 18 segundos): atrapa 8 estrellas con la cesta. Cada mancha de tinta que caiga dentro te quita una.
+  - **Críptico del día** (`criptico.ts`; pistas en `src/data/cripticos.ts`; widget en `src/scripts/criptico.ts` y `src/styles/criptico.css`; lógica en `src/lib/criptico.ts`): una pista de crucigrama críptico, como las de minicriptico. Cada frase tiene una definición (al principio o al final) y un juego de palabras: un relleno y un indicador que dice qué hacer con él (anagrama, palabra escondida, reverso, contenedor, selector, sustracción, charada, doble definición, homófono o miscelánea). La respuesta se escribe en casillas agrupadas según la enumeración, con el abecedario de la hoja o el teclado físico (letras con Ñ, Retroceso, Supr, flechas e Intro para comprobar); las tildes no cuentan, la Ñ sí. Es el único reto en DOM: hay que escribir y leer marcas, y el teclado de la hoja evita el del sistema en el iPhone; la guardia lo vigila igual. La pista sale de la fecha de Bogotá de la última hora verificada (sin ella, del día que se abre): el mismo día es la misma pista en cada intento y cambia a medianoche. La dificultad rota cada día (fácil, media y difícil, 180, 240 y 300 segundos). Se parte de 100 puntos y el puntaje sale al resolverla. Ayudas: Definición (−20, la marca en amarillo), Indicador (−15, en cian, y dice el tipo de juego), Relleno (−15, en trama roja), una vez cada una, y Letra (−10, hasta 3). Las ayudas gastadas se recuerdan ese día en `localStorage` (`adviento-daniela:criptico:AAAA-MM-DD`) y siguen a la vista en los reintentos. Al compilar se comprueba el banco: definición, indicador y relleno tienen que estar en la frase, la respuesta cuadrar con la enumeración, y anagramas, escondidas y reversos usar de verdad esas letras.
   - **La tira desordenada** (`deslizante.ts`, 40 segundos): desliza las viñetas hasta que la tira quede en orden, del 1 al 8.
 
 La ruleta es totalmente al azar: cada giro es independiente y cada gajo sale con probabilidad 1/7, así que el mismo tipo puede repetirse. Dentro de matemáticas no se repite la misma variante seguida, ni dentro de cultura el mismo tema. Si el reto falla, se agota el tiempo o se abandona, la carta sigue cerrada; se puede volver a girar cuantas veces haga falta.
@@ -197,9 +197,14 @@ Cada carta puede llevar una `sorpresa` además del texto (o en lugar de él). Lo
 - `rasca`: un mensaje que se raspa con el dedo.
 - `cita`: plan, cuándo y dónde, con botón al mapa.
 - `pista`: un acertijo con una ayuda opcional.
+- `criptico`: un acertijo con un críptico jugable debajo (una pista de crucigrama críptico, como las del «Críptico del día»); al resolverlo queda guardado.
 - `pregunta`: ella responde y te lo manda por WhatsApp.
 
 Si pones `telefono` en un cupón o una pregunta, ese número queda en el repositorio público. Sin él, WhatsApp se abre y ella elige tu chat.
+
+## Secretos
+
+La plana tiene contenido que no se anuncia en «¡Novedades!». Qué lo activa, qué desbloquea y cómo se prueba está en `SECRETOS.md`, una guía que vive solo en el computador del autor: está en `.gitignore` porque el repositorio es público. Sus datos y textos editables están en `src/data/secretos.ts`. Lo que desbloquean se guarda en el campo aditivo `hitos` del progreso y viaja en el enlace de respaldo.
 
 ## Clave de entrada
 
@@ -244,7 +249,7 @@ Si cambia el usuario de GitHub o el nombre del repositorio, actualiza estas dos 
 - `src/components/`: piezas de la interfaz: cabecera, viñetas, diálogos de carta y de reto, cartas selladas.
 - `src/lib/`: lógica sin interfaz: tiempo, progreso, guardia, cifrado y tipos.
 - `src/lib/retos/`: generación de retos (matemáticas, cultura, sorteo) y su pintura en canvas.
-- `src/lib/retos/juegos/`: los tres minijuegos (memoria, atrapar y puzle deslizante).
+- `src/lib/retos/juegos/`: los minijuegos (memoria, puzle deslizante, parejas, une los puntos y el críptico del día).
 - `src/scripts/`: código del navegador que une la interfaz con la lógica, incluido `desarrollo.ts`.
 - `src/styles/`: hojas de estilo (tokens, base, página, viñetas, reto y carta).
 - `public/`: archivos estáticos: icono (`favicon.svg`) y fuentes tipográficas.

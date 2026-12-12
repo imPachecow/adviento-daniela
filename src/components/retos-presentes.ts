@@ -2,11 +2,16 @@
  * Aviso de compilación: qué módulos de retos faltan todavía. Solo mira las
  * rutas (no carga los módulos). Sin ellos la plana funciona, pero ese reto
  * mostrará «No pude preparar el reto» al sortearse.
+ *
+ * También valida al compilar el banco del críptico: si una pista está mal
+ * escrita, `src/data/cripticos.ts` lanza un error que dice cuál y por qué.
  */
+import '../data/cripticos';
+
 const MODULOS = import.meta.glob([
   '../lib/retos/pregunta-lienzo.ts',
   '../lib/retos/juegos/memoria.ts',
-  '../lib/retos/juegos/atrapar.ts',
+  '../lib/retos/juegos/criptico.ts',
   '../lib/retos/juegos/deslizante.ts',
   '../lib/retos/juegos/parejas.ts',
   '../lib/retos/juegos/puntos.ts',
@@ -15,7 +20,7 @@ const MODULOS = import.meta.glob([
 const ESPERADOS = [
   '../lib/retos/pregunta-lienzo.ts',
   '../lib/retos/juegos/memoria.ts',
-  '../lib/retos/juegos/atrapar.ts',
+  '../lib/retos/juegos/criptico.ts',
   '../lib/retos/juegos/deslizante.ts',
   '../lib/retos/juegos/parejas.ts',
   '../lib/retos/juegos/puntos.ts',

@@ -477,6 +477,150 @@ async function dia24Sellado(t) {
   return 'candado visible; sin «¡Adelantarlo!»; tocar → contraseña; equivocada → «¡NOP!»; resumen correcto → impresa y carta abierta; ?abrir=24 y ?adelantar=24 piden contraseña';
 }
 
+/**
+ * La evolución secreta. El repositorio es público: la secuencia no se escribe aquí,
+ * se deduce del resumen que publica src/data/secretos.ts (como la prueba 9 con el 24).
+ */
+async function evolucionSecreta(t) {
+  const p = await t.pagina();
+  await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await sembrar(p, DEV, SIN_NOVEDADES);
+  await abrirPlana(p, `${DEV}?hoy=2026-12-11&singuardia=1&leidas=1-11`);
+  const visible = () => p.evaluate(() => getComputedStyle(document.querySelector('[data-suplemento]')).display !== 'none');
+  afirmar(!(await visible()), 'la edición extraordinaria se ve antes de evolucionar');
+
+  const secuencia = await p.evaluate(async () => {
+    const { RESUMEN_EVOLUCION } = await import('/adviento-daniela/src/data/secretos.ts');
+    const { resumenSecuencia } = await import('/adviento-daniela/src/lib/secuencias.ts');
+    for (let a = 1; a <= 24; a++)
+      for (let b = 1; b <= 24; b++)
+        for (let c = 1; c <= 24; c++) if (resumenSecuencia([a, b, c]) === RESUMEN_EVOLUCION) return [a, b, c];
+    return null;
+  });
+  afirmar(secuencia, 'ninguna secuencia de tres viñetas coincide con RESUMEN_EVOLUCION');
+
+  for (const [i, d] of secuencia.entries()) {
+    await clic(p, `#vineta-${d}`);
+    if (i === secuencia.length - 1) break;
+    await dormir(900);
+    // Una viñeta leída abre su carta: se cierra antes del siguiente toque.
+    await p.keyboard.press('Escape');
+    await esperar(p, () => !document.querySelector('dialog[open]'), `la carta del día ${d} no se cerró`);
+  }
+  await esperar(p, () => document.querySelector('[data-evolucion-dialogo]')?.open, 'la secuencia no abrió la evolución');
+  afirmar(!(await p.evaluate(() => document.querySelector('[data-carta]')?.open)), 'el último toque de la secuencia abrió su carta');
+  await esperar(
+    p,
+    () => document.documentElement.dataset.evolucion === 'si' && !document.querySelector('[data-evolucion-dialogo]')?.open,
+    'la evolución no terminó',
+    { ms: 20000 },
+  );
+  afirmar(await visible(), 'tras evolucionar no se ve la edición extraordinaria');
+  afirmar((await progresoGuardado(p))?.hitos?.includes('evolucion'), 'la evolución no quedó guardada en el progreso');
+
+  for (const [d, frase] of [
+    [25, 'se está dibujando'],
+    [32, 'ningún calendario'],
+  ]) {
+    const texto = await tocarYLeerCartela(p, d);
+    afirmar(texto.includes(frase), `al tocar el día ${d} la cartela no dice «${frase}»: «${texto.trim()}»`);
+    await dormir(600);
+    afirmar(!(await p.evaluate(() => document.querySelector('[data-reto]')?.open)), `tocar el día ${d} abrió un reto`);
+  }
+
+  // Al recargar, la plana ya nace evolucionada (el script del <head> la pinta antes del primer cuadro).
+  await p.goto(`${DEV}?hoy=2026-12-11&singuardia=1`, { waitUntil: 'domcontentloaded' });
+  afirmar(await p.evaluate(() => document.documentElement.dataset.evolucion === 'si'), 'al recargar, la plana volvió a la edición normal');
+  return 'la secuencia (deducida del resumen) abre la evolución sin abrir la carta; queda guardada; 25 y el oculto dicen que se están dibujando; al recargar sigue evolucionada';
+}
+
+/** Un regalo secreto se abre con su secuencia (leída de src/data/secretos.ts) como si fuera una carta. */
+async function regaloSecreto(t) {
+  const p = await t.pagina();
+  await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await sembrar(p, DEV, SIN_NOVEDADES);
+  await abrirPlana(p, `${DEV}?hoy=2026-12-11&singuardia=1&leidas=1-11`);
+  const regalo = await p.evaluate(async () => {
+    const { REGALOS } = await import('/adviento-daniela/src/data/secretos.ts');
+    const { REGALOS_SECRETOS } = await import('/adviento-daniela/src/data/regalos-secretos.ts');
+    const r = REGALOS.find((x) => !x.conEvolucion);
+    return r ? { id: r.id, secuencia: r.secuencia, titulo: REGALOS_SECRETOS.find((c) => c.dia === r.carta)?.titulo } : null;
+  });
+  afirmar(regalo?.titulo, 'no hay un regalo secreto sin evolución con su carta');
+  for (const [i, d] of regalo.secuencia.entries()) {
+    await clic(p, `#vineta-${d}`);
+    if (i === regalo.secuencia.length - 1) break;
+    await dormir(900);
+    await p.keyboard.press('Escape');
+    await esperar(p, () => !document.querySelector('dialog[open]'), `lo que abrió el día ${d} no se cerró`);
+  }
+  await esperar(
+    p,
+    (titulo) => document.querySelector('[data-carta]')?.open && document.querySelector('[data-carta-titulo]')?.textContent === titulo,
+    `la secuencia no abrió la carta «${regalo.titulo}»`,
+    { args: [regalo.titulo], ms: 8000 },
+  );
+  afirmar((await progresoGuardado(p))?.hitos?.includes(regalo.id), 'el regalo no quedó guardado en el progreso');
+  afirmar(await p.$eval('[data-carta-guardar]', (b) => b.hidden), 'un regalo secreto ofrece «Guardar como imagen»');
+  return `la secuencia abre «${regalo.titulo}» como carta, queda guardado y no se guarda como imagen`;
+}
+
+/** Regalos que llegan por la hora verificada: la luna de medianoche y la cápsula de los siete meses. */
+async function regalosPorHora(t) {
+  const luna = async (hora) => {
+    const p = await t.pagina();
+    await sembrar(p, DEV, SIN_NOVEDADES);
+    await abrirPlana(p, `${DEV}?hoy=2026-12-11&hora=${hora}`);
+    return p.$eval('[data-luna]', (b) => !b.hidden);
+  };
+  afirmar(await luna('00:20'), 'a las 00:20 no salió la luna de medianoche');
+  afirmar(!(await luna('12:00')), 'a mediodía se ve la luna de medianoche');
+
+  const p = await t.pagina();
+  await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await sembrar(p, DEV, SIN_NOVEDADES);
+  await abrirPlana(p, `${DEV}?hoy=2026-12-29`);
+  await esperar(
+    p,
+    () => document.documentElement.dataset.capsula === 'si' && getComputedStyle(document.querySelector('[data-capsula-abrir]')).display !== 'none',
+    'el día de los siete meses no salió la cápsula en la cabecera',
+    { ms: 10000 },
+  );
+  afirmar((await progresoGuardado(p))?.hitos?.includes('siete-meses'), 'el regalo de los siete meses no quedó guardado');
+  await p.evaluate(() => document.querySelector('[data-secreto-aviso]')?.click());
+  await clic(p, '[data-capsula-abrir]');
+  await esperar(p, () => document.querySelector('dialog[data-capsula]')?.open && document.querySelector('dialog[data-capsula] .criptico'), 'la cápsula no abrió su modal con el críptico');
+  return 'la luna sale a las 00:20 y no a mediodía; el día de los siete meses sale la cápsula en la cabecera, queda guardada y abre su modal con el críptico';
+}
+
+/** Un acertijo se lee con la guardia puesta: sin copiar, y se tapa si se sale de la página. */
+async function acertijoVigilado(t) {
+  const p = await t.pagina();
+  await sembrar(p, DEV, SIN_NOVEDADES);
+  await abrirPlana(p, `${DEV}?hoy=2026-12-11&leidas=1-11&carta=9`);
+  await esperar(p, () => document.querySelector('[data-carta]')?.open && document.querySelector('.sorpresa--criptico'), 'la carta del día 9 no abrió su acertijo');
+  afirmar(await p.evaluate(() => document.documentElement.classList.contains('reto-activo')), 'con el acertijo abierto no hay guardia');
+  afirmar(await p.$eval('[data-carta-guardar]', (b) => b.hidden), 'el acertijo ofrece «Guardar como imagen»');
+  const copia = await p.evaluate(() => {
+    const dt = new DataTransfer();
+    const ev = new ClipboardEvent('copy', { clipboardData: dt, bubbles: true, cancelable: true });
+    document.querySelector('.pista__acertijo').dispatchEvent(ev);
+    return { prevenido: ev.defaultPrevented, texto: dt.getData('text/plain') };
+  });
+  const acertijo = await p.$eval('.pista__acertijo', (el) => el.firstChild?.textContent?.slice(0, 30) ?? '');
+  afirmar(copia.prevenido && !copia.texto.includes(acertijo), 'copiar dentro del acertijo deja pasar su texto');
+  await dormir(800);
+  await p.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await esperar(p, () => !document.querySelector('.acertijo-tapado')?.hidden, 'perder el foco no tapó el acertijo');
+  afirmar(await p.$eval('.sorpresa--criptico', (s) => s.dataset.velado === 'si'), 'el acertijo tapado no quedó desenfocado');
+  await clic(p, '.acertijo-tapado button');
+  await esperar(p, () => document.querySelector('.acertijo-tapado')?.hidden, '«Volver a mirarlo» no destapó el acertijo');
+  await clic(p, '[data-carta-volver]');
+  await esperar(p, () => !document.querySelector('[data-carta]')?.open, 'la carta no se cerró');
+  afirmar(!(await p.evaluate(() => document.documentElement.classList.contains('reto-activo'))), 'al cerrar la carta la guardia sigue puesta');
+  return 'guardia puesta con el acertijo; sin «Guardar como imagen»; copiar no lleva el acertijo; perder el foco lo tapa y «Volver a mirarlo» lo destapa; al cerrar se quita';
+}
+
 async function enlaceRespaldo(t) {
   const a = await t.pagina();
   await abrirPlana(a, `${DEV}?hoy=2026-12-03`);
@@ -605,16 +749,17 @@ async function sinAtajos(t) {
     ganar: typeof window.__ganarReto,
     medianoche: typeof window.__pasarMedianoche,
     dia24: typeof window.__abrirDia24ConResumen,
+    evolucionar: typeof window.__evolucionar,
     dialogos: [...document.querySelectorAll('[data-carta][open], [data-reto][open]')].length,
   }));
   afirmar(
-    r.ganar === 'undefined' && r.medianoche === 'undefined' && r.dia24 === 'undefined',
-    `en producción existen atajos: __ganarReto ${r.ganar}, __pasarMedianoche ${r.medianoche}, __abrirDia24ConResumen ${r.dia24}`,
+    r.ganar === 'undefined' && r.medianoche === 'undefined' && r.dia24 === 'undefined' && r.evolucionar === 'undefined',
+    `en producción existen atajos: __ganarReto ${r.ganar}, __pasarMedianoche ${r.medianoche}, __abrirDia24ConResumen ${r.dia24}, __evolucionar ${r.evolucionar}`,
   );
   afirmar(r.dialogos === 0, 'en producción ?carta=3&abrir=3 abrió un diálogo');
-  const con = archivosDist().filter((f) => /__ganarReto|__pasarMedianoche|__abrirDia24ConResumen/.test(readFileSync(f, 'utf8')));
+  const con = archivosDist().filter((f) => /__ganarReto|__pasarMedianoche|__abrirDia24ConResumen|__evolucionar/.test(readFileSync(f, 'utf8')));
   afirmar(!con.length, `dist/ contiene atajos de desarrollo en: ${con.map((f) => f.slice(RAIZ.length + 1)).join(', ')}`);
-  return 'sin __ganarReto, __pasarMedianoche ni __abrirDia24ConResumen (ventana y dist/); los parámetros ?carta/?abrir no hacen nada';
+  return 'sin __ganarReto, __pasarMedianoche, __abrirDia24ConResumen ni __evolucionar (ventana y dist/); los parámetros ?carta/?abrir no hacen nada';
 }
 
 // ── Ejecución ─────────────────────────────────────────────────────────────────
@@ -719,6 +864,10 @@ async function main() {
   await prueba('7. Sin atajos de desarrollo en producción', sinAtajos, { sinPoder: sinProd });
   await prueba('8. Días retenidos no se abren ni jugando', diasRetenidos, { sinPoder: sinDev });
   await prueba('9. El 24 solo se abre con contraseña', dia24Sellado, { sinPoder: sinDev });
+  await prueba('10. Edición extraordinaria: secuencia, guardado y días retenidos', evolucionSecreta, { sinPoder: sinDev });
+  await prueba('11. Un regalo secreto se abre con su secuencia', regaloSecreto, { sinPoder: sinDev });
+  await prueba('12. Los acertijos se leen con la guardia puesta', acertijoVigilado, { sinPoder: sinDev });
+  await prueba('13. Regalos que llegan por la hora y la fecha', regalosPorHora, { sinPoder: sinDev });
   await navegador.close();
   return imprimirTabla() ? 1 : 0;
 }

@@ -4,9 +4,10 @@
  * como una viñeta a toda plana.
  */
 import { abrir as abrirSellada, type CartaLista } from '../lib/cifrado';
-import { leerProgreso } from '../lib/progreso';
+import { leerProgreso, tieneHito } from '../lib/progreso';
 import { movimientoReducido, tomarAperturaTrasImprimir } from './imprenta';
 import { pintarSorpresa } from './sorpresas';
+import { vigilarAcertijo, type VigilanciaAcertijo } from './guardia-acertijo';
 import { sonar } from './sonido';
 
 const SALIDA = 'cubic-bezier(0.16, 1, 0.3, 1)';
@@ -23,6 +24,11 @@ function diasLeidos(dia: number): boolean {
     }
   }
   return dias.has(dia);
+}
+
+/** Las cartas con acertijo se leen con la guardia puesta. */
+function esAcertijo(carta: CartaLista): boolean {
+  return carta.sorpresa?.tipo === 'pista' || carta.sorpresa?.tipo === 'criptico';
 }
 
 function esReleyendo(dia: number): boolean {
@@ -63,6 +69,7 @@ export function crearLectorCartas(dialogo: HTMLDialogElement, alCerrar: (dia: nu
   const titulo = q<HTMLElement>('[data-carta-titulo]');
   const saludo = q<HTMLElement>('[data-carta-saludo]');
   const cuerpo = q<HTMLElement>('[data-carta-cuerpo]');
+  const nueva = q<HTMLElement>('[data-carta-nueva]');
   const sorpresa = q<HTMLElement>('[data-carta-sorpresa]');
   const despedida = q<HTMLElement>('[data-carta-despedida]');
   const firma = q<HTMLElement>('[data-carta-firma]');
@@ -80,6 +87,8 @@ export function crearLectorCartas(dialogo: HTMLDialogElement, alCerrar: (dia: nu
   let origen: HTMLElement | null = null;
   let cerrando = false;
   let genEntintar = 0;
+  /** Guardia del acertijo de la carta abierta, si lo tiene. */
+  let vigilancia: VigilanciaAcertijo | null = null;
 
   function restablecerTextoEntintado(): void {
     titulo.style.removeProperty('transform');
@@ -181,8 +190,27 @@ export function crearLectorCartas(dialogo: HTMLDialogElement, alCerrar: (dia: nu
         return p;
       }),
     );
+    // Tras el abrazo, los días que solo traían sorpresa traen también su carta nueva.
+    const conNueva = carta.nueva !== undefined && tieneHito('abrazo');
+    nueva.hidden = !conNueva;
+    nueva.replaceChildren();
+    if (conNueva) {
+      const rotulo = document.createElement('p');
+      rotulo.className = 'carta__nueva-rotulo';
+      rotulo.textContent = 'Carta nueva';
+      nueva.append(rotulo);
+      const lineas = carta.nueva === 'pendiente' ? ['Esta carta se está escribiendo. Muy pronto podrás leerla aquí.'] : (carta.nueva ?? []);
+      for (const texto of lineas) {
+        const p = document.createElement('p');
+        p.textContent = texto;
+        if (carta.nueva === 'pendiente') p.className = 'carta__nueva-pendiente';
+        nueva.append(p);
+      }
+    }
     sorpresa.hidden = !carta.sorpresa;
     sorpresa.replaceChildren(...(carta.sorpresa ? [pintarSorpresa(carta.sorpresa, carta.dia)] : []));
+    // Un acertijo no se guarda como imagen (sería una captura); un regalo secreto, tampoco.
+    guardar.hidden = esAcertijo(carta) || carta.dia > 32;
     despedida.textContent = carta.despedida;
     firma.textContent = carta.firma;
     posdata.hidden = !carta.posdata;
@@ -229,6 +257,10 @@ export function crearLectorCartas(dialogo: HTMLDialogElement, alCerrar: (dia: nu
     plana.scrollTop = 0;
     dialogo.showModal();
     titulo.focus({ preventScroll: true });
+    vigilancia?.desactivar();
+    vigilancia = null;
+    const seccion = sorpresa.querySelector<HTMLElement>('section.sorpresa');
+    if (esAcertijo(carta) && seccion) vigilancia = vigilarAcertijo(seccion);
 
     sonar('papel');
     prepararEntintado();
@@ -318,6 +350,8 @@ export function crearLectorCartas(dialogo: HTMLDialogElement, alCerrar: (dia: nu
   });
   dialogo.addEventListener('close', () => {
     cerrando = false;
+    vigilancia?.desactivar();
+    vigilancia = null;
     // Un reproductor oculto seguiría sonando: la sorpresa se desmonta al cerrar.
     sorpresa.replaceChildren();
     cartaAbierta = null;

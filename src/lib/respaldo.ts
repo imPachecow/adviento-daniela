@@ -87,6 +87,7 @@ interface Compacto {
   a: number[];
   i: Record<string, number>;
   s?: Progreso['sorpresas'];
+  h?: Progreso['hitos'];
 }
 
 function aProgreso(c: Compacto): Progreso {
@@ -96,12 +97,14 @@ function aProgreso(c: Compacto): Progreso {
     vistos: [],
     ultimoReto: null,
     sorpresas: c.s ?? {},
+    hitos: c.h ?? [],
   });
 }
 
 function compactar(p: Progreso): Compacto {
   const c: Compacto = { a: p.abiertos, i: p.intentos };
   if (Object.keys(p.sorpresas).length > 0) c.s = p.sorpresas;
+  if (p.hitos.length > 0) c.h = p.hitos;
   return c;
 }
 

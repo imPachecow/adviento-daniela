@@ -47,13 +47,25 @@
  *  Pista de un regalo escondido (la ayuda es opcional):
  *    sorpresa: { tipo: 'pista', acertijo: 'Busca donde duermen los libros', ayuda: 'Segundo cajón' },
  *
+ *  Acertijo con un críptico jugable debajo (una pista de crucigrama críptico:
+ *  definición, indicador y relleno son trozos exactos de la frase; mira los
+ *  ejemplos de src/data/cripticos.ts):
+ *    sorpresa: { tipo: 'criptico', acertijo: '¿Qué soy?', criptico: { frase: 'Corriente de agua: oír, pero al revés.', respuesta: 'Río', tipo: 'reverso', definicion: 'Corriente de agua', indicador: 'al revés', relleno: 'oír', explicacion: '…', dificultad: 'facil' } },
+ *
  *  Pregunta para los dos (ella responde y te la envía por WhatsApp):
  *    sorpresa: { tipo: 'pregunta', pregunta: '¿Cuál ha sido nuestro mejor día?' },
+ *
+ *  CARTAS NUEVAS (secreto del abrazo)
+ *  Los días que solo traían sorpresa tienen `cartaNueva`: una carta que solo se
+ *  ve después del abrazo. Mientras empiece por ✎, la carta dice que se está
+ *  escribiendo; cuando la escribas y publiques, aparece al releer ese día.
  *
  *  `vale` y `pregunta` aceptan `telefono: '573001234567'` para que WhatsApp
  *  te escriba directamente. Ojo: el repositorio es público y el número se
  *  vería en GitHub. Sin `telefono`, WhatsApp se abre y ella elige tu chat.
  */
+
+import type { PistaCriptica } from '../lib/criptico';
 
 /** Sorpresa opcional de un día. Mira los ejemplos de arriba. */
 export type Sorpresa =
@@ -63,6 +75,18 @@ export type Sorpresa =
   | { tipo: 'rasca'; mensaje: string }
   | { tipo: 'cita'; plan: string; cuando: string; donde: string; mapa?: string }
   | { tipo: 'pista'; acertijo: string; ayuda?: string }
+  | { tipo: 'criptico'; acertijo: string; criptico: PistaCriptica }
+  // Solo en los regalos secretos (src/data/regalos-secretos.ts):
+  | { tipo: 'deseos'; mios: string[]; pedir: number }
+  | { tipo: 'nana'; mensaje: string; youtube: string }
+  | {
+      tipo: 'estrella';
+      nombre: string;
+      constelacion: string;
+      coordenadas: string;
+      /** Una cifra del código del día 24: siempre la misma. */
+      cifra: { posicion: number; valor: string };
+    }
   | { tipo: 'pregunta'; pregunta: string; telefono?: string };
 
 export interface Carta {
@@ -72,10 +96,15 @@ export interface Carta {
   titulo: string;
   /** Cuerpo de la carta. Línea en blanco = párrafo nuevo. Opcional si hay sorpresa. */
   texto?: string;
-  /** Sorpresa opcional: canción, vale, lista, rasca, cita, pista o pregunta. */
+  /** Sorpresa opcional: canción, vale, lista, rasca, cita, pista, críptico o pregunta. */
   sorpresa?: Sorpresa;
   /** Posdata opcional. */
   posdata?: string;
+  /**
+   * Carta nueva para un día que solo traía sorpresa. Solo se ve después del
+   * secreto del abrazo; mientras empiece por ✎, la carta dice que se está escribiendo.
+   */
+  cartaNueva?: string;
   /** Solo si esta carta necesita un saludo distinto del general. */
   saludo?: string;
   /** Solo si esta carta necesita una despedida distinta de la general. */
@@ -112,12 +141,18 @@ Tus ojos me tienen muy enamorado, amor mío, no solo porque son lindos, sino por
   },
   {
     dia: 3,
+    cartaNueva: `
+✎ Escribe aquí la carta nueva del día 3.
+`,
     titulo: 'Ojitos de Miel',
     sorpresa: { tipo: 'cancion', spotify: 'https://open.spotify.com/intl-es/track/3V1jBnDI3zCn25ONFiqwN8?si=39dfcfc652b040fd' },
   },
   {
     // Día con vale canjeable. Rellena los ✎.
     dia: 4,
+    cartaNueva: `
+✎ Escribe aquí la carta nueva del día 4.
+`,
     titulo: 'Un cupón para ti',
     texto: `
 
@@ -184,9 +219,18 @@ Tengo algo preparado para ti que no será tan fácil descubrir.
 Uno de tus regalos de navidad está relacionado con un ALGO que pertenece más a los relatos que a los mapas, más a los sueños que a los registros y más a la imaginación que a la historia. No te apresures, porque la respuesta está escondida en las palabras. Quiero ver si eres capaz de resolver este pequeño misterio. 
 `,
   sorpresa: {
-    tipo: 'pista',
-    acertijo: 'Durante siglos he ocupado un lugar incómodo entre aquello que se afirma y aquello que puede demostrarse. Mi historia no nació necesariamente de lo que alguien vio, sino también de lo que otros necesitaban creer. Fui asociado con propiedades que hoy pertenecerían más a los tratados de alquimia que a la naturaleza; mi nombre llegó a circular en textos donde se mezclaban observaciones, errores y fantasías. Algunos rastros de mi existencia parecen conducir hacia Oriente, otros hacia los antiguos bestiarios europeos, y unos cuantos podrían hacerte pensar que mi origen está escrito en las estrellas. Sin embargo, ninguna de esas rutas conduce por sí sola a la respuesta. Mi significado ha cambiado según la época: unas veces representé una virtud, otras un poder imposible de someter y otras simplemente aquello que la razón no conseguía explicar. Hay quienes podrían buscarme en un laboratorio, quienes lo harían en un mapa antiguo y quienes mirarían al cielo esperando encontrar una señal. Todos estarían siguiendo una parte de la historia, pero ninguno tendría todavía la respuesta completa. No soy un descubrimiento perdido, ni una fórmula olvidada, ni una constelación. Soy una idea tan antigua que consiguió adquirir una identidad propia. Y aunque la historia no haya podido demostrar que existo, este diciembre tendrás la oportunidad de conocerme de una manera mucho más tangible. ¿Qué soy?'
-    
+    tipo: 'criptico',
+    acertijo: 'Unos me buscaron en los márgenes de los mapas antiguos, justo donde el mundo conocido se terminaba. Nadie ha podido demostrar que existo y, sin embargo, cualquiera sabría describirme con los ojos cerrados. Inventaron para mí virtudes que ninguna cosa real habría podido sostener. Cuentan que solo me dejo encontrar por quien llega con el corazón limpio. Otros, menos pacientes, prefirieron venderme a pedazos y a precio de oro. Reyes y filósofos me desearon por igual, aunque cada uno por razones muy distintas. Nunca he tenido una sola forma, pero siempre he señalado en una sola dirección. Indomable para la fuerza, dócil para la ternura. Observa con calma: lo que soy te ha estado mirando desde el principio. ¿Qué soy?',
+    criptico: {
+      frase: 'Ningún mapa lo guarda: va oculto en el fruto piadoso.',
+      respuesta: 'Utopía',
+      tipo: 'escondida',
+      definicion: 'Ningún mapa lo guarda',
+      indicador: 'va oculto en',
+      relleno: 'fruto piadoso',
+      explicacion: '«Va oculto en» avisa: está dentro de «frUTO PIAdoso» → UTOPÍA.',
+      dificultad: 'media',
+    },
   },
 },
 {
@@ -215,6 +259,9 @@ Está tambien te la dedico mi amorcitow
   {
     // Día con pista de un regalo escondido. Rellena los ✎.
     dia: 12,
+    cartaNueva: `
+✎ Escribe aquí la carta nueva del día 12.
+`,
     titulo: 'Adivina',
     sorpresa: {
       tipo: 'pista',
@@ -234,6 +281,9 @@ Está cancion te la dedico desde mi lado mas nea jasjkdjaksj, TE AMOOOOO
   {
     // Día con rasca y gana. Rellena los ✎.
     dia: 14,
+    cartaNueva: `
+✎ Escribe aquí la carta nueva del día 14.
+`,
     titulo: 'Rasca y gana, amor',
     sorpresa: { tipo: 'rasca', mensaje: 'Te ganaste unos besotototototototes. Cóbralos cuando me veas' },
   },
@@ -247,12 +297,18 @@ Está cancion te la dedico desde mi lado mas nea jasjkdjaksj, TE AMOOOOO
   {
     // Día con vale canjeable. Rellena los ✎.
     dia: 16,
+    cartaNueva: `
+✎ Escribe aquí la carta nueva del día 16.
+`,
     titulo: 'Otro cupón para ti',
     sorpresa: { tipo: 'vale', titulo: 'Cupón por una tarde de Skin Care', detalle: 'Yo me dejo hacer lo que sea (menos con mi culito, alejate que te conozco)' },
   },
   {
     // Día con lista que se destapa (agrega o quita elementos). Rellena los ✎.
     dia: 17,
+    cartaNueva: `
+✎ Escribe aquí la carta nueva del día 17.
+`,
     titulo: 'Lo que nos falta por vivir',
     sorpresa: {
       tipo: 'lista',
@@ -303,18 +359,27 @@ Te amo con todo mi ser, mi amor hermoso, mi mujer, mi princesa, mi vida entera..
   {
     // Día con invitación a una cita. Rellena los ✎.
     dia: 22,
+    cartaNueva: `
+✎ Escribe aquí la carta nueva del día 22.
+`,
     titulo: 'Una noche de luces',
     sorpresa: { tipo: 'cita', plan: 'Ver los alumbrados y comer buñuelos', cuando: 'La noche que tú elijas', donde: 'Alumbrados juntitos jijijiji' },
   },
   {
     // Día con pregunta para los dos. Rellena los ✎.
     dia: 23,
+    cartaNueva: `
+✎ Escribe aquí la carta nueva del día 23.
+`,
     titulo: 'Cuéntame, amor',
     sorpresa: { tipo: 'pregunta', pregunta: '¿Qué es lo primero que te gustó o te atrajo de mi? ' },
   },
   {
     // Día con rasca y gana. Rellena los ✎.
     dia: 24,
+    cartaNueva: `
+✎ Escribe aquí la carta nueva del día 24.
+`,
     titulo: 'El último regalito',
     sorpresa: { tipo: 'rasca', mensaje: '¡Feliz Navidad, mi vida! Cierra los ojos y no te muevas' },
   },

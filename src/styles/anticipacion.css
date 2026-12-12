@@ -193,25 +193,6 @@
   }
 }
 
-.recordatorio--cartela > .recordatorio__texto::before {
-  content: "Recordatorio diario";
-  display: block;
-  margin-bottom: var(--e-2);
-  font-family: var(--f-versal);
-  font-size: var(--t-1);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--tinta-suave);
-}
-
-.recordatorio__texto {
-  margin: 0 0 var(--e-2);
-  font-family: var(--f-mano);
-  font-size: var(--t-2);
-  line-height: 1.45;
-  color: var(--tinta-suave);
-}
-
 @media (max-width: 899px) {
   .fechario__acciones {
     flex-basis: 100%;

@@ -1,6 +1,6 @@
 /**
- * Sorteo del reto: cada giro es independiente y cada uno de los cinco tipos
- * (los gajos de la ruleta) sale con probabilidad 1/5, aunque repita el anterior.
+ * Sorteo del reto: cada giro es independiente y cada uno de los siete tipos
+ * (los gajos de la ruleta) sale con probabilidad 1/7, aunque repita el anterior.
  * Dentro de matemáticas y cultura se evita repetir la variante o el tema previos.
  */
 import type { FuenteAzar, Pregunta } from '../tipos';
@@ -8,7 +8,7 @@ import { elegir } from '../azar';
 import { generarMatematicas } from './matematicas';
 import { preguntaDeCultura } from './cultura';
 
-export const JUEGOS = ['memoria', 'atrapar', 'deslizante', 'parejas', 'puntos'] as const;
+export const JUEGOS = ['memoria', 'criptico', 'deslizante', 'parejas', 'puntos'] as const;
 export type IdJuego = (typeof JUEGOS)[number];
 
 export const TIPOS = ['matematicas', 'cultura', ...JUEGOS] as const;

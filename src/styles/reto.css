@@ -334,7 +334,7 @@
   color: var(--cian);
 }
 
-.reto__ruleta-resultado[data-tipo='atrapar'] {
+.reto__ruleta-resultado[data-tipo='criptico'] {
   color: var(--rojo);
 }
 
@@ -609,6 +609,10 @@
   outline: none;
 }
 
+.reto__lienzo[hidden] {
+  display: none;
+}
+
 .reto__lienzo:focus-visible {
   box-shadow:
     0 0 0 var(--marco) var(--tinta),
@@ -871,8 +875,11 @@
     grid-area: instruccion;
     text-align: start;
   }
-  .reto__lienzo {
+  .reto__lienzo,
+  .reto__marco-lienzo > .criptico {
     width: var(--lienzo-ancho);
+  }
+  .reto__lienzo {
     aspect-ratio: 4 / 3;
   }
   .reto__pie-juego {

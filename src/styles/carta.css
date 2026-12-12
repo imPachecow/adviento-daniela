@@ -213,3 +213,35 @@
     padding: var(--e-6) var(--e-5) var(--e-7);
   }
 }
+
+/* ── Carta nueva (secreto del abrazo) ───────────────────────── */
+.carta__nueva {
+  position: relative;
+  margin-top: var(--e-5);
+  padding: var(--e-4) var(--e-4) var(--e-3);
+  border-top: 3px solid var(--tinta);
+}
+
+.carta__nueva[hidden] {
+  display: none;
+}
+
+.carta__nueva p + p {
+  margin-top: var(--e-3);
+}
+
+.carta__nueva-rotulo {
+  display: inline-block;
+  margin-bottom: var(--e-3);
+  padding: var(--e-1) var(--e-3);
+  background: var(--amarillo);
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  letter-spacing: 0.03em;
+  transform: rotate(-2deg);
+}
+
+.carta__nueva-pendiente {
+  color: var(--tinta-suave);
+  font-style: italic;
+}

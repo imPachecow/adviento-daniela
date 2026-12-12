@@ -1,7 +1,8 @@
 /** Progreso del calendario en localStorage (con respaldo en memoria). */
+import { CARTA_SECRETA_MAXIMA, DIA_MAXIMO } from '../data/secretos';
 
 export interface Progreso {
-  /** Días (1–24) cuya carta ya se desbloqueó, ordenados. */
+  /** Días (1–24, y los del suplemento cuando tengan carta) cuya carta ya se desbloqueó, ordenados. */
   abiertos: number[];
   /** Ids de retos ya presentados (los más recientes al final, máximo 240). */
   vistos: string[];
@@ -11,6 +12,8 @@ export interface Progreso {
   intentos: Record<string, number>;
   /** Estado de las sorpresas por día: { "5": { canjeado: "5 de diciembre" } }. */
   sorpresas: Record<string, EstadoSorpresa>;
+  /** Secretos ya descubiertos (src/data/secretos.ts). Solo crecen, como los días abiertos. */
+  hitos: string[];
 }
 
 export interface EstadoSorpresa {
@@ -18,22 +21,37 @@ export interface EstadoSorpresa {
   canjeado?: string;
   /** El rasca y gana ya se destapó. */
   rascado?: true;
+  /** El críptico ya se descifró. */
+  descifrado?: true;
 }
 
-const CLAVE = 'adviento-daniela:progreso:v1';
+/** Clave del progreso en localStorage (también la lee el script del <head> de Plana.astro). */
+export const CLAVE_PROGRESO = 'adviento-daniela:progreso:v1';
+const CLAVE = CLAVE_PROGRESO;
 const CLAVE_COPIA = 'adviento-daniela:progreso:v1:copia';
 const CLAVE_RESCATE = 'adviento-daniela:progreso:v1:rescate';
 const MAX_VISTOS = 240;
 
 function vacio(): Progreso {
-  return { abiertos: [], vistos: [], ultimoReto: null, intentos: {}, sorpresas: {} };
+  return { abiertos: [], vistos: [], ultimoReto: null, intentos: {}, sorpresas: {}, hitos: [] };
 }
 
 // Respaldo si localStorage no está disponible.
 let enMemoria: Progreso = vacio();
 
 function diaValido(d: unknown): d is number {
-  return typeof d === 'number' && Number.isInteger(d) && d >= 1 && d <= 24;
+  return typeof d === 'number' && Number.isInteger(d) && d >= 1 && d <= DIA_MAXIMO;
+}
+
+/** Las sorpresas guardan estado por carta: días del calendario y cartas de los regalos secretos. */
+function claveSorpresaValida(n: unknown): n is number {
+  return typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= CARTA_SECRETA_MAXIMA;
+}
+
+const ID_HITO = /^[a-z0-9-]{1,32}$/;
+
+function hitoValido(h: unknown): h is string {
+  return typeof h === 'string' && ID_HITO.test(h);
 }
 
 export function validarProgreso(bruto: unknown): Progreso {
@@ -54,14 +72,16 @@ export function validarProgreso(bruto: unknown): Progreso {
   }
   if (typeof o.sorpresas === 'object' && o.sorpresas !== null && !Array.isArray(o.sorpresas)) {
     for (const [k, v] of Object.entries(o.sorpresas as Record<string, unknown>)) {
-      if (!diaValido(Number(k)) || typeof v !== 'object' || v === null) continue;
+      if (!claveSorpresaValida(Number(k)) || typeof v !== 'object' || v === null) continue;
       const e = v as Record<string, unknown>;
       const estado: EstadoSorpresa = {};
       if (typeof e.canjeado === 'string') estado.canjeado = e.canjeado;
       if (e.rascado === true) estado.rascado = true;
+      if (e.descifrado === true) estado.descifrado = true;
       if (Object.keys(estado).length > 0) p.sorpresas[k] = estado;
     }
   }
+  if (Array.isArray(o.hitos)) p.hitos = [...new Set(o.hitos.filter(hitoValido))];
   return p;
 }
 
@@ -146,12 +166,18 @@ export function leerProgreso(): Progreso {
   }
 }
 
-/** Los días abiertos solo crecen: lo ya guardado se suma siempre a lo que se escribe. */
+/** Los días abiertos y los secretos solo crecen: lo ya guardado se suma siempre a lo que se escribe. */
 function sinPerderAbiertos(a: Storage | null, p: Progreso): Progreso {
   if (!a) return p;
   const previo = leerDesdeAlmacen(a);
-  if (previo.abiertos.every((d) => p.abiertos.includes(d))) return p;
-  return { ...p, abiertos: [...new Set([...previo.abiertos, ...p.abiertos])].sort((x, y) => x - y) };
+  let out = p;
+  if (!previo.abiertos.every((d) => p.abiertos.includes(d))) {
+    out = { ...out, abiertos: [...new Set([...previo.abiertos, ...p.abiertos])].sort((x, y) => x - y) };
+  }
+  if (!previo.hitos.every((h) => p.hitos.includes(h))) {
+    out = { ...out, hitos: [...new Set([...previo.hitos, ...p.hitos])] };
+  }
+  return out;
 }
 
 function guardar(nuevo: Progreso): Progreso {
@@ -183,6 +209,7 @@ function fusionarSorpresa(a: EstadoSorpresa, b: EstadoSorpresa): EstadoSorpresa 
     estado.canjeado = ca ?? cb;
   }
   if (a.rascado || b.rascado) estado.rascado = true;
+  if (a.descifrado || b.descifrado) estado.descifrado = true;
   return estado;
 }
 
@@ -215,6 +242,7 @@ export function fusionarProgreso(a: Progreso, b: Progreso): Progreso {
     ultimoReto: a.ultimoReto ?? b.ultimoReto,
     intentos,
     sorpresas,
+    hitos: [...new Set([...a.hitos, ...b.hitos])],
   };
 }
 
@@ -263,9 +291,22 @@ export function estadoSorpresa(dia: number): EstadoSorpresa {
 
 export function marcarSorpresa(dia: number, cambio: EstadoSorpresa): Progreso {
   const p = leerProgreso();
-  if (!diaValido(dia)) return p;
+  if (!claveSorpresaValida(dia)) return p;
   p.sorpresas[String(dia)] = { ...p.sorpresas[String(dia)], ...cambio };
   return guardar(p);
+}
+
+export function tieneHito(id: string): boolean {
+  return leerProgreso().hitos.includes(id);
+}
+
+/** Guarda un secreto descubierto. Devuelve true si es nuevo. */
+export function marcarHito(id: string): boolean {
+  const p = leerProgreso();
+  if (!hitoValido(id) || p.hitos.includes(id)) return false;
+  p.hitos = [...p.hitos, id];
+  guardar(p);
+  return true;
 }
 
 export function reiniciarProgreso(): void {

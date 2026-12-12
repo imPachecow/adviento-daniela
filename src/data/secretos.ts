@@ -1,0 +1,135 @@
+/**
+ * Secretos de la plana. No salen en «¡Novedades!»: se descubren.
+ * La guía completa está en SECRETOS.md, que vive solo en tu computador:
+ * el repositorio es público.
+ *
+ * Lo que trae cada regalo secreto (su carta y su sorpresa) está en
+ * src/data/regalos-secretos.ts, que se sella como las cartas.
+ */
+
+import type { PistaCriptica } from '../lib/criptico';
+
+/** Días de la edición extraordinaria. Se ven después de la evolución y siguen retenidos hasta tener carta. */
+export const DIAS_SUPLEMENTO: readonly number[] = [25, 26, 27, 28, 29, 30, 31];
+
+/** El día oculto se guarda con este número; en la plana se rotula «?». */
+export const DIA_OCULTO = 32;
+
+/** Mayor número de día que existe en el calendario (24 de Adviento + suplemento + oculto). */
+export const DIA_MAXIMO = DIA_OCULTO;
+
+/** Resumen de la secuencia de viñetas que despierta la evolución (no se guarda en claro). */
+export const RESUMEN_EVOLUCION = 0x7a9e0b4c;
+
+export type IdRegalo = 'deseo' | 'abrazo' | 'medianoche' | 'estrella' | 'siete-meses';
+export type IdHito = 'evolucion' | IdRegalo;
+/** Los regalos que se abren como una carta (la cápsula del tiempo tiene su propio modal). */
+export type IdRegaloCarta = Exclude<IdRegalo, 'siete-meses'>;
+
+/** Número interno de la carta de cada regalo en src/data/regalos-secretos.ts. */
+export const CARTA_REGALO: Readonly<Record<IdRegaloCarta, number>> = {
+  deseo: 41,
+  abrazo: 42,
+  medianoche: 43,
+  estrella: 44,
+};
+
+/** Número interno más alto de las cartas de los regalos (para validar su estado en el progreso). */
+export const CARTA_SECRETA_MAXIMA = 50;
+
+/** Los regalos que se abren con una secuencia de viñetas. */
+export interface Regalo {
+  id: IdRegaloCarta;
+  secuencia: readonly number[];
+  carta: number;
+  /** Solo existe tras la evolución (usa viñetas de la edición extraordinaria). */
+  conEvolucion?: true;
+}
+
+export const REGALOS: readonly Regalo[] = [
+  // 11:11, la hora de los deseos: tocar la viñeta 11 dos veces seguidas.
+  { id: 'deseo', secuencia: [11, 11], carta: CARTA_REGALO.deseo },
+];
+
+/** Abrazo: mantener apretado el título de la plana este tiempo (siete segundos, siete meses). */
+export const ABRAZO_MS = 7000;
+
+/** Estrella fugaz: cruza el cielo tras este tiempo con la plana a la vista (y vuelve a cruzar cada tanto). */
+export const ESTRELLA_FUGAZ_CADA_MS = 120_000;
+
+/** Medianoche: la luna sale en la línea de fecha durante esta hora de Bogotá (00:00–00:59). */
+export const HORA_MEDIANOCHE = 0;
+
+/** Siete meses: desde este día (hora verificada) sale la cápsula del tiempo en la cabecera. */
+export const FECHA_SIETE_MESES = { anio: 2026, mes: 12, dia: 29 } as const;
+
+/**
+ * La cápsula del tiempo: un modal con su críptico. Al descifrarlo, ella sella la
+ * cápsula y deja su correo; la carta le llega por correo el día `abre` (la
+ * programas tú desde tu correo).
+ */
+export const CAPSULA: { abre: string; estado: number; criptico: PistaCriptica } = {
+  abre: '2027-05-29',
+  /** Número interno con el que se guarda su estado en el progreso. */
+  estado: 46,
+  criptico: {
+    frase: 'Lo que falta para abrirla se esconde en un atún añoso.',
+    respuesta: 'Un año',
+    enumeracion: '2,3',
+    tipo: 'escondida',
+    definicion: 'Lo que falta para abrirla',
+    indicador: 'se esconde en',
+    relleno: 'atún añoso',
+    explicacion: '«Se esconde en» avisa: está dentro de «atÚN AÑOso» → UN AÑO.',
+    dificultad: 'facil',
+  },
+};
+
+export interface InfoHito {
+  id: IdHito;
+  /** Nombre del secreto, ya descubierto. */
+  nombre: string;
+  /** Qué desbloqueó, ya descubierto. */
+  premio: string;
+  /** Pista mientras sigue escondido (se lee en el álbum). */
+  pista: string;
+}
+
+export const HITOS: readonly InfoHito[] = [
+  {
+    id: 'evolucion',
+    nombre: 'Edición extraordinaria',
+    premio: 'La plana evolucionó: siete viñetas nuevas y una que no sale en ningún calendario.',
+    pista: 'Nuestra fecha, escrita como en inglés, despierta algo más grande.',
+  },
+  {
+    id: 'deseo',
+    nombre: 'Once deseos',
+    premio: 'Mis once deseos contigo, y los tuyos para mandármelos.',
+    pista: 'A las once y once se pide un deseo. Aquí también, con viñetas.',
+  },
+  {
+    id: 'abrazo',
+    nombre: 'Un abrazo de siete segundos',
+    premio: 'Desde ahora, todos los días del calendario tienen carta.',
+    pista: 'Abraza tu nombre en la cabecera: no lo sueltes en siete segundos.',
+  },
+  {
+    id: 'medianoche',
+    nombre: 'Una canción de medianoche',
+    premio: 'Una canción para volar un ratico antes de dormir.',
+    pista: 'Algunas cosas solo salen a medianoche.',
+  },
+  {
+    id: 'estrella',
+    nombre: 'Una estrella con tu nombre',
+    premio: 'Tu certificado de estrella y una cifra del código del día 24.',
+    pista: 'Si te quedas un rato mirando la plana, algo cruza el cielo. Atrápalo.',
+  },
+  {
+    id: 'siete-meses',
+    nombre: 'Cápsula del tiempo',
+    premio: 'Una carta que te llegará al correo cuando cumplamos un año. Está en la cabecera.',
+    pista: 'El día que cumplamos siete meses, ven a verme.',
+  },
+];

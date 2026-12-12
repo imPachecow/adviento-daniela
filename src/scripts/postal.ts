@@ -707,6 +707,13 @@ function sorpresa(ctx: Ctx, s: SorpresaLista, dia: number): Bloque[] {
       return cita(ctx, s);
     case 'pista':
       return [rotulo(ctx, 'Una pista'), espacio(22), enCaja(s.acertijo)];
+    case 'criptico':
+      return [rotulo(ctx, 'Un acertijo'), espacio(22), enCaja(s.acertijo)];
+    // Los regalos secretos no se guardan como imagen (carta.ts oculta el botón).
+    case 'deseos':
+    case 'nana':
+    case 'estrella':
+      return [rotulo(ctx, 'Un regalo secreto')];
     case 'pregunta':
       return [rotulo(ctx, 'Una pregunta para los dos'), espacio(22), enCaja(s.pregunta, 42)];
     case 'rasca': {
@@ -863,13 +870,44 @@ export async function imprimirPostal(carta: CartaLista, arte: HTMLElement | null
 export async function imprimirCupon(s: De<'vale'>, dia: number): Promise<Blob> {
   const mensaje = '¡Quiero canjear mi cupón!';
   return imprimir(`${mensaje} ${s.titulo} ${s.detalle ?? ''}`, (ctx) => [
-    ...cabecera(ctx, `Día ${dia} · diciembre de 2026 · Cupón canjeado`),
+    ...cabecera(ctx, `${dia > 32 ? 'Regalo secreto' : `Día ${dia}`} · diciembre de 2026 · Cupón canjeado`),
     espacio(52),
     texto(ctx, mensaje, { tam: 56, familia: ROTULO, centrado: true, interlineado: 1.15, sombra: tinta.cian }),
     espacio(40),
     ...vale(ctx, s, dia),
     ...pie(ctx),
   ]);
+}
+
+/** Los deseos de ella, impresos como una página para mandarlos (regalo del 11:11). */
+export async function imprimirDeseos(deseos: string[]): Promise<Blob> {
+  return imprimir(deseos.join(' '), (ctx) => {
+    const partes: Bloque[] = [
+      ...cabecera(ctx, 'Edición privada · Bogotá, diciembre de 2026 · 11:11'),
+      espacio(52),
+      texto(ctx, `Mis ${deseos.length} deseos contigo`, { tam: 72, familia: ROTULO, centrado: true, interlineado: 1.1, sombra: tinta.rojo }),
+      espacio(36),
+    ];
+    deseos.forEach((deseo, i) => {
+      const t = texto(ctx, deseo, { tam: 40, x: MARGEN + 84, ancho: COLUMNA - 84, interlineado: 1.35 });
+      partes.push({
+        alto: Math.max(t.alto, 64) + 12,
+        pintar(c, y) {
+          c.font = fuente(50, ROTULO);
+          c.textAlign = 'right';
+          c.textBaseline = 'middle';
+          c.fillStyle = tinta.rojo;
+          c.fillText(String(i + 1), MARGEN + 62 + 2.5, y + 30 + 2.2);
+          c.fillStyle = tinta.tinta;
+          c.fillText(String(i + 1), MARGEN + 62, y + 30);
+          c.textAlign = 'left';
+          t.pintar(c, y + 2);
+        },
+      });
+    });
+    partes.push(espacio(24), texto(ctx, '— Daniela', { tam: 52, familia: ROTULO, centrado: true, sombra: tinta.cian }), ...pie(ctx));
+    return partes;
+  });
 }
 
 type Compartido = 'hecho' | 'otra-vez' | 'sin-compartir';
@@ -918,7 +956,17 @@ export async function entregarPostal(png: Blob, dia: number): Promise<boolean> {
  * con el mensaje para adjuntarla. false si hace falta otro toque.
  */
 export async function compartirCupon(png: Blob, dia: number, mensaje: string, whatsapp: string): Promise<boolean> {
-  const archivo = new File([png], `cupon-dia-${dia}.png`, { type: 'image/png' });
+  const archivo = new File([png], dia > 32 ? 'cupon-regalo-secreto.png' : `cupon-dia-${dia}.png`, { type: 'image/png' });
+  const r = await compartir(archivo, mensaje);
+  if (r === 'sin-compartir') {
+    descargar(archivo);
+    window.open(whatsapp, '_blank', 'noopener');
+  }
+  return r !== 'otra-vez';
+}
+
+export async function compartirDeseos(png: Blob, mensaje: string, whatsapp: string): Promise<boolean> {
+  const archivo = new File([png], 'once-deseos.png', { type: 'image/png' });
   const r = await compartir(archivo, mensaje);
   if (r === 'sin-compartir') {
     descargar(archivo);

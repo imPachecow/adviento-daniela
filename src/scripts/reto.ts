@@ -353,7 +353,7 @@ export function crearControladorReto(
           cargado = await s.carga;
         } else {
           const { cargarReto } = await import('./montadores');
-          cargado = await cargarReto(s.reto);
+          cargado = await cargarReto(s.reto, s.dia);
         }
       } catch {
         s.carga = null;
@@ -393,7 +393,7 @@ export function crearControladorReto(
     registrarReto(reto.id);
     s.cargado = null;
     s.carga = import('./montadores')
-      .then((m) => m.cargarReto(reto))
+      .then((m) => m.cargarReto(reto, s.dia))
       .catch(() => undefined);
     const tipo = tipoDe(reto);
     try {

@@ -361,17 +361,16 @@
   height: calc(100% + 0.6rem);
 }
 
-/* ── Pie de plana ──────────────────────────────────────────── */
+/* ── Pie de plana: contraportada ────────────────────────────
+ * Filete doble (grueso + fino), «Avisos de la casa» entre hilos, los
+ * avisos clasificados con titular en versalitas corrido al texto y, abajo,
+ * el pie de imprenta entre filetes (fino + grueso), como en la cabecera.
+ */
 .pie {
   position: relative;
   margin-top: var(--e-7);
-  padding: calc(var(--e-2) + 3px) 0 var(--e-2);
+  padding-top: calc(var(--e-3) + 3px);
   border-top: 3px solid var(--tinta);
-  text-align: center;
-  font-family: var(--f-versal);
-  font-size: var(--t-2);
-  letter-spacing: 0.04em;
-  color: var(--tinta-suave);
 }
 
 .pie::before {
@@ -381,4 +380,156 @@
   top: 3px;
   height: 1.25px;
   background: var(--tinta);
+}
+
+.pie__rotulo {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  font-family: var(--f-versal);
+  font-size: var(--t-3);
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Cabecera de sección en negativo: letra de papel sobre tinta, como un clasificado. */
+.pie__bandera {
+  position: relative;
+  z-index: 0;
+  padding: 0.2em 0.7em 0.15em 0.82em;
+  color: var(--papel);
+}
+
+.pie__bandera::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--tinta);
+  filter: url(#pulso-2);
+}
+
+.pie__rotulo::before,
+.pie__rotulo::after {
+  content: "";
+  flex: 1;
+  height: 1.25px;
+  background: var(--tinta);
+}
+
+.pie__avisos {
+  display: grid;
+  margin-top: var(--e-2);
+}
+
+.pie__aviso {
+  min-width: 0;
+  padding: var(--e-4) 0;
+  font-size: var(--t-2);
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+.pie__aviso + .pie__aviso {
+  border-top: 1.25px solid var(--tinta);
+}
+
+/* Titular corrido: las primeras palabras en versalitas y el texto sigue en la misma línea. */
+.pie__titulo,
+.pie__texto {
+  display: inline;
+}
+
+.pie__titulo {
+  margin-inline-end: 0.3em;
+  font-family: var(--f-versal);
+  font-size: var(--t-3);
+  letter-spacing: 0.03em;
+}
+
+/* El cuadradito de tinta con que arranca cada clasificado. */
+.pie__titulo::before {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-inline-end: 0.4em;
+  background: var(--tinta);
+  vertical-align: 0.08em;
+}
+
+.pie__texto {
+  color: var(--tinta-suave);
+}
+
+.pie__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-2) var(--e-3);
+  margin-top: var(--e-3);
+}
+
+/* El botón del anuario lleva una frase entera mientras no hay cartas. */
+.pie__acciones .boton {
+  max-width: 100%;
+  text-align: start;
+}
+
+.pie__imprenta {
+  position: relative;
+  padding: calc(var(--e-3) + 3px) 0 0;
+  border-top: 1.25px solid var(--tinta);
+  text-align: center;
+  font-family: var(--f-versal);
+  letter-spacing: 0.04em;
+  color: var(--tinta-suave);
+}
+
+.pie__imprenta::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 3px;
+  height: 3px;
+  background: var(--tinta);
+}
+
+.pie__imprenta p {
+  text-wrap: balance;
+}
+
+.pie__linea {
+  font-size: var(--t-2);
+  color: var(--tinta);
+}
+
+.pie__colofon {
+  margin-top: var(--e-1);
+  font-size: var(--t-1);
+}
+
+@media (min-width: 900px) {
+  .pie__avisos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-block: var(--e-3);
+  }
+
+  .pie__aviso {
+    padding: var(--e-2) var(--e-5);
+  }
+
+  .pie__aviso:first-child {
+    padding-inline-start: 0;
+  }
+
+  .pie__aviso:last-child {
+    padding-inline-end: 0;
+  }
+
+  .pie__aviso + .pie__aviso {
+    border-top: 0;
+    border-inline-start: 1.25px solid var(--tinta);
+  }
 }

@@ -1,0 +1,80 @@
+---
+/**
+ * La evolución de la plana: una cinemática de imprenta a pantalla completa.
+ * La coreografía vive en src/scripts/evolucion.ts; aquí solo están las piezas,
+ * todas en reposo (ocultas) hasta que el guion las mueve.
+ */
+import { DIAS_SUPLEMENTO } from '../data/secretos';
+
+const LINEA_1 = 'Edición';
+const LINEA_2 = 'extraordinaria';
+const letras = (texto: string) => [...texto.toUpperCase()];
+const capas = ['cian', 'roja', 'negra'] as const;
+const ONOMATOPEYAS = ['¡KA-CHUNK!', '¡CLAC!', '¡BRRRM!'];
+---
+<dialog class="evolucion" data-evolucion-dialogo aria-labelledby="evolucion-titulo">
+  <div class="evolucion__escena" data-ev-escena>
+    <div class="evolucion__papel" data-ev-papel></div>
+
+    <!-- 1. ¡Alto las prensas! -->
+    <div class="evolucion__alto" data-ev-alto>
+      <svg class="evolucion__rayos" data-ev-rayos viewBox="-460 -460 920 920" aria-hidden="true" focusable="false"><use href="#rayos" /></svg>
+      <svg class="evolucion__onda" data-ev-onda viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">
+        <circle r="60" />
+      </svg>
+      <div class="evolucion__estallido" data-ev-estallido>
+        <svg viewBox="16 3 152 150" aria-hidden="true" focusable="false"><use href="#estallido" /></svg>
+        <p class="evolucion__grito"><span>¡Alto las</span><span>prensas!</span></p>
+      </div>
+      {ONOMATOPEYAS.map((texto, i) => (
+        <p class={`evolucion__onomato evolucion__onomato--${i + 1}`} data-ev-onomato aria-hidden="true">{texto}</p>
+      ))}
+    </div>
+
+    <!-- 2. La rotativa: dos rodillos y la capa de tinta que dejan. -->
+    <div class="evolucion__tinta" data-ev-tinta></div>
+    <div class="evolucion__rodillo evolucion__rodillo--a" data-ev-rodillo aria-hidden="true"><span class="evolucion__eje"></span></div>
+    <div class="evolucion__rodillo evolucion__rodillo--b" data-ev-rodillo aria-hidden="true"><span class="evolucion__eje"></span></div>
+
+    <!-- 3–4. La hoja nueva: titular en tipos móviles, planchas y los días que llegan. -->
+    <div class="evolucion__hoja" data-ev-hoja>
+      <p class="evolucion__filete" data-ev-filete>Año I · Edición extraordinaria · Bogotá, diciembre de 2026</p>
+      <h2 class="evolucion__titular" id="evolucion-titulo">
+        <span class="solo-lector">{LINEA_1} {LINEA_2}</span>
+        {capas.map((capa) => (
+          <span class={`evolucion__capa evolucion__capa--${capa}`} data-ev-capa={capa} aria-hidden="true">
+            <span class="evolucion__linea">{letras(LINEA_1).map((l) => <span class="evolucion__tipo" data-ev-tipo>{l}</span>)}</span>
+            <span class="evolucion__linea">{letras(LINEA_2).map((l) => <span class="evolucion__tipo" data-ev-tipo>{l}</span>)}</span>
+          </span>
+        ))}
+      </h2>
+      <p class="evolucion__bajada" data-ev-bajada>Diciembre no termina el 24</p>
+      <div class="evolucion__llegada">
+        <p class="evolucion__contador" data-ev-contador aria-hidden="true">24</p>
+        <ol class="evolucion__dias" data-ev-dias aria-hidden="true">
+          {DIAS_SUPLEMENTO.map((dia) => (
+            <li class="evolucion__dia" data-ev-dia>
+              <svg class="evolucion__dia-lapiz" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false"><use href="#lapiz-marco" /></svg>
+              <span class="evolucion__dia-num">{dia}</span>
+            </li>
+          ))}
+          <li class="evolucion__dia evolucion__dia--oculto" data-ev-dia data-ev-oculto>
+            <svg class="evolucion__dia-cielo" viewBox="0 0 100 60" preserveAspectRatio="none" focusable="false">
+              <path d="M12 14l1.2 3 3 .3-2.3 2 .7 3-2.6-1.6-2.6 1.6.7-3-2.3-2 3-.3zM70 9l.9 2.2 2.3.2-1.8 1.5.6 2.3-2-1.2-2 1.2.6-2.3-1.8-1.5 2.3-.2zM86 32l.8 1.9 2 .2-1.5 1.3.5 2-1.8-1.1-1.8 1.1.5-2-1.5-1.3 2-.2zM34 40l.6 1.5 1.6.1-1.2 1 .4 1.6-1.4-.8-1.4.8.4-1.6-1.2-1 1.6-.1z" />
+            </svg>
+            <span class="evolucion__dia-num">?</span>
+            <span class="evolucion__dia-cinta">Día oculto</span>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bandas de cine con la narración (también para lectores de pantalla). -->
+  <div class="evolucion__banda evolucion__banda--arriba" data-ev-banda>
+    <button type="button" class="evolucion__saltar" data-ev-saltar>Saltar</button>
+  </div>
+  <div class="evolucion__banda evolucion__banda--abajo" data-ev-banda>
+    <p class="evolucion__narracion" data-ev-narracion aria-live="polite" tabindex="-1"></p>
+  </div>
+</dialog>

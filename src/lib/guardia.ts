@@ -90,7 +90,7 @@ function esAtajoCaptura(e: KeyboardEvent): boolean {
 function esAtajoBloqueado(e: KeyboardEvent): boolean {
   if (e.key === 'F12' || e.code === 'F12') return true;
   const ctrlOCmd = e.ctrlKey || e.metaKey;
-  if (ctrlOCmd && !e.altKey && algunaDe(e, 'cxaspu')) return true;
+  if (ctrlOCmd && !e.altKey && algunaDe(e, 'cxvaspu')) return true;
   if (e.ctrlKey && e.shiftKey && algunaDe(e, 'ijck')) return true;
   if (e.metaKey && e.altKey && algunaDe(e, 'ijuc')) return true;
   return false;
@@ -196,7 +196,7 @@ export function activarGuardia(opciones: OpcionesGuardia): Guardia {
   window.addEventListener('keyup', (e) => alTeclado(e, false), opt);
 
   // Eventos del navegador que se bloquean sin anular
-  for (const nombre of ['contextmenu', 'copy', 'cut', 'selectstart', 'dragstart']) {
+  for (const nombre of ['contextmenu', 'copy', 'cut', 'paste', 'selectstart', 'dragstart']) {
     document.addEventListener(nombre, bloquear, opt);
   }
 

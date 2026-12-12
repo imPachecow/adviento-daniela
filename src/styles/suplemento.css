@@ -1,0 +1,101 @@
+/*
+ * Edición extraordinaria: la tira de 25 a 31 y el día oculto. Solo existe en
+ * pantalla cuando la plana ya evolucionó (html[data-evolucion="si"], que pone
+ * el script del <head> de Plana.astro y plana.ts al evolucionar).
+ */
+
+.suplemento {
+  margin-top: var(--e-7);
+}
+
+html:not([data-evolucion="si"]) .suplemento {
+  display: none;
+}
+
+.suplemento__rotulo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e-1);
+  margin: 0 0 var(--e-4);
+  padding: calc(var(--e-2) + 3px) 0 var(--e-2);
+  border-top: 3px solid var(--tinta);
+  border-bottom: 1.25px solid var(--tinta);
+  text-align: center;
+}
+
+.suplemento__titular {
+  font-family: var(--f-rotulo);
+  font-size: clamp(1.75rem, 1.15rem + 3vw, 3rem);
+  line-height: 1;
+  text-shadow:
+    0.05em 0.045em 0 var(--rojo),
+    -0.035em -0.03em 0 var(--cian);
+  transform: rotate(-1.5deg);
+}
+
+.suplemento__bajada {
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  letter-spacing: 0.04em;
+  color: var(--tinta-suave);
+}
+
+/* ── El día oculto ──────────────────────────────────────────── */
+.vineta__oculto {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* A lápiz: un cielo rayado y tres estrellas de boceto, todavía sin tinta. */
+.vineta[data-oculto][data-estado="boceto"] .vineta__lamina {
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 7px,
+    color-mix(in srgb, var(--boceto) 38%, transparent) 7px 8.5px
+  );
+}
+
+.vineta__oculto-cielo {
+  position: absolute;
+  top: 8%;
+  left: 6%;
+  width: 88%;
+  height: 52%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--lapiz);
+  stroke-width: 1.3px;
+  vector-effect: non-scaling-stroke;
+}
+
+.vineta__oculto-cinta {
+  position: absolute;
+  left: max(8px, 4cqh);
+  bottom: max(8px, 6cqh);
+  padding: 0.2em 0.55em;
+  border: 1.5px solid var(--boceto);
+  background: var(--papel);
+  color: var(--lapiz);
+  font-family: var(--f-versal);
+  font-size: clamp(12px, 9cqh, 16px);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  transform: rotate(-3deg);
+}
+
+.vineta[data-oculto]:not([data-estado="boceto"]) .vineta__lamina {
+  background: var(--azul-noche);
+}
+
+.vineta[data-oculto]:not([data-estado="boceto"]) .vineta__oculto-cielo {
+  fill: var(--amarillo);
+  stroke: var(--tinta);
+}
+
+/* ── Pie: la línea cambia con la edición ────────────────────── */
+html:not([data-evolucion="si"]) .pie__linea--extraordinaria,
+html[data-evolucion="si"] .pie__linea--adviento {
+  display: none;
+}

@@ -13,7 +13,7 @@ import type { Reto } from '../lib/retos/sorteo';
 
 type ModuloPregunta = typeof import('../lib/retos/pregunta-lienzo');
 type ModuloMemoria = typeof import('../lib/retos/juegos/memoria');
-type ModuloAtrapar = typeof import('../lib/retos/juegos/atrapar');
+type ModuloCriptico = typeof import('../lib/retos/juegos/criptico');
 type ModuloDeslizante = typeof import('../lib/retos/juegos/deslizante');
 type ModuloParejas = typeof import('../lib/retos/juegos/parejas');
 type ModuloPuntos = typeof import('../lib/retos/juegos/puntos');
@@ -36,7 +36,7 @@ export interface RetoCargado {
 const MODULOS = import.meta.glob([
   '../lib/retos/pregunta-lienzo.ts',
   '../lib/retos/juegos/memoria.ts',
-  '../lib/retos/juegos/atrapar.ts',
+  '../lib/retos/juegos/criptico.ts',
   '../lib/retos/juegos/deslizante.ts',
   '../lib/retos/juegos/parejas.ts',
   '../lib/retos/juegos/puntos.ts',
@@ -48,7 +48,8 @@ async function cargar<T>(ruta: string): Promise<T> {
   return (await importar()) as T;
 }
 
-export async function cargarReto(reto: Reto): Promise<RetoCargado> {
+/** `dia` es el día que se abre: el críptico lo usa si no hay hora verificada. */
+export async function cargarReto(reto: Reto, dia: number): Promise<RetoCargado> {
   if (reto.tipo === 'pregunta') {
     const { montarPregunta } = await cargar<ModuloPregunta>('../lib/retos/pregunta-lienzo.ts');
     const pregunta = reto.pregunta;
@@ -59,9 +60,11 @@ export async function cargarReto(reto: Reto): Promise<RetoCargado> {
       const m = await cargar<ModuloMemoria>('../lib/retos/juegos/memoria.ts');
       return { montar: m.montarMemoria, ficha: m.FICHA };
     }
-    case 'atrapar': {
-      const m = await cargar<ModuloAtrapar>('../lib/retos/juegos/atrapar.ts');
-      return { montar: m.montarAtrapar, ficha: m.FICHA };
+    case 'criptico': {
+      const m = await cargar<ModuloCriptico>('../lib/retos/juegos/criptico.ts');
+      // La pista del día (y su tiempo, según el nivel) se fija al cargar, como la pregunta.
+      const delDia = m.prepararCriptico(m.fechaDelCriptico(dia));
+      return { montar: (contexto) => m.montarRetoCriptico(contexto, delDia), ficha: m.fichaDe(delDia) };
     }
     case 'deslizante': {
       const m = await cargar<ModuloDeslizante>('../lib/retos/juegos/deslizante.ts');

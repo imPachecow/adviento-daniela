@@ -1,0 +1,366 @@
+/*
+ * El críptico (src/scripts/criptico.ts): una pista de crucigrama críptico.
+ * Marcas de la frase en planchas: amarillo la definición, cian el indicador,
+ * rojo el relleno. Lo usan el reto de la ruleta, la carta y la cápsula.
+ */
+.criptico {
+  /* Las casillas se miden con el ancho del widget (cqi), quepa donde quepa. */
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-3);
+  width: 100%;
+  max-width: 40rem;
+  /* El foco del widget se ve en la casilla amarilla, que es donde se escribe. */
+  outline: none;
+}
+
+.criptico__marcador {
+  align-self: flex-end;
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  letter-spacing: 0.03em;
+  color: var(--tinta-suave);
+}
+
+/* ── La frase ───────────────────────────────────────────────── */
+.criptico__frase {
+  position: relative;
+  padding: var(--e-4) var(--e-5);
+  background: var(--papel-claro);
+  font-size: var(--t-4);
+  line-height: 1.55;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.criptico__frase::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--trazo-medio) solid var(--tinta);
+  filter: url(#pulso-3);
+  pointer-events: none;
+}
+
+.criptico__enumeracion {
+  white-space: nowrap;
+  color: var(--tinta-suave);
+}
+
+.criptico__marca {
+  padding: 0.05em 0.1em;
+  color: var(--tinta);
+  background: none;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.criptico__marca--definicion {
+  background-color: var(--amarillo);
+}
+
+.criptico__marca--indicador {
+  background-color: var(--cian);
+}
+
+/* El rojo de plancha es oscuro para fondo de texto: trama roja y raya roja debajo. */
+.criptico__marca--relleno {
+  background: var(--trama-r);
+  box-shadow: inset 0 -0.16em 0 var(--rojo);
+}
+
+.criptico__marca--definicion.criptico__marca--relleno {
+  background: var(--trama-r), var(--amarillo);
+}
+
+/* ── Notas de las ayudas ────────────────────────────────────── */
+.criptico__notas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--t-2);
+  line-height: 1.35;
+}
+
+.criptico__notas:empty {
+  display: none;
+}
+
+.criptico__nota {
+  position: relative;
+  padding-left: 1.5rem;
+}
+
+.criptico__nota::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.2em;
+  width: 0.95rem;
+  height: 0.95rem;
+  border: var(--trazo-fino) solid var(--tinta);
+}
+
+.criptico__nota--definicion::before {
+  background: var(--amarillo);
+}
+.criptico__nota--indicador::before {
+  background: var(--cian);
+}
+.criptico__nota--relleno::before {
+  background: var(--trama-r-densa), var(--papel-claro);
+  box-shadow: inset 0 -0.2rem 0 var(--rojo);
+}
+
+.criptico__nota b {
+  font-weight: 400;
+  font-family: var(--f-versal);
+  letter-spacing: 0.02em;
+}
+
+/* ── Casillas de la respuesta ───────────────────────────────── */
+.criptico__casillas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--e-2) var(--e-5);
+}
+
+.criptico__palabra {
+  display: flex;
+  gap: 4px;
+}
+
+/* Caben nueve casillas a lo ancho: ninguna respuesta del banco pasa de ocho letras por palabra. */
+.criptico__casilla {
+  width: min(2.6rem, calc((100cqi - 2rem) / 9));
+  aspect-ratio: 5 / 6;
+  padding: 0;
+  border: var(--trazo-medio) solid var(--tinta);
+  border-radius: var(--radio);
+  background: var(--papel-claro);
+  color: var(--tinta);
+  font-family: var(--f-rotulo);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.criptico__casilla[aria-current="true"] {
+  background: var(--amarillo);
+  box-shadow: 0 0 0 2px var(--tinta);
+}
+
+/* Letra regalada por una ayuda: impresa en cian y fija. */
+.criptico__casilla[data-fija] {
+  background: var(--trama-c), var(--papel-claro);
+  cursor: default;
+}
+
+.criptico__casilla:focus-visible {
+  outline: var(--anillo) solid var(--cian);
+  outline-offset: 1px;
+}
+
+.criptico__casillas--tiembla {
+  animation: criptico-tiembla 320ms linear;
+}
+
+@keyframes criptico-tiembla {
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+
+.criptico__aviso {
+  min-height: 1.35em;
+  font-size: var(--t-2);
+  line-height: 1.35;
+  text-align: center;
+  color: var(--rojo-tinta);
+}
+
+/* ── Ayudas ─────────────────────────────────────────────────── */
+.criptico__ayudas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--e-2);
+}
+
+/* Más específico que .boton y .boton--chico, carguen en el orden que carguen. */
+.criptico__ayudas .criptico__ayuda {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding-inline: var(--e-2);
+  line-height: 1.1;
+}
+
+/* La ayuda lleva a su izquierda la plancha con la que marca la frase. */
+.criptico__ayuda--definicion {
+  box-shadow: inset 0.45rem 0 0 var(--amarillo);
+}
+.criptico__ayuda--indicador {
+  box-shadow: inset 0.45rem 0 0 var(--cian);
+}
+.criptico__ayuda--relleno {
+  box-shadow: inset 0.45rem 0 0 var(--rojo);
+}
+
+.criptico__ayuda-coste {
+  font-family: var(--f-mano);
+  font-size: var(--t-1);
+  color: var(--tinta-suave);
+}
+
+/* ── Teclado de la hoja ─────────────────────────────────────── */
+.criptico__teclado {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.criptico__tecla {
+  min-height: 2.75rem;
+  padding: 0;
+  border: var(--trazo-medio) solid var(--tinta);
+  border-radius: var(--radio);
+  background: var(--papel-claro);
+  color: var(--tinta);
+  font-family: var(--f-rotulo);
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.criptico__tecla:active {
+  background: var(--amarillo);
+}
+
+.criptico__tecla:focus-visible {
+  outline: var(--anillo) solid var(--cian);
+  outline-offset: 1px;
+}
+
+.criptico__tecla--borrar {
+  grid-column: span 3;
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+}
+
+.criptico__tecla--comprobar {
+  grid-column: span 6;
+  background: var(--amarillo);
+  border-width: var(--trazo-grueso);
+  font-size: var(--t-3);
+}
+
+.criptico__tecla--comprobar:active {
+  background: var(--naranja);
+}
+
+/* ── ¡Resuelto! ─────────────────────────────────────────────── */
+.criptico[data-estado="resuelta"] .criptico__marcador,
+.criptico[data-estado="resuelta"] .criptico__aviso,
+.criptico[data-estado="resuelta"] .criptico__ayudas,
+.criptico[data-estado="resuelta"] .criptico__teclado {
+  display: none;
+}
+
+.criptico[data-estado="resuelta"] .criptico__casilla {
+  cursor: default;
+  color: var(--tinta);
+}
+
+.criptico__resultado {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e-1);
+  padding: var(--e-4) var(--e-4) var(--e-5);
+  background: var(--amarillo);
+  text-align: center;
+  animation: criptico-sello var(--d-lenta) var(--salida) both;
+}
+
+.criptico__resultado[hidden] {
+  display: none;
+}
+
+.criptico__resultado::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--trazo-grueso) solid var(--tinta);
+  filter: url(#pulso-2);
+  pointer-events: none;
+}
+
+@keyframes criptico-sello {
+  from {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+.criptico__sello,
+.criptico__puntos {
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  letter-spacing: 0.06em;
+}
+
+.criptico__respuesta {
+  font-family: var(--f-rotulo);
+  font-size: clamp(2.25rem, 1.8rem + 3vw, 3.5rem);
+  line-height: 1.05;
+  text-shadow:
+    0.05em 0.045em 0 var(--rojo),
+    -0.035em -0.03em 0 var(--cian);
+  transform: rotate(-3deg);
+}
+
+.criptico__explicacion {
+  max-width: 30rem;
+  font-size: var(--t-3);
+  line-height: 1.35;
+}
+
+.criptico__pie {
+  font-size: var(--t-2);
+  color: var(--tinta-suave);
+}
+
+@media (max-width: 30rem) {
+  .criptico__frase {
+    padding: var(--e-3) var(--e-4);
+    font-size: var(--t-3);
+  }
+  .criptico__ayudas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .criptico__tecla {
+    min-height: 2.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .criptico__resultado {
+    animation: criptico-funde var(--d-media) linear both;
+  }
+  @keyframes criptico-funde {
+    from {
+      opacity: 0;
+    }
+  }
+}

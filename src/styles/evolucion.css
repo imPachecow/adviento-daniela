@@ -1,0 +1,440 @@
+/*
+ * La evolución: cinemática de imprenta a pantalla completa (src/scripts/evolucion.ts).
+ * Todo empieza oculto; el guion lo mueve con la Web Animations API y deja
+ * cada pieza en su sitio con fill: forwards. Bandas negras de cine arriba y
+ * abajo, con la narración y el botón «Saltar».
+ */
+
+.evolucion {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+  color: var(--tinta);
+}
+
+.evolucion::backdrop {
+  background: transparent;
+}
+
+.evolucion__escena {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: circle(0% at var(--ev-x, 50%) var(--ev-y, 50%));
+}
+
+.evolucion__papel {
+  position: absolute;
+  inset: 0;
+  background-color: var(--papel);
+  background-image: var(--grano), var(--mancha);
+}
+
+/* ── 1. ¡Alto las prensas! ──────────────────────────────────── */
+.evolucion__alto {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.evolucion__rayos {
+  position: absolute;
+  width: 210vmax;
+  height: 210vmax;
+  left: calc(50% - 105vmax);
+  top: calc(50% - 105vmax);
+  opacity: 0;
+}
+
+.evolucion__rayos use {
+  stroke: var(--tinta);
+  stroke-width: 6;
+  stroke-linejoin: round;
+}
+
+.evolucion__onda {
+  position: absolute;
+  width: 80vmin;
+  height: 80vmin;
+  left: calc(50% - 40vmin);
+  top: calc(50% - 40vmin);
+  overflow: visible;
+  opacity: 0;
+}
+
+.evolucion__onda circle {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 0.5 9;
+}
+
+.evolucion__estallido {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(82vmin, 640px);
+  aspect-ratio: 152 / 150;
+  opacity: 0;
+}
+
+.evolucion__estallido svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.evolucion__grito {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--f-rotulo);
+  font-size: clamp(2rem, 8.6vmin, 4.9rem);
+  line-height: 0.98;
+  color: var(--amarillo);
+  text-shadow:
+    0.05em 0.045em 0 var(--rojo),
+    -0.035em -0.03em 0 var(--cian);
+  transform: rotate(-6deg);
+  text-align: center;
+}
+
+.evolucion__onomato {
+  position: absolute;
+  margin: 0;
+  font-family: var(--f-rotulo);
+  font-size: clamp(2rem, 9vmin, 5rem);
+  line-height: 1;
+  -webkit-text-stroke: 0.04em var(--tinta);
+  paint-order: stroke fill;
+  text-shadow: 0.06em 0.05em 0 var(--tinta);
+  opacity: 0;
+  white-space: nowrap;
+}
+
+.evolucion__onomato--1 {
+  left: 6%;
+  top: 16%;
+  color: var(--cian);
+  rotate: -12deg;
+}
+
+.evolucion__onomato--2 {
+  right: 6%;
+  top: 34%;
+  color: var(--rojo);
+  rotate: 9deg;
+}
+
+.evolucion__onomato--3 {
+  left: 18%;
+  bottom: 15%;
+  color: var(--amarillo);
+  rotate: -5deg;
+}
+
+/* ── 2. La rotativa ─────────────────────────────────────────── */
+.evolucion__tinta {
+  position: absolute;
+  inset: 0;
+  background: var(--tinta);
+  clip-path: inset(0 0 100% 0);
+}
+
+.evolucion__rodillo {
+  --alto-rodillo: clamp(72px, 14vh, 150px);
+  position: absolute;
+  left: -4vw;
+  top: 0;
+  width: 108vw;
+  height: var(--alto-rodillo);
+  border-block: 4px solid var(--tinta);
+  background: repeating-linear-gradient(180deg, #141414 0 11px, #34322d 11px 14px) 0 0 / 100% 28px;
+  transform: translateY(-130%);
+}
+
+/* Brillo duro del cilindro: una franja plana, como en la tinta de imprenta. */
+.evolucion__rodillo::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 18%;
+  height: 11%;
+  background: var(--papel-claro);
+  opacity: 0.32;
+}
+
+.evolucion__rodillo--b {
+  background: repeating-linear-gradient(180deg, var(--cian) 0 11px, var(--azul-noche) 11px 14px) 0 0 / 100% 28px;
+}
+
+.evolucion__eje::before,
+.evolucion__eje::after {
+  content: "";
+  position: absolute;
+  top: 28%;
+  width: 6vw;
+  height: 44%;
+  background: var(--papel-hondo);
+  border: 3px solid var(--tinta);
+}
+
+.evolucion__eje::before {
+  left: 0;
+}
+
+.evolucion__eje::after {
+  right: 0;
+}
+
+/* ── 3–4. La hoja nueva ─────────────────────────────────────── */
+.evolucion__hoja {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.75rem, 2.6vh, 1.75rem);
+  padding: clamp(56px, 11vh, 100px) var(--margen-plana);
+  background-color: var(--papel);
+  background-image: var(--grano), var(--mancha);
+  transform: translateY(105%);
+  text-align: center;
+}
+
+.evolucion__filete {
+  width: min(100%, 52rem);
+  padding: calc(var(--e-2) + 3px) 0 var(--e-2);
+  border-top: 3px solid var(--tinta);
+  border-bottom: 1.25px solid var(--tinta);
+  font-family: var(--f-versal);
+  font-size: clamp(0.85rem, 2.4vw, 1.0625rem);
+  letter-spacing: 0.04em;
+  opacity: 0;
+}
+
+.evolucion__titular {
+  display: grid;
+  margin: 0;
+  font-family: var(--f-rotulo);
+  font-weight: 400;
+  font-size: clamp(2.1rem, 10.2vw, 7.5rem);
+  line-height: 0.96;
+  letter-spacing: -0.01em;
+}
+
+.evolucion__capa {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.evolucion__capa--cian {
+  color: var(--cian);
+  mix-blend-mode: multiply;
+  translate: 0.05em 0.045em;
+  opacity: 0;
+}
+
+.evolucion__capa--roja {
+  color: var(--rojo);
+  mix-blend-mode: multiply;
+  translate: -0.035em 0.03em;
+  opacity: 0;
+}
+
+.evolucion__linea {
+  display: block;
+  white-space: nowrap;
+}
+
+.evolucion__tipo {
+  display: inline-block;
+}
+
+.evolucion__capa--negra .evolucion__tipo {
+  opacity: 0;
+}
+
+.evolucion__bajada {
+  margin: 0;
+  font-family: var(--f-mano);
+  font-size: clamp(1.3rem, 4.4vw, 2.25rem);
+  line-height: 1.1;
+  clip-path: inset(0 100% 0 0);
+}
+
+.evolucion__llegada {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.75rem, 3vw, 2rem);
+  margin-top: clamp(0.25rem, 1.5vh, 1rem);
+}
+
+.evolucion__contador {
+  margin: 0;
+  min-width: 2.2ch;
+  font-family: var(--f-rotulo);
+  font-size: clamp(3.6rem, 17vmin, 9rem);
+  line-height: 1;
+  text-shadow: 0.05em 0.045em 0 var(--rojo);
+  opacity: 0;
+}
+
+.evolucion__dias {
+  --lado-dia: clamp(2.7rem, 10.5vmin, 6rem);
+  display: grid;
+  grid-template-columns: repeat(8, var(--lado-dia));
+  gap: clamp(0.4rem, 1.4vmin, 0.875rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 599px) {
+  .evolucion__dias {
+    --lado-dia: clamp(3.1rem, 17vw, 4.5rem);
+    grid-template-columns: repeat(4, var(--lado-dia));
+  }
+}
+
+.evolucion__dia {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--lado-dia);
+  aspect-ratio: 4 / 5;
+  opacity: 0;
+}
+
+.evolucion__dia-lapiz {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--lapiz);
+  stroke-width: 2px;
+}
+
+.evolucion__dia-num {
+  position: relative;
+  font-family: var(--f-rotulo);
+  font-size: calc(var(--lado-dia) * 0.5);
+  line-height: 1;
+  color: color-mix(in srgb, var(--boceto) 38%, transparent);
+  -webkit-text-stroke: 0.035em var(--lapiz);
+}
+
+.evolucion__dia--oculto {
+  background: var(--azul-noche);
+  outline: 3px solid var(--tinta);
+  overflow: hidden;
+}
+
+.evolucion__dia--oculto .evolucion__dia-num {
+  color: var(--amarillo);
+  -webkit-text-stroke: 0;
+  text-shadow: 0.05em 0.045em 0 var(--rojo);
+}
+
+.evolucion__dia-cielo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 60%;
+  fill: var(--amarillo);
+}
+
+.evolucion__dia-cinta {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 6%;
+  font-family: var(--f-versal);
+  font-size: calc(var(--lado-dia) * 0.16);
+  line-height: 1;
+  color: var(--papel-claro);
+  letter-spacing: 0.02em;
+}
+
+/* ── Bandas de cine ─────────────────────────────────────────── */
+.evolucion__banda {
+  position: absolute;
+  z-index: 10;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: clamp(46px, 9vh, 84px);
+  padding-inline: var(--margen-plana);
+  background: var(--tinta);
+}
+
+.evolucion__banda--arriba {
+  top: 0;
+  justify-content: flex-end;
+  transform: translateY(-100%);
+}
+
+.evolucion__banda--abajo {
+  bottom: 0;
+  transform: translateY(100%);
+}
+
+.evolucion__narracion {
+  margin: 0;
+  outline: none;
+  max-width: 44rem;
+  font-family: var(--f-mano);
+  font-size: clamp(1rem, 3.4vw, 1.4rem);
+  line-height: 1.2;
+  color: var(--papel-claro);
+  text-align: center;
+}
+
+.evolucion__saltar {
+  min-height: 34px;
+  padding: 0.15rem 0.9rem;
+  border: 1.5px solid var(--papel);
+  border-radius: var(--radio);
+  background: transparent;
+  color: var(--papel);
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.evolucion__saltar[data-visible] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.evolucion__saltar:hover {
+  background: var(--papel);
+  color: var(--tinta);
+}
+
+.evolucion__saltar:focus-visible {
+  outline: var(--anillo) solid var(--amarillo);
+  outline-offset: 2px;
+}

@@ -10,7 +10,7 @@
  */
 import qrcode from 'qrcode-generator';
 import { abrir as abrirSellada, type CartaLista, type SorpresaLista } from '../lib/cifrado';
-import { estadoSorpresa, leerProgreso } from '../lib/progreso';
+import { estadoSorpresa, leerProgreso, tieneHito } from '../lib/progreso';
 import { sonar } from './sonido';
 
 type De<T extends SorpresaLista['tipo']> = Extract<SorpresaLista, { tipo: T }>;
@@ -167,10 +167,16 @@ function sorpresaImpresa(s: SorpresaLista, dia: number): HTMLElement {
         return [rotulo('Tienes una cita'), el('div', 'boleto', el('p', 'boleto__cabeza', 'Admite a dos'), el('dl', 'boleto__datos', ...datos))];
       }
       case 'pista':
-        // La ayudita sigue escondida en la carta: el anuario no la destapa.
-        return [rotulo('Una pista'), el('p', 'pista__acertijo', s.acertijo)];
+      case 'criptico':
+        // Los acertijos solo se leen en la carta, con la guardia puesta: no se imprimen.
+        return [rotulo(s.tipo === 'pista' ? 'Una pista' : 'Un acertijo'), el('p', 'pista__acertijo', 'Este acertijo solo se lee en la carta.')];
       case 'pregunta':
         return [rotulo('Una pregunta para los dos'), el('p', 'pregunta__texto', s.pregunta)];
+      // Los regalos secretos no entran en el anuario (solo los días abiertos).
+      case 'deseos':
+      case 'nana':
+      case 'estrella':
+        return [rotulo('Un regalo secreto')];
       case 'rasca':
         // Sin rascar, el mensaje no se imprime: sale la capa, como en la postal.
         return [
@@ -192,6 +198,9 @@ function paginaCarta(carta: CartaLista): HTMLElement {
     el('p', 'carta__saludo', carta.saludo),
     el('div', 'carta__cuerpo', ...carta.parrafos.map((parrafo) => el('p', '', parrafo))),
   );
+  if (Array.isArray(carta.nueva) && tieneHito('abrazo')) {
+    texto.append(el('section', 'carta__nueva', el('p', 'carta__nueva-rotulo', 'Carta nueva'), ...carta.nueva.map((p) => el('p', '', p))));
+  }
   if (carta.sorpresa) texto.append(sorpresaImpresa(carta.sorpresa, carta.dia));
   texto.append(el('div', 'anuario__cierre', el('p', 'carta__despedida', carta.despedida), el('p', 'carta__firma', carta.firma)));
   if (carta.posdata) texto.append(el('p', 'carta__posdata', carta.posdata));
@@ -256,13 +265,17 @@ export function iniciarAnuario(): void {
     else botonPie!.setAttribute('aria-disabled', 'true');
   }
 
-  function abrirDialogo(): void {
+  function componer(): boolean {
     const cartas = diasAbiertosOrdenados().flatMap((d) => abrirDia(bloques, d) ?? []);
-    if (cartas.length === 0) return;
-
+    if (cartas.length === 0) return false;
     const hoja = armarDocumento(cartas);
     documento!.replaceChildren(hoja);
     impreso!.replaceChildren(hoja.cloneNode(true));
+    return true;
+  }
+
+  function abrirDialogo(): void {
+    if (!componer()) return;
     tituloPagina = document.title;
     document.title = TITULO_PDF;
     dialogo!.showModal();

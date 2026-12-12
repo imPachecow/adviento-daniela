@@ -41,19 +41,45 @@ const MOVIL: readonly (readonly number[])[] = [
   [60],
 ];
 
-function aplanar(filas: readonly (readonly number[])[], nombre: string): number[] {
+/**
+ * Edición extraordinaria: 25 a 31 y el día oculto (8 viñetas) en su propia rejilla.
+ * El oculto cierra la tira; en tableta y móvil ocupa todo el ancho.
+ */
+const SUPLEMENTO_ESCRITORIO: readonly (readonly number[])[] = [
+  [15, 13, 17, 15],
+  [13, 15, 12, 20],
+];
+
+const SUPLEMENTO_TABLETA: readonly (readonly number[])[] = [
+  [20, 22, 18],
+  [16, 14, 17, 13],
+  [60],
+];
+
+const SUPLEMENTO_MOVIL: readonly (readonly number[])[] = [
+  [34, 26],
+  [60],
+  [25, 35],
+  [33, 27],
+  [60],
+];
+
+function aplanar(filas: readonly (readonly number[])[], nombre: string, total = 24): number[] {
   for (const fila of filas) {
     const suma = fila.reduce((a, b) => a + b, 0);
     if (suma !== 60) throw new Error(`Composición ${nombre}: una tira suma ${suma} columnas en vez de 60.`);
   }
   const plano = filas.flat();
-  if (plano.length !== 24) throw new Error(`Composición ${nombre}: ${plano.length} viñetas en vez de 24.`);
+  if (plano.length !== total) throw new Error(`Composición ${nombre}: ${plano.length} viñetas en vez de ${total}.`);
   return plano;
 }
 
 const D = aplanar(ESCRITORIO, 'escritorio');
 const T = aplanar(TABLETA, 'tableta');
 const M = aplanar(MOVIL, 'móvil');
+const SD = aplanar(SUPLEMENTO_ESCRITORIO, 'suplemento escritorio', 8);
+const ST = aplanar(SUPLEMENTO_TABLETA, 'suplemento tableta', 8);
+const SM = aplanar(SUPLEMENTO_MOVIL, 'suplemento móvil', 8);
 
 export interface Tramos {
   d: number;
@@ -63,4 +89,9 @@ export interface Tramos {
 
 export function tramosDe(dia: number): Tramos {
   return { d: D[dia - 1]!, t: T[dia - 1]!, m: M[dia - 1]! };
+}
+
+/** Tramos de la viñeta en la posición `indice` (0–7) de la edición extraordinaria. */
+export function tramosSuplemento(indice: number): Tramos {
+  return { d: SD[indice]!, t: ST[indice]!, m: SM[indice]! };
 }
