@@ -240,7 +240,7 @@ function portada(cartas: CartaLista[]): HTMLElement {
     'section',
     'anuario__pagina anuario__portada',
     mancheta,
-    filete('Edición privada · Bogotá, diciembre de 2026'),
+    filete('Edición privada · Bello, diciembre de 2026'),
     el('h3', 'anuario__titular', 'Anuario 2026'),
     el('p', 'anuario__cuenta', cuenta),
     el('p', 'sorpresa__rotulo anuario__sumario-rotulo', 'Sumario'),
@@ -249,7 +249,7 @@ function portada(cartas: CartaLista[]): HTMLElement {
 }
 
 function armarDocumento(cartas: CartaLista[]): HTMLElement {
-  const colofon = el('footer', 'anuario__colofon', el('p', 'anuario__fin', 'Fin'), filete('Impreso con amor · Bogotá, diciembre de 2026'));
+  const colofon = el('footer', 'anuario__colofon', el('p', 'anuario__fin', 'Fin'), filete('Impreso con amor · Bello, diciembre de 2026'));
   return el('div', 'anuario__hoja', portada(cartas), ...cartas.map(paginaCarta), colofon);
 }
 

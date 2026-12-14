@@ -485,7 +485,7 @@ export function estrella(s: De<'estrella'>, dia: number): HTMLElement[] {
     el('p', 'certificado__texto', `Por la presente se hace constar que la estrella más brillante de la ${s.constelacion} lleva, desde hoy y para siempre, el nombre de`),
     el('p', 'certificado__nombre', s.nombre),
     el('p', 'certificado__coordenadas', s.coordenadas),
-    el('p', 'certificado__sello', 'Observatorio de Adviento · Bogotá, diciembre de 2026'),
+    el('p', 'certificado__sello', 'Observatorio de Adviento · Bello, diciembre de 2026'),
   );
   void animar(linea, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 1800, delay: 500, easing: 'ease-in-out', fill: 'backwards' });
 

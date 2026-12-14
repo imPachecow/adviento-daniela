@@ -777,7 +777,7 @@ function pie(ctx: Ctx): Bloque[] {
   return [
     espacio(72),
     filetes(true),
-    texto(ctx, 'Calendario de Adviento · Bogotá, diciembre de 2026', {
+    texto(ctx, 'Calendario de Adviento · Bello, diciembre de 2026', {
       tam: 28,
       familia: VERSAL,
       centrado: true,
@@ -892,7 +892,7 @@ export async function imprimirCupon(s: De<'vale'>, dia: number): Promise<Blob> {
 export async function imprimirDeseos(deseos: string[]): Promise<Blob> {
   return imprimir(deseos.join(' '), (ctx) => {
     const partes: Bloque[] = [
-      ...cabecera(ctx, 'Edición privada · Bogotá, diciembre de 2026 · 11:11'),
+      ...cabecera(ctx, 'Edición privada · Bello, diciembre de 2026 · 11:11'),
       espacio(52),
       texto(ctx, `Mis ${deseos.length} deseos contigo`, { tam: 72, familia: ROTULO, centrado: true, interlineado: 1.1, sombra: tinta.rojo }),
       espacio(36),

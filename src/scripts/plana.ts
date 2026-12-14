@@ -322,7 +322,7 @@ async function arrancar(): Promise<void> {
     else if (diaDisponible(1, hoy)) numeroEl.textContent = 'Año I · Edición completa';
     else numeroEl.textContent = 'Año I · Número cero';
     const coletilla = modo === 'memoria' ? 'sin conexión: fecha del último día comprobado' : 'Calendario de Adviento';
-    fechaEl.textContent = `Bogotá · ${fechaLarga(hoy)} · ${coletilla}`;
+    fechaEl.textContent = `Bello · ${fechaLarga(hoy)} · ${coletilla}`;
   }
 
   function vinetaDeHoy(): HTMLButtonElement | undefined {

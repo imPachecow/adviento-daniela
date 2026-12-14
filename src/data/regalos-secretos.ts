@@ -80,7 +80,7 @@ Daniela, atrapaste esta estrellita y ahora es tuya, y como las estrellas guían,
     dia: 45,
     titulo: 'Una bola de nieve',
     texto: `
-Sacudiste la viñeta 18 y se puso a nevar. En Bogotá no nieva, así que te hice una bola de nieve para que nuestra primera Navidad nieve cuando tú quieras. Deslízala con el dedo y mira.
+Sacudiste la viñeta 18 y se puso a nevar. En Colombia no nieva, así que te hice una bola de nieve para que nuestra primera Navidad nieve cuando tú quieras. Deslízala con el dedo y mira.
 `,
     sorpresa: { tipo: 'bola-nieve', grabado: 'Nuestra primera Navidad · 2026' },
   },
