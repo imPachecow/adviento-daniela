@@ -74,6 +74,14 @@ export function fijarRelojVigente(reloj: Reloj): void {
   relojVigente = reloj;
 }
 
+/** Hora de Bogotá del reloj verificado en vivo (nunca la guardada), o null. */
+export function horaBogotaEnVivo(): { h: number; min: number } | null {
+  const ms = relojVigente?.verificado ? relojVigente.ahoraMs() : null;
+  if (ms === null || ms === undefined) return null;
+  const d = new Date(ms + DESFASE_BOGOTA_MS);
+  return { h: d.getUTCHours(), min: d.getUTCMinutes() };
+}
+
 /** Instante actual verificado (avanza en vivo), o la última hora verificada guardada, o null. */
 export function ahoraVerificado(): number | null {
   if (relojVigente?.verificado) return relojVigente.ahoraMs();

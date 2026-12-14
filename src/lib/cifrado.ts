@@ -12,7 +12,11 @@ import type { Sorpresa } from '../data/cartas';
 export type ClaseSpotify = 'track' | 'album' | 'playlist' | 'episode';
 
 /** La sorpresa ya preparada: la canción llega como clase e id de Spotify, el resto tal cual. */
-export type SorpresaLista = Exclude<Sorpresa, { tipo: 'cancion' }> | { tipo: 'cancion'; clase: ClaseSpotify; id: string };
+export type SorpresaLista =
+  | Exclude<Sorpresa, { tipo: 'cancion' } | { tipo: 'caja-musica' }>
+  | { tipo: 'cancion'; clase: ClaseSpotify; id: string }
+  /** La playlist llega como clase e id de Spotify; sin enlace todavía, no llega. */
+  | { tipo: 'caja-musica'; nombre: string; playlist?: { clase: ClaseSpotify; id: string } };
 
 export interface CartaLista {
   dia: number;

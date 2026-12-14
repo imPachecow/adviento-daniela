@@ -567,6 +567,8 @@ export function crearControladorReto(
     otroTexto.textContent = tipo === 'carga' ? 'Reintentar' : 'Otro reto';
     otroBtn.disabled = false;
     otroBtn.focus({ preventScroll: true });
+    // Perder de verdad (no abandonar ni anular) tiene premio: src/scripts/navidad/disparadores.ts.
+    if (tipo === 'fallo' || tipo === 'tiempo') document.dispatchEvent(new CustomEvent('reto-perdido', { detail: s.dia }));
   }
 
   function cerrarTrasExito(s: Sesion): void {

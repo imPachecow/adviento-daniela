@@ -21,7 +21,9 @@ export const DIA_MAXIMO = DIA_OCULTO;
 /** Resumen de la secuencia de viñetas que despierta la evolución (no se guarda en claro). */
 export const RESUMEN_EVOLUCION = 0x7a9e0b4c;
 
-export type IdRegalo = 'deseo' | 'abrazo' | 'medianoche' | 'estrella' | 'siete-meses';
+/** Los secretos de Navidad (tanda 3): cada uno se encuentra con un gesto y trae un objeto en 3D. */
+export type IdNavidad = 'bola-nieve' | 'guirnalda' | 'muerdago' | 'trineo' | 'caja-musica' | 'esfera' | 'media' | 'chocolate';
+export type IdRegalo = 'deseo' | 'abrazo' | 'medianoche' | 'estrella' | 'siete-meses' | IdNavidad;
 export type IdHito = 'evolucion' | IdRegalo;
 /** Los regalos que se abren como una carta (la cápsula del tiempo tiene su propio modal). */
 export type IdRegaloCarta = Exclude<IdRegalo, 'siete-meses'>;
@@ -32,10 +34,19 @@ export const CARTA_REGALO: Readonly<Record<IdRegaloCarta, number>> = {
   abrazo: 42,
   medianoche: 43,
   estrella: 44,
+  'bola-nieve': 45,
+  // El 46 es el estado de la cápsula del tiempo (CAPSULA.estado).
+  guirnalda: 47,
+  muerdago: 48,
+  trineo: 49,
+  'caja-musica': 50,
+  esfera: 51,
+  media: 52,
+  chocolate: 53,
 };
 
 /** Número interno más alto de las cartas de los regalos (para validar su estado en el progreso). */
-export const CARTA_SECRETA_MAXIMA = 50;
+export const CARTA_SECRETA_MAXIMA = 60;
 
 /** Los regalos que se abren con una secuencia de viñetas. */
 export interface Regalo {
@@ -71,6 +82,30 @@ export const ESTRELLA_FUGAZ_CADA_MS = 120_000;
 
 /** Medianoche: la luna sale en la línea de fecha durante esta hora de Bogotá (00:00–00:59). */
 export const HORA_MEDIANOCHE = 0;
+
+/** Bola de nieve: copos que tienen que caer dentro de la viñeta al sacudirla. */
+export const VINETA_NIEVE = 18;
+export const COPOS_BOLA = 18;
+
+/** Guirnalda: bombillos que se encienden al repasar el borde de la viñeta. */
+export const VINETA_GUIRNALDA = 20;
+export const LUCES_GUIRNALDA = 20;
+
+/** Muérdago: un hilo de una viñeta a la otra. */
+export const MUERDAGO_DESDE = 10;
+export const MUERDAGO_HASTA = 2;
+
+/** Trineo: pasa por la línea de fecha desde las 12:27 de Bogotá, durante 27 minutos. */
+export const TRINEO_HORA = 12;
+export const TRINEO_MINUTO = 27;
+export const TRINEO_MINUTOS = 27;
+
+/** Caja de música: vueltas de cuerda sobre la viñeta. */
+export const VINETA_CUERDA = 7;
+export const VUELTAS_CUERDA = 7;
+
+/** Media: cuánto hay que jalar la mancheta hacia abajo (px). */
+export const JALON_MEDIA = 110;
 
 /** Golpes a la viñeta 29 que hacen falta para romperla y sacar la cápsula del tiempo. */
 export const GOLPES_CAPSULA = 12;
@@ -166,5 +201,53 @@ export const HITOS: readonly InfoHito[] = [
     nombre: 'Cápsula del tiempo',
     premio: 'Rompiste la viñeta 29: una carta que te llegará al correo cuando cumplamos un año. Está en la cabecera.',
     pista: 'La viñeta 29 guarda algo. Insiste hasta que se rompa.',
+  },
+  {
+    id: 'bola-nieve',
+    nombre: 'Una bola de nieve',
+    premio: 'Nuestra primera Navidad, guardada en una bola de nieve. Deslízala y vuelve a nevar.',
+    pista: 'Hay una viñeta que se vuelve nieve si la sacudes. Cuenta los copos: dieciocho.',
+  },
+  {
+    id: 'guirnalda',
+    nombre: 'Veinte luces',
+    premio: 'Prendiste el alumbrado: una tarjeta de Navidad que se abre en tus manos.',
+    pista: 'La viñeta 20 quiere luces. Dale la vuelta completa con el dedo, por todo el borde.',
+  },
+  {
+    id: 'muerdago',
+    nombre: 'Bajo el muérdago',
+    premio: 'Un cupón por un Colibrí morado de Cosechas.',
+    pista: 'Diez y dos: tiende un hilo de la una a la otra y mira qué cuelga en medio.',
+  },
+  {
+    id: 'trineo',
+    nombre: 'Se le cayó al trineo',
+    premio: 'Un boleto para una comida hecha por nosotros, junticos.',
+    pista: 'A las doce y veintisiete el trineo pasa por la fecha. Tienes veintisiete minutos.',
+  },
+  {
+    id: 'caja-musica',
+    nombre: 'La caja de música',
+    premio: 'Una caja de música y nuestra playlist: «Nosotros».',
+    pista: 'La viñeta 7 se puede dar cuerda: siete vueltas con el dedo.',
+  },
+  {
+    id: 'esfera',
+    nombre: 'Nuestra primera Navidad',
+    premio: 'Una esfera para el árbol, pintada por ti. Está colgada en la cabecera.',
+    pista: 'En la letra menuda del pie de página se escondió un arbolito.',
+  },
+  {
+    id: 'media',
+    nombre: 'La media de Navidad',
+    premio: 'Una media con tres cosas adentro: un bastón, un carbón y un boleto.',
+    pista: 'La mancheta tiene algo colgado. Jálala hacia abajo.',
+  },
+  {
+    id: 'chocolate',
+    nombre: 'Un chocolate caliente',
+    premio: 'Una taza de chocolate y otra cifra del código del día 24.',
+    pista: 'Perder también tiene premio.',
   },
 ];

@@ -1,0 +1,769 @@
+/* ══ Secretos de Navidad (tanda 3) ══════════════════════════════
+   Objetos en 3D de historieta (src/scripts/navidad/), sus cinemáticas
+   y lo que queda colgado en la cabecera. */
+
+/* ── Colgados en la cabecera: la esfera y el muérdago ───────── */
+.fechario__colgado {
+  display: none;
+}
+
+html[data-esfera="si"] .fechario__colgado--esfera,
+html[data-muerdago="si"] .fechario__colgado--muerdago {
+  display: inline-flex;
+}
+
+.colgado-esfera,
+.colgado-muerdago {
+  width: 1.9rem;
+  height: auto;
+  overflow: visible;
+  transform-origin: 50% 0;
+  animation: colgado-mece 3.2s ease-in-out infinite;
+}
+
+@keyframes colgado-mece {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+.colgado-esfera {
+  --esfera: var(--rojo);
+  --banda: var(--amarillo);
+}
+
+html[data-esfera-tinta="cian"] .colgado-esfera {
+  --esfera: var(--cian);
+}
+html[data-esfera-tinta="amarillo"] .colgado-esfera {
+  --esfera: var(--amarillo);
+  --banda: var(--rojo);
+}
+html[data-esfera-tinta="verde"] .colgado-esfera {
+  --esfera: var(--verde);
+}
+html[data-esfera-tinta="naranja"] .colgado-esfera {
+  --esfera: var(--naranja);
+  --banda: var(--rojo);
+}
+html[data-esfera-tinta="azul-noche"] .colgado-esfera {
+  --esfera: var(--azul-noche);
+}
+
+.colgado-esfera__hilo,
+.colgado-esfera__aro {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 1.6;
+}
+
+.colgado-esfera__tapa {
+  fill: var(--amarillo);
+  stroke: var(--tinta);
+  stroke-width: 1.6;
+}
+
+.colgado-esfera__bola {
+  fill: var(--esfera);
+  stroke: var(--tinta);
+  stroke-width: 2;
+}
+
+.colgado-esfera__banda {
+  fill: none;
+  stroke: var(--banda);
+  stroke-width: 2.2;
+}
+
+.colgado-esfera__brillo {
+  fill: none;
+  stroke: var(--papel-claro);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.colgado-muerdago__cinta {
+  fill: var(--rojo);
+  stroke: var(--tinta);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.colgado-muerdago__hoja {
+  fill: var(--verde);
+  stroke: var(--tinta);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.colgado-muerdago__baya {
+  fill: var(--papel-claro);
+  stroke: var(--tinta);
+  stroke-width: 1.5;
+}
+
+/* ── El objeto 3D dentro de la carta ───────────────────────── */
+.objeto3d {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--e-2);
+  width: 100%;
+  margin: 0;
+}
+
+.objeto3d__marco {
+  position: relative;
+  width: min(100%, 24rem);
+  aspect-ratio: 1;
+  background:
+    radial-gradient(circle at 50% 46%, rgb(245 210 35 / 0.32), transparent 62%),
+    var(--grano),
+    var(--papel);
+}
+
+/* El marco de tinta tiembla; el lienzo no (un filtro en el padre lo deformaría). */
+.objeto3d__marco::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: var(--trazo-grueso) solid var(--tinta);
+  filter: url(#pulso-2);
+  pointer-events: none;
+}
+
+.objeto3d--ancho .objeto3d__marco {
+  width: min(100%, 30rem);
+  aspect-ratio: 4 / 3;
+}
+
+.objeto3d__lienzo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: pan-y;
+}
+
+.objeto3d__lienzo:focus-visible {
+  outline: 4px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+.objeto3d__pista {
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  letter-spacing: 0.03em;
+  color: var(--tinta-suave);
+}
+
+.objeto3d__plano {
+  position: absolute;
+  inset: 12%;
+  width: 76%;
+  height: 76%;
+}
+
+/* ── Esfera: la paleta para pintarla ──────────────────────── */
+.esfera-paleta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--e-3);
+  width: 100%;
+  margin: var(--e-2) 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.esfera-paleta legend {
+  width: 100%;
+  margin-bottom: var(--e-2);
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  text-align: center;
+}
+
+.esfera-paleta__tinta {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: var(--trazo-medio) solid var(--tinta);
+  border-radius: 50%;
+  background: var(--tinta-muestra);
+  cursor: pointer;
+  transition: transform 120ms var(--salida);
+}
+
+.esfera-paleta__tinta:hover {
+  transform: scale(1.08) rotate(-4deg);
+}
+
+.esfera-paleta__tinta[aria-checked="true"] {
+  box-shadow:
+    0 0 0 3px var(--papel),
+    0 0 0 6px var(--tinta);
+  transform: scale(1.06);
+}
+
+.esfera-paleta__tinta:focus-visible {
+  outline: 4px solid var(--tinta);
+  outline-offset: 5px;
+}
+
+/* ── Cinemáticas ───────────────────────────────────────────── */
+.navidad-escena {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: var(--papel-claro);
+  background: var(--trama-pantalla), var(--azul-noche);
+}
+
+.navidad-escena::backdrop {
+  background: transparent;
+}
+
+.navidad-escena--papel {
+  color: var(--tinta);
+  background: var(--trama-pantalla), rgb(231 225 207 / 0.94);
+}
+
+.navidad-escena--chocolate {
+  background: var(--trama-pantalla), #5a2e14;
+}
+
+.navidad-escena__lienzo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.navidad-escena__capa {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.navidad-escena__capa > * {
+  pointer-events: auto;
+}
+
+.navidad-escena__pie {
+  position: absolute;
+  inset: auto var(--margen-plana) max(var(--e-7), env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: center;
+  gap: var(--e-2);
+  text-align: center;
+  pointer-events: none;
+}
+
+.navidad-escena__titulo {
+  margin: 0;
+  font-family: var(--f-rotulo);
+  font-size: clamp(2rem, 1.4rem + 3.6vw, 3.4rem);
+  line-height: 1.02;
+  text-shadow:
+    0.05em 0.045em 0 var(--rojo),
+    -0.035em -0.03em 0 var(--cian);
+  transform: rotate(-2deg);
+}
+
+.navidad-escena--papel .navidad-escena__titulo {
+  color: var(--tinta);
+}
+
+.navidad-escena__bajada {
+  max-width: 26rem;
+  margin: 0;
+  font-family: var(--f-mano);
+  font-size: var(--t-4);
+  line-height: 1.25;
+}
+
+.navidad-escena__onomatopeya {
+  position: absolute;
+  margin: 0;
+  font-family: var(--f-rotulo);
+  font-size: clamp(3rem, 2rem + 6vw, 5.5rem);
+  line-height: 1;
+  white-space: nowrap;
+  -webkit-text-stroke: 0.04em var(--tinta);
+  paint-order: stroke fill;
+  text-shadow: 0.05em 0.05em 0 var(--tinta);
+  transform: translate(-50%, -50%) rotate(var(--giro, -6deg));
+  pointer-events: none;
+}
+
+.navidad-escena__onomatopeya--amarillo {
+  color: var(--amarillo);
+}
+.navidad-escena__onomatopeya--rojo {
+  color: var(--rojo);
+}
+.navidad-escena__onomatopeya--cian {
+  color: var(--cian);
+}
+.navidad-escena__onomatopeya--papelClaro {
+  color: var(--papel-claro);
+}
+
+.navidad-escena__saltar {
+  position: absolute;
+  top: max(var(--e-4), env(safe-area-inset-top));
+  right: var(--margen-plana);
+}
+
+/* Al final de una escena, el velo se aclara para ver adónde vuela el regalo. */
+.navidad-escena--transparente {
+  background-color: transparent;
+  background-image: none;
+  transition: background 380ms ease-out;
+}
+
+.navidad-escena--transparente .navidad-escena__lienzo,
+.navidad-escena--transparente .navidad-escena__pie {
+  opacity: 0;
+  transition: opacity 260ms ease-out;
+}
+
+.navidad-escena__volador {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2.2rem;
+  height: auto;
+  overflow: visible;
+  animation: none;
+}
+
+/* ── El arbolito del pie (esfera) ─────────────────────────── */
+.pie__arbolito {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 0.85em;
+  height: 1em;
+  margin-left: 0.3em;
+  padding: 0;
+  border: 0;
+  vertical-align: -0.1em;
+  background: none;
+  color: var(--tinta-suave);
+  cursor: pointer;
+  transform-origin: 50% 100%;
+}
+
+/* Área de toque de 44px sin agrandar el dibujo. */
+.pie__arbolito::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 2.75rem;
+  height: 2.75rem;
+  transform: translate(-50%, -50%);
+}
+
+.pie__arbolito svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pie__arbolito path:first-child {
+  fill: currentColor;
+}
+
+.pie__arbolito path:last-child {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+
+.pie__arbolito:hover,
+.pie__arbolito:focus-visible {
+  color: var(--verde);
+}
+
+.pie__arbolito:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .colgado-esfera,
+  .colgado-muerdago {
+    animation: none;
+  }
+}
+
+/* ══ Los gestos que encuentran los secretos (disparadores.ts) ══ */
+
+/* Capa del tamaño del documento para dibujar sobre la plana. */
+.navidad-capa {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 25;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Bola de nieve: copos que caen dentro de la viñeta 18 al sacudirla. */
+.navidad-nieve {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.navidad-nieve__copo {
+  position: absolute;
+  top: -10%;
+  width: 0.55rem;
+  height: 0.55rem;
+  background:
+    linear-gradient(var(--tinta), var(--tinta)) center / 100% 1.5px no-repeat,
+    linear-gradient(var(--tinta), var(--tinta)) center / 1.5px 100% no-repeat,
+    var(--papel-claro);
+  border: 1.5px solid var(--tinta);
+  rotate: 45deg;
+  animation: navidad-copo-cae 2s linear forwards;
+}
+
+@keyframes navidad-copo-cae {
+  to {
+    top: 88%;
+    translate: var(--deriva, 0) 0;
+    rotate: 225deg;
+  }
+}
+
+/* Guirnalda: veinte bombillos alrededor de la viñeta 20. */
+.navidad-luces__cable {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 2;
+  stroke-dasharray: 2 5;
+}
+
+.navidad-luces__bombillo {
+  fill: var(--papel-claro);
+  stroke: var(--tinta);
+  stroke-width: 1.6;
+  transition: fill 160ms ease-out;
+}
+
+.navidad-luces__casquillo {
+  fill: var(--tinta);
+}
+
+.navidad-luces__halo {
+  fill: none;
+  stroke-width: 3;
+  stroke-dasharray: 2.5 3.2;
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 200ms ease-out,
+    transform 260ms var(--salida);
+}
+
+.navidad-luces__foco--rojo {
+  --luz: var(--rojo);
+}
+.navidad-luces__foco--amarillo {
+  --luz: var(--amarillo);
+}
+.navidad-luces__foco--cian {
+  --luz: var(--cian);
+}
+.navidad-luces__foco--verde {
+  --luz: var(--verde);
+}
+
+.navidad-luces__foco--encendido .navidad-luces__bombillo {
+  fill: var(--luz);
+}
+
+.navidad-luces__foco--encendido .navidad-luces__halo {
+  stroke: var(--luz);
+  opacity: 1;
+  transform: none;
+}
+
+.navidad-luces--todas .navidad-luces__foco {
+  animation: navidad-luz-titila 520ms steps(2, jump-none) infinite alternate;
+}
+
+.navidad-luces--todas .navidad-luces__foco:nth-child(odd) {
+  animation-delay: 260ms;
+}
+
+@keyframes navidad-luz-titila {
+  to {
+    opacity: 0.55;
+  }
+}
+
+/* Muérdago: el hilo de una viñeta a la otra. */
+.navidad-hilo__hilo {
+  fill: none;
+  stroke: var(--rojo);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.navidad-hilo--tendido .navidad-hilo__hilo {
+  stroke-dasharray: none;
+  animation: navidad-hilo-tenso 420ms var(--salida);
+}
+
+@keyframes navidad-hilo-tenso {
+  from {
+    stroke-width: 5;
+  }
+}
+
+.navidad-hilo__nudo {
+  fill: var(--rojo);
+  stroke: var(--tinta);
+  stroke-width: 2;
+}
+
+.vineta.navidad-vineta--hilo,
+.vineta.navidad-vineta--meta {
+  outline: 4px dashed var(--rojo);
+  outline-offset: 3px;
+}
+
+/* Caja de música: la llave de cuerda sobre la viñeta 7. */
+.navidad-cuerda {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: min(7.5rem, 80%);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.navidad-cuerda > * {
+  grid-area: 1 / 1;
+}
+
+.navidad-cuerda__aro {
+  width: 100%;
+  height: 100%;
+  rotate: -90deg;
+}
+
+.navidad-cuerda__pista {
+  fill: rgb(242 238 226 / 0.88);
+  stroke: var(--tinta);
+  stroke-width: 3;
+}
+
+.navidad-cuerda__avance {
+  fill: none;
+  stroke: var(--rojo);
+  stroke-width: 7;
+  stroke-dasharray: var(--avance, 0) 1;
+}
+
+.navidad-cuerda__llave {
+  width: 52%;
+  rotate: var(--giro, 0deg);
+}
+
+.navidad-cuerda__llave path,
+.navidad-cuerda__llave circle {
+  fill: var(--amarillo);
+  stroke: var(--tinta);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.navidad-cuerda__llave path:first-child {
+  fill: none;
+}
+
+.navidad-cuerda__cuenta {
+  align-self: end;
+  justify-self: end;
+  min-width: 1.8rem;
+  padding: 0 0.3rem;
+  font-family: var(--f-rotulo);
+  font-size: var(--t-4);
+  text-align: center;
+  color: var(--papel-claro);
+  background: var(--rojo);
+  border: var(--trazo-medio) solid var(--tinta);
+}
+
+/* Media: se asoma detrás de la mancheta al jalarla. */
+.cabecera {
+  position: relative;
+}
+
+.navidad-media-asoma {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 2;
+  width: 3.6rem;
+  translate: -50% calc(-100% + var(--k, 0) * 100%);
+  rotate: calc((1 - var(--k, 0)) * 12deg);
+  pointer-events: none;
+}
+
+.navidad-media-asoma svg {
+  width: 100%;
+  overflow: visible;
+}
+
+.navidad-media-asoma__hilo {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 2;
+}
+
+.navidad-media-asoma__media {
+  fill: var(--rojo);
+  stroke: var(--tinta);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.navidad-media-asoma__puno {
+  fill: var(--papel-claro);
+  stroke: var(--tinta);
+  stroke-width: 2.5;
+}
+
+/* Trineo: cruza la línea de fecha a las 12:27. */
+.fechario__cielo {
+  position: absolute;
+  inset: -0.75rem 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fechario__cielo[hidden] {
+  display: none;
+}
+
+.fechario__trineo {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 5.5rem;
+  height: 2.75rem;
+  padding: 0.2rem;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  translate: -6rem -50%;
+  animation: navidad-trineo-cruza 11s linear infinite;
+}
+
+.fechario__trineo svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+@keyframes navidad-trineo-cruza {
+  0% {
+    left: 100%;
+    translate: 1rem -50%;
+  }
+  100% {
+    left: 0%;
+    translate: -6rem -50%;
+  }
+}
+
+.fechario__trineo:hover {
+  animation-play-state: paused;
+}
+
+.fechario__trineo:focus-visible {
+  animation-play-state: paused;
+  outline: 3px solid var(--tinta);
+  outline-offset: 2px;
+}
+
+.trineo-icono__estela {
+  fill: none;
+  stroke: var(--amarillo);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 3 4;
+}
+
+.trineo-icono__reno,
+.trineo-icono__rienda {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.trineo-icono__cuerpo,
+.trineo-icono__saco {
+  stroke: var(--tinta);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
+.trineo-icono__cuerpo {
+  fill: var(--rojo);
+}
+
+.trineo-icono__saco {
+  fill: var(--naranja);
+}
+
+.trineo-icono__patin {
+  fill: none;
+  stroke: var(--amarillo);
+  stroke-width: 3;
+  stroke-linecap: round;
+  paint-order: stroke;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fechario__trineo {
+    left: 50%;
+    translate: -50% -50%;
+    animation: none;
+  }
+  .navidad-nieve__copo {
+    animation-duration: 0.01s;
+  }
+  .navidad-luces--todas .navidad-luces__foco {
+    animation: none;
+  }
+}

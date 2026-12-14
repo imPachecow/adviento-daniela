@@ -27,14 +27,17 @@ Todas corren en un perfil de incógnito nuevo (sin `localStorage` previo) con pa
 | 11 | Un regalo secreto (`src/data/secretos.ts`) se abre como carta con su secuencia, queda guardado y no se guarda como imagen. | desarrollo |
 | 12 | La carta del día 9 abre su acertijo con la guardia puesta: sin «Guardar como imagen», copiar no lleva el acertijo, perder el foco lo tapa y «Volver a mirarlo» lo destapa; al cerrar la carta, la guardia se quita. | desarrollo |
 | 13 | La luna y la cápsula: la luna sale a las 00:20 (`&hora=`) y no a mediodía, y romper la viñeta 29 a golpes saca la cápsula a la cabecera, queda guardada y abre su modal con el críptico. | desarrollo |
+| 14 | Los secretos de Navidad (guía local `SECRETOS.md`): cada uno se encuentra con su gesto, pasa su cinemática, abre su carta con la sorpresa y queda guardado. **14a** con el dedo en móvil y **14b** con el ratón en escritorio. Toma las constantes de `src/data/secretos.ts`. | desarrollo |
+| 15 | Los gestos de Navidad no estorban: un toque rápido abre la viñeta como siempre (sin sacar nada) y deslizar el dedo sobre esas viñetas desplaza la página. | desarrollo |
 
 La prueba 6 no escribe la clave en el repositorio, porque el repositorio es público: la deduce del resumen SHA-256 publicado en `dist/index.html`.
 
 ## Servidores que usa
 
-- **Desarrollo** (pruebas 1–5 y 8–13, que necesitan `?hoy=…` y `__ganarReto`): usa el `astro dev` que Astro tiene registrado en `.astro/dev.json`. Si no hay ninguno, arranca uno en el puerto 4325 y lo cierra al terminar. Se puede forzar otra dirección con `PRUEBA_DEV=http://127.0.0.1:4321/adviento-daniela/`.
+- **Desarrollo** (pruebas 1–5 y 8–15, que necesitan `?hoy=…` y `__ganarReto`): usa el `astro dev` que Astro tiene registrado en `.astro/dev.json`. Si no hay ninguno, arranca uno en el puerto 4325 y lo cierra al terminar. Se puede forzar otra dirección con `PRUEBA_DEV=http://127.0.0.1:4321/adviento-daniela/`.
 - **Producción** (pruebas 6–7): Astro admite un solo `astro preview` por proyecto. Si ya hay uno (`.astro/preview.json`), lo reutiliza, porque relee `dist/` en cada petición. Si no, arranca uno en el puerto 4347 y lo cierra al terminar.
 - **Chrome**: `C:/Program Files/Google/Chrome/Application/chrome.exe`. Para otra ruta, usa `CHROME_PATH=...`.
+- **Astro**: se lanza `node_modules/astro/bin/astro.mjs` con el Node del sistema. Si ese Node es más viejo de lo que pide Astro, indica otro lanzador del CLI con `PRUEBA_ASTRO=...`.
 
 ## Si algo falla
 

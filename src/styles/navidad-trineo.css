@@ -1,0 +1,34 @@
+/* Secreto de Navidad «¡Se le cayó al trineo!»: su carta y su cinemática (src/scripts/navidad/). */
+
+/* El estallido «¡Ábrelo!», centrado bajo la caja. */
+.trineo-abrir {
+  display: flex;
+  justify-content: center;
+  align-self: stretch;
+  padding: var(--e-2) 0;
+}
+
+.trineo-abrir[hidden] {
+  display: none;
+}
+
+/* El cupón entra al flujo de la sorpresa como si no tuviera envoltorio. */
+.trineo-premio:not([hidden]) {
+  display: contents;
+}
+
+.trineo-nota {
+  align-self: center;
+  margin: 0;
+  font-family: var(--f-rotulo);
+  font-size: var(--t-4);
+  line-height: 1.1;
+  text-shadow: 0.05em 0.045em 0 var(--rojo);
+  transform: rotate(-2deg);
+}
+
+/* ── La cinemática: el pie cae sobre la nieve, así que título y bajada van en tinta ── */
+.trineo-escena .navidad-escena__titulo,
+.trineo-escena .navidad-escena__bajada {
+  color: var(--tinta);
+}

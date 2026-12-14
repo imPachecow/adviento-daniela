@@ -472,6 +472,15 @@
   stroke: none;
 }
 
+/* Glifos de línea (secretos de Navidad): trazo de pluma, sin relleno */
+.album__insignia-trazo.album__insignia-glifo-linea {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* Insignia sin conseguir: solo lápiz, sin plancha */
 .album__insignia-svg--boceto .album__insignia-aro {
   stroke: var(--lapiz);

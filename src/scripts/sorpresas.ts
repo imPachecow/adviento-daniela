@@ -9,6 +9,7 @@ import { movimientoReducido } from './imprenta';
 import { sonar } from './sonido';
 import { montarCriptico } from './criptico';
 import { cuenta, deseos, estrella, nana } from './regalos';
+import { pintarNavidad } from './navidad/sorpresas';
 import { blindarCopia, letraMenuda, parrafoBlindado } from './blindaje-ia';
 
 type De<T extends SorpresaLista['tipo']> = Extract<SorpresaLista, { tipo: T }>;
@@ -445,6 +446,18 @@ export function pintarSorpresa(s: SorpresaLista, dia: number): HTMLElement {
         return nana(s);
       case 'estrella':
         return estrella(s, dia);
+      case 'bola-nieve':
+      case 'postal-luces':
+      case 'muerdago':
+      case 'trineo':
+      case 'caja-musica':
+      case 'esfera':
+      case 'media':
+      case 'chocolate':
+        return pintarNavidad(s, dia, {
+          vale: (v) => vale({ tipo: 'vale', ...v }, dia),
+          cancion: (c) => cancion({ tipo: 'cancion', ...c }),
+        });
     }
   })();
   const seccion = el('section', `sorpresa sorpresa--${s.tipo}`, ...(partes ?? []));

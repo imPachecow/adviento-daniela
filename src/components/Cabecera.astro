@@ -67,6 +67,27 @@ const capas = [
             <path class="capsula-icono__agujas" d="M13 12 V15 L15.5 16.5" />
           </svg>
         </button>
+        <button type="button" class="boton boton--cartela boton--chico boton--icono fechario__colgado fechario__colgado--esfera" data-colgado="esfera" aria-label="Nuestra primera Navidad: tu esfera">
+          <svg class="colgado-esfera" viewBox="0 0 30 34" aria-hidden="true" focusable="false">
+            <path class="colgado-esfera__hilo" d="M15 0V6" />
+            <path class="colgado-esfera__aro" d="M12.5 6.5A2.5 2.5 0 1 1 17.5 6.5" />
+            <rect class="colgado-esfera__tapa" x="11.5" y="7" width="7" height="4" />
+            <circle class="colgado-esfera__bola" cx="15" cy="21.5" r="11" />
+            <path class="colgado-esfera__banda" d="M4.6 18.5Q15 21.5 25.4 18.5M4.6 24.5Q15 27.5 25.4 24.5" />
+            <path class="colgado-esfera__brillo" d="M9 15.5Q10.5 12.5 13.5 12" />
+          </svg>
+        </button>
+        <button type="button" class="boton boton--cartela boton--chico boton--icono fechario__colgado fechario__colgado--muerdago" data-colgado="muerdago" aria-label="Bajo el muérdago: tu cupón">
+          <svg class="colgado-muerdago" viewBox="0 0 34 30" aria-hidden="true" focusable="false">
+            <path class="colgado-muerdago__cinta" d="M17 0V6M17 6Q11 3 10.5 7.5Q12 9.5 17 6Q22 9.5 23.5 7.5Q23 3 17 6Z" />
+            <path class="colgado-muerdago__hoja" d="M17 8Q7 9 4 17Q12 18 17 8Z" />
+            <path class="colgado-muerdago__hoja" d="M17 8Q27 9 30 17Q22 18 17 8Z" />
+            <path class="colgado-muerdago__hoja colgado-muerdago__hoja--baja" d="M17 9Q12 16 13 25Q19 20 17 9Z" />
+            <circle class="colgado-muerdago__baya" cx="15" cy="12" r="2.6" />
+            <circle class="colgado-muerdago__baya" cx="19.5" cy="12.5" r="2.6" />
+            <circle class="colgado-muerdago__baya" cx="17.2" cy="16" r="2.6" />
+          </svg>
+        </button>
         <button
           type="button"
           class="boton boton--cartela boton--chico boton--icono"
@@ -88,6 +109,18 @@ const capas = [
         </button>
       </div>
       <button type="button" class="boton boton--cartela boton--chico" data-reintentar hidden>Reintentar</button>
+      <div class="fechario__cielo" data-trineo-cielo hidden>
+      <button type="button" class="fechario__trineo" data-trineo aria-label="Un trineo que pasa">
+        <svg viewBox="0 0 96 40" aria-hidden="true" focusable="false">
+          <path class="trineo-icono__estela" d="M70 20H94M74 26H92M72 14H88" />
+          <path class="trineo-icono__reno" d="M4 22Q8 15 16 16L20 10M18 12 22 8M16 16Q22 16 24 21L22 30M10 22 9 30M20 25 26 26" />
+          <path class="trineo-icono__rienda" d="M24 20Q34 16 42 20" />
+          <path class="trineo-icono__cuerpo" d="M40 14H58Q66 14 66 24H44Q40 24 40 14Z" />
+          <path class="trineo-icono__saco" d="M48 14Q46 5 53 4Q60 5 57 14Z" />
+          <path class="trineo-icono__patin" d="M38 30H64Q70 30 70 25M44 24V30M60 24V30" />
+        </svg>
+      </button>
+      </div>
       <button type="button" class="fechario__luna" data-luna hidden aria-label="Una luna de medianoche">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3a9 9 0 1 0 7 13A7 7 0 1 1 14 3Z" /></svg>
       </button>

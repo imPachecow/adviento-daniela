@@ -26,6 +26,14 @@ import '../styles/acertijo.css';
 import '../styles/regalos.css';
 import '../styles/deseos.css';
 import '../styles/criptico.css';
+import '../styles/navidad.css';
+import '../styles/navidad-bola-nieve.css';
+import '../styles/navidad-guirnalda.css';
+import '../styles/navidad-muerdago.css';
+import '../styles/navidad-trineo.css';
+import '../styles/navidad-caja-musica.css';
+import '../styles/navidad-media.css';
+import '../styles/navidad-chocolate.css';
 
 const esDev = import.meta.env.DEV;
 
@@ -94,19 +102,27 @@ const caras = familias
       // Secretos ya descubiertos: la plana pinta su forma evolucionada desde el primer cuadro.
       (function () {
         var raiz = document.documentElement;
-        function hitos(clave) {
+        function leer(clave) {
           try {
             var p = JSON.parse(localStorage.getItem(clave) || 'null');
-            return p && Array.isArray(p.hitos) ? p.hitos : null;
+            return p && Array.isArray(p.hitos) ? p : null;
           } catch (e) {
             return null;
           }
         }
-        var lista = hitos(CLAVE_PROGRESO) || hitos(CLAVE_PROGRESO + ':copia') || [];
+        var progreso = leer(CLAVE_PROGRESO) || leer(CLAVE_PROGRESO + ':copia') || { hitos: [] };
+        var lista = progreso.hitos;
         if (esDev && new URLSearchParams(location.search).get('evolucion') === '1') lista = lista.concat('evolucion');
         if (lista.indexOf('evolucion') !== -1) raiz.dataset.evolucion = 'si';
         if (lista.indexOf('siete-meses') !== -1) raiz.dataset.capsula = 'si';
         if (lista.indexOf('abrazo') !== -1) raiz.dataset.abrazo = 'si';
+        // Secretos de Navidad que se cuelgan en la cabecera (la esfera lleva la tinta con que ella la pintó).
+        if (lista.indexOf('muerdago') !== -1) raiz.dataset.muerdago = 'si';
+        if (lista.indexOf('esfera') !== -1) {
+          raiz.dataset.esfera = 'si';
+          var pintura = progreso.sorpresas && progreso.sorpresas['51'] && progreso.sorpresas['51'].pintura;
+          if (/^(rojo|cian|amarillo|verde|naranja|azul-noche)$/.test(pintura || '')) raiz.dataset.esferaTinta = pintura;
+        }
       })();
     </script>
     <meta charset="utf-8" />

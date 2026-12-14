@@ -88,7 +88,29 @@ export type Sorpresa =
       /** Una cifra del código del día 24: siempre la misma. */
       cifra: { valor: string };
     }
-  | { tipo: 'pregunta'; pregunta: string; telefono?: string };
+  | { tipo: 'pregunta'; pregunta: string; telefono?: string }
+  // Solo en los secretos de Navidad (tanda 3): cada uno trae su objeto en 3D.
+  | { tipo: 'bola-nieve'; grabado: string }
+  | { tipo: 'postal-luces'; portada: string; frase: string }
+  | { tipo: 'muerdago'; vale: Vale }
+  | { tipo: 'trineo'; vale: Vale }
+  | { tipo: 'caja-musica'; nombre: string; playlist: string }
+  | { tipo: 'esfera'; leyenda: string; anio: string }
+  | { tipo: 'media'; baston: string; carbon: string; vale: Vale; advertencia: string }
+  | {
+      tipo: 'chocolate';
+      espuma: string;
+      despues: string;
+      /** Otra cifra del código del día 24: siempre la misma. */
+      cifra: { valor: string };
+    };
+
+/** Un cupón canjeable (como la sorpresa `vale`) dentro de un regalo secreto. */
+export interface Vale {
+  titulo: string;
+  detalle?: string;
+  telefono?: string;
+}
 
 export interface Carta {
   /** Día de diciembre al que pertenece (1–24). No lo cambies. */

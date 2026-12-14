@@ -1,0 +1,72 @@
+/* Secreto de Navidad «¡Veinte luces!»: su carta y su cinemática (src/scripts/navidad/). */
+
+/* ── La carta ─────────────────────────────────────────────── */
+.guirnalda-alternar {
+  display: flex;
+  justify-content: center;
+  align-self: stretch;
+  padding: var(--e-2) 0;
+}
+
+.guirnalda-alternar .boton__texto {
+  display: inline-block;
+}
+
+.guirnalda-frase {
+  align-self: center;
+  max-width: 26rem;
+  margin: 0;
+  font-family: var(--f-mano);
+  font-size: var(--t-4);
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* ── La cinemática: el alumbrado que sale de la viñeta 20 ──────── */
+.guirnalda-escena {
+  transition: background-color 700ms ease-out;
+}
+
+.guirnalda-alumbrado {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.guirnalda-alumbrado__cordon {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 2;
+  stroke-dasharray: 1;
+}
+
+.guirnalda-bombillo {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+/* Titilan por turnos de tres (iteraciones contadas: «Saltar» puede terminarlas). */
+.guirnalda-bombillo__halo {
+  animation: guirnalda-titila 0.9s steps(1, end) var(--fase, 0s) 16;
+}
+
+@keyframes guirnalda-titila {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guirnalda-escena {
+    transition: none;
+  }
+  .guirnalda-bombillo__halo {
+    animation: none;
+  }
+}

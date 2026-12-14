@@ -1,0 +1,123 @@
+/* Secreto de Navidad «La caja de música»: su carta y su cinemática (src/scripts/navidad/). */
+
+/* ── Carta: la playlist que todavía no llega, en papel pautado ── */
+.caja-musica__pronto {
+  position: relative;
+  align-self: stretch;
+  display: grid;
+  gap: var(--e-3);
+  max-width: 30rem;
+  padding: var(--e-5) var(--e-5) var(--e-4);
+  background-color: var(--papel-claro);
+  /* Un pentagrama de cinco líneas que se repite: el papel de las partituras. */
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 0.9rem,
+    rgb(20 20 20 / 0.18) 0.9rem calc(0.9rem + 1px),
+    transparent calc(0.9rem + 1px) 1.35rem,
+    rgb(20 20 20 / 0.18) 1.35rem calc(1.35rem + 1px),
+    transparent calc(1.35rem + 1px) 1.8rem,
+    rgb(20 20 20 / 0.18) 1.8rem calc(1.8rem + 1px),
+    transparent calc(1.8rem + 1px) 2.25rem,
+    rgb(20 20 20 / 0.18) 2.25rem calc(2.25rem + 1px),
+    transparent calc(2.25rem + 1px) 2.7rem,
+    rgb(20 20 20 / 0.18) 2.7rem calc(2.7rem + 1px),
+    transparent calc(2.7rem + 1px) 4rem
+  );
+}
+
+.caja-musica__pronto::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--trazo-medio) solid var(--tinta);
+  filter: url(#pulso-3);
+  pointer-events: none;
+}
+
+.caja-musica__sello {
+  justify-self: end;
+  margin: 0;
+  padding: var(--e-1) var(--e-3);
+  border: var(--trazo-grueso) solid var(--rojo-tinta);
+  color: var(--rojo-tinta);
+  font-family: var(--f-rotulo);
+  font-size: var(--t-4);
+  line-height: 1;
+  white-space: nowrap;
+  mix-blend-mode: multiply;
+  transform: rotate(-7deg);
+}
+
+.caja-musica__aviso {
+  margin: 0;
+  font-family: var(--f-mano);
+  font-size: var(--t-3);
+  line-height: 1.4;
+}
+
+/* ── Cinemática: los clics de la cuerda y las notas que suben ── */
+.navidad-caja__clic {
+  position: absolute;
+  margin: 0;
+  font-family: var(--f-rotulo);
+  font-size: clamp(1.4rem, 1rem + 2vw, 2.2rem);
+  line-height: 1;
+  color: var(--papel-claro);
+  -webkit-text-stroke: 0.06em var(--tinta);
+  paint-order: stroke fill;
+  text-shadow: 0.06em 0.06em 0 var(--tinta);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(var(--giro, -6deg));
+  animation: caja-clic 700ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes caja-clic {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.7) rotate(var(--giro, -6deg));
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(var(--giro, -6deg));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% - 2.4rem)) rotate(var(--giro, -6deg));
+  }
+}
+
+.navidad-caja__nota {
+  position: absolute;
+  width: clamp(2.1rem, 1.5rem + 3vw, 3.2rem);
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+  animation: caja-nota 2600ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.navidad-caja__nota :is(path, ellipse) {
+  fill: var(--color-nota, var(--amarillo));
+  stroke: var(--tinta);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+@keyframes caja-nota {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(-50%, -70%) scale(1) rotate(calc(var(--giro, 10deg) * -1));
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--deriva, 0px)), calc(-50% - 30vh)) rotate(var(--giro, 10deg));
+  }
+}

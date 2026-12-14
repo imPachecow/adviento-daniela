@@ -714,6 +714,14 @@ function sorpresa(ctx: Ctx, s: SorpresaLista, dia: number): Bloque[] {
     case 'cuenta':
     case 'nana':
     case 'estrella':
+    case 'bola-nieve':
+    case 'postal-luces':
+    case 'muerdago':
+    case 'trineo':
+    case 'caja-musica':
+    case 'esfera':
+    case 'media':
+    case 'chocolate':
       return [rotulo(ctx, 'Un regalo secreto')];
     case 'pregunta':
       return [rotulo(ctx, 'Una pregunta para los dos'), espacio(22), enCaja(s.pregunta, 42)];
@@ -946,6 +954,14 @@ function descargar(archivo: File): void {
  */
 export async function entregarPostal(png: Blob, dia: number): Promise<boolean> {
   const archivo = new File([png], `carta-dia-${dia}.png`, { type: 'image/png' });
+  const r = await compartir(archivo);
+  if (r === 'sin-compartir') descargar(archivo);
+  return r !== 'otra-vez';
+}
+
+/** Guarda una imagen hecha en la página (un objeto de Navidad): compartir en el móvil, descarga en el PC. */
+export async function guardarImagen(png: Blob, nombre: string): Promise<boolean> {
+  const archivo = new File([png], nombre, { type: 'image/png' });
   const r = await compartir(archivo);
   if (r === 'sin-compartir') descargar(archivo);
   return r !== 'otra-vez';

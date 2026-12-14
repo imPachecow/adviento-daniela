@@ -177,6 +177,14 @@ function sorpresaImpresa(s: SorpresaLista, dia: number): HTMLElement {
       case 'cuenta':
       case 'nana':
       case 'estrella':
+      case 'bola-nieve':
+      case 'postal-luces':
+      case 'muerdago':
+      case 'trineo':
+      case 'caja-musica':
+      case 'esfera':
+      case 'media':
+      case 'chocolate':
         return [rotulo('Un regalo secreto')];
       case 'rasca':
         // Sin rascar, el mensaje no se imprime: sale la capa, como en la postal.

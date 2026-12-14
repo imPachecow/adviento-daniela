@@ -1,0 +1,106 @@
+/* Secreto de Navidad «Bajo el muérdago»: su carta y su cinemática (src/scripts/navidad/). */
+
+/* La escena empieza con el velo abierto (se ve la plana y el hilo) y luego se apaga.
+   El velo es un ::before debajo del lienzo: el 3D sigue a la vista con o sin velo. */
+.navidad-escena.muerdago-escena {
+  background: transparent;
+}
+
+.muerdago-escena::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--trama-pantalla), var(--azul-noche);
+  opacity: 0;
+  transition: opacity 700ms ease-out;
+}
+
+.muerdago-escena--oscura::before {
+  opacity: 1;
+}
+
+/* Al final, el velo se vuelve a abrir para ver adónde vuela el muérdago. */
+.muerdago-escena.navidad-escena--transparente::before {
+  opacity: 0;
+  transition-duration: 380ms;
+}
+
+.navidad-escena__capa > .muerdago-hilo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.navidad-escena__capa > .muerdago-corazon {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2.9rem;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.muerdago-corazon__cuerpo {
+  fill: var(--rojo);
+  stroke: var(--tinta);
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
+
+.muerdago-corazon__brillo {
+  fill: none;
+  stroke: var(--papel-claro);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+/* El cupón que se estampa junto al Colibrí. */
+.navidad-escena__capa > .muerdago-cupon {
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  display: grid;
+  gap: var(--e-1);
+  width: min(13rem, 62vw);
+  padding: var(--e-2) var(--e-3) var(--e-3);
+  outline: 3px dashed var(--tinta);
+  outline-offset: 4px;
+  background: var(--grano), var(--papel-claro);
+  color: var(--tinta);
+  text-align: center;
+  transform: translate(-50%, -50%) rotate(-6deg);
+  pointer-events: none;
+}
+
+.muerdago-cupon__rotulo {
+  margin: 0;
+  font-family: var(--f-versal);
+  font-size: var(--t-1);
+  letter-spacing: 0.3em;
+}
+
+.muerdago-cupon__titulo {
+  margin: 0;
+  font-family: var(--f-rotulo);
+  font-size: var(--t-4);
+  line-height: 1.05;
+  text-shadow: 0.05em 0.045em 0 var(--rojo);
+}
+
+/* En pantallas anchas, el cupón va al lado del vaso. */
+@media (min-aspect-ratio: 1 / 1) {
+  .navidad-escena__capa > .muerdago-cupon {
+    left: calc(50% + 15rem);
+    top: 56%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .muerdago-escena::before {
+    transition: none;
+  }
+}

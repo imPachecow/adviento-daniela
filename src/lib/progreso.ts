@@ -25,6 +25,20 @@ export interface EstadoSorpresa {
   descifrado?: true;
   /** La carta nueva del día (secreto del abrazo) ya se ganó jugando la ruleta. */
   nueva?: true;
+  /** Plancha con la que ella pintó la esfera de Navidad. */
+  pintura?: Pintura;
+  /** Cuántas cosas ya sacó de la media de Navidad (1–9). */
+  sacados?: number;
+  /** El chocolate ya se revolvió. */
+  revuelto?: true;
+}
+
+/** Las tintas con que se puede pintar la esfera (planchas de proceso y sus mezclas). */
+export const PINTURAS = ['rojo', 'cian', 'amarillo', 'verde', 'naranja', 'azul-noche'] as const;
+export type Pintura = (typeof PINTURAS)[number];
+
+function pinturaValida(x: unknown): x is Pintura {
+  return typeof x === 'string' && (PINTURAS as readonly string[]).includes(x);
 }
 
 /** Clave del progreso en localStorage (también la lee el script del <head> de Plana.astro). */
@@ -81,6 +95,9 @@ export function validarProgreso(bruto: unknown): Progreso {
       if (e.rascado === true) estado.rascado = true;
       if (e.descifrado === true) estado.descifrado = true;
       if (e.nueva === true) estado.nueva = true;
+      if (pinturaValida(e.pintura)) estado.pintura = e.pintura;
+      if (typeof e.sacados === 'number' && Number.isInteger(e.sacados) && e.sacados >= 1 && e.sacados <= 9) estado.sacados = e.sacados;
+      if (e.revuelto === true) estado.revuelto = true;
       if (Object.keys(estado).length > 0) p.sorpresas[k] = estado;
     }
   }
@@ -214,6 +231,11 @@ function fusionarSorpresa(a: EstadoSorpresa, b: EstadoSorpresa): EstadoSorpresa 
   if (a.rascado || b.rascado) estado.rascado = true;
   if (a.descifrado || b.descifrado) estado.descifrado = true;
   if (a.nueva || b.nueva) estado.nueva = true;
+  const pintura = b.pintura ?? a.pintura;
+  if (pintura) estado.pintura = pintura;
+  const sacados = Math.max(a.sacados ?? 0, b.sacados ?? 0);
+  if (sacados) estado.sacados = sacados;
+  if (a.revuelto || b.revuelto) estado.revuelto = true;
   return estado;
 }
 

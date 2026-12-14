@@ -30,6 +30,23 @@ const SELLO_SECRETO: Record<IdHito, { plancha: 'cian' | 'amarillo' | 'rojo'; gli
   medianoche: { plancha: 'cian', glifo: 'luna', giro: 6 },
   estrella: { plancha: 'amarillo', glifo: 'estrella', giro: -6 },
   'siete-meses': { plancha: 'cian', glifo: '29·XII', giro: 3 },
+  'bola-nieve': { plancha: 'cian', glifo: 'copo', giro: -4 },
+  guirnalda: { plancha: 'amarillo', glifo: '20', giro: 5 },
+  muerdago: { plancha: 'rojo', glifo: '10·2', giro: -6 },
+  trineo: { plancha: 'rojo', glifo: '12:27', giro: 3 },
+  'caja-musica': { plancha: 'cian', glifo: 'nota', giro: -3 },
+  esfera: { plancha: 'rojo', glifo: 'esfera', giro: 6 },
+  media: { plancha: 'amarillo', glifo: 'media', giro: -5 },
+  chocolate: { plancha: 'amarillo', glifo: 'taza', giro: 4 },
+};
+
+/** Glifos dibujados de los secretos (en un cuadro de ±12 alrededor del centro del sello). */
+const GLIFOS_TRAZADOS: Record<string, string> = {
+  copo: 'M0,-11V11M-9.5,-5.5 9.5,5.5M-9.5,5.5 9.5,-5.5M-3,-9 0,-6 3,-9M-3,9 0,6 3,9M-9,-2 -5,-3 -7,-7M9,2 5,3 7,7M9,-2 5,-3 7,-7M-9,2 -5,3 -7,7',
+  nota: 'M-4,7 A4,3.2 0 1 1 -4.01,7ZM0,7V-10L9,-7V-3L0,-6',
+  esfera: 'M0,-6 A8.5,8.5 0 1 1 -0.01,-6ZM-2.5,-6V-9H2.5V-6M0,-9V-11M-8,2Q0,5 8,2',
+  media: 'M-6,-11H4V1L9,5Q11,10 5,10L-2,7Q-6,5 -6,1ZM-6,-7H4',
+  taza: 'M-9,-3H6V6Q6,10 2,10H-5Q-9,10 -9,6ZM6,-1Q11,-1 11,3Q11,6 6,6M-5,-11Q-3,-8 -5,-6M0,-11Q2,-8 0,-6',
 };
 
 const PLANCHA_INSIGNIA: Record<IdInsignia, 'cian' | 'amarillo' | 'rojo'> = {
@@ -257,6 +274,8 @@ function selloSecreto(id: IdHito, conseguido: boolean, nombre: string): SVGSVGEl
         class: 'album__insignia-trazo album__insignia-relleno',
       }),
     );
+  } else if (GLIFOS_TRAZADOS[glifo]) {
+    centro.appendChild(elSvg('path', { d: GLIFOS_TRAZADOS[glifo], class: 'album__insignia-trazo album__insignia-glifo-linea' }));
   } else {
     const t = elSvg('text', { 'text-anchor': 'middle', y: glifo.length > 2 ? '5' : '7' });
     if (glifo.length > 2) t.setAttribute('class', 'album__secreto-glifo--chico');

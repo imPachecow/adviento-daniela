@@ -1,0 +1,60 @@
+/* Secreto de Navidad «Un chocolate caliente»: su carta y su cinemática (src/scripts/navidad/). */
+
+/* Lo que dice la espuma, también en letra (se lee aunque la taza esté de lado). */
+.chocolate-espuma {
+  display: grid;
+  gap: var(--e-1);
+  align-self: center;
+  width: min(100%, 30rem);
+  text-align: center;
+}
+
+.chocolate-espuma__dice {
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  letter-spacing: 0.03em;
+  color: var(--tinta-suave);
+}
+
+.chocolate-espuma__texto {
+  font-family: var(--f-mano);
+  font-size: var(--t-4);
+  line-height: 1.2;
+}
+
+.chocolate-espuma__texto::before {
+  content: "«";
+}
+
+.chocolate-espuma__texto::after {
+  content: "»";
+}
+
+.sorpresa--chocolate .sorpresa__acciones {
+  align-self: center;
+}
+
+.chocolate-revolver {
+  min-width: 11rem;
+}
+
+.sorpresa--chocolate .cupon-cifra[hidden] {
+  display: none;
+}
+
+.chocolate-cupon--llega {
+  animation: chocolate-cupon-llega var(--d-lenta) var(--salida) both;
+}
+
+@keyframes chocolate-cupon-llega {
+  from {
+    opacity: 0;
+    transform: translateY(14px) rotate(-1.5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chocolate-cupon--llega {
+    animation: none;
+  }
+}

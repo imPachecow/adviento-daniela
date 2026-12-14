@@ -21,6 +21,12 @@ function sorpresaLista(s: Sorpresa, dia: number, avisos: string[]): SorpresaList
     }
     return undefined;
   }
+  if (s.tipo === 'caja-musica') {
+    const m = SPOTIFY.exec(s.playlist.trim());
+    if (m) return { tipo: 'caja-musica', nombre: s.nombre, playlist: { clase: m[1] as ClaseSpotify, id: m[2]! } };
+    if (!s.playlist.includes(MARCADOR)) avisos.push(`carta ${dia}: el enlace de la playlist no es válido (Compartir → Copiar enlace)`);
+    return { tipo: 'caja-musica', nombre: s.nombre };
+  }
   if (s.tipo === 'criptico') {
     const errores = validarPista(s.criptico);
     if (errores.length > 0) throw new Error(`[adviento] El críptico del día ${dia} no cuadra: ${errores.join('; ')}`);

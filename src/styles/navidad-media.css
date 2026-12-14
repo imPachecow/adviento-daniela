@@ -1,0 +1,158 @@
+/* Secreto de Navidad «La media de Navidad»: su carta y su cinemática (src/scripts/navidad/). */
+
+.media-cuenta {
+  align-self: center;
+  font-family: var(--f-versal);
+  font-size: var(--t-3);
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+
+.media-acciones {
+  align-self: center;
+  justify-content: center;
+}
+
+.media-mano {
+  min-width: 12rem;
+}
+
+/* Lo que ya salió de la media: etiquetas de regalo colgadas de un hilito. */
+.media-sacado {
+  display: grid;
+  gap: var(--e-5);
+  align-self: stretch;
+  max-width: 30rem;
+  margin: var(--e-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.media-sacado[hidden] {
+  display: none;
+}
+
+.media-sacado__cosa {
+  position: relative;
+  display: grid;
+  gap: var(--e-1);
+  padding: var(--e-3) var(--e-4) var(--e-4) var(--e-7);
+  background: var(--grano), var(--papel-claro);
+  transform: rotate(-1.5deg);
+}
+
+.media-sacado__cosa:nth-child(2) {
+  transform: rotate(1.2deg);
+}
+
+/* Borde de tinta temblado de la etiqueta y su ojal. */
+.media-sacado__cosa::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--trazo-medio) solid var(--tinta);
+  filter: url(#pulso-3);
+  pointer-events: none;
+}
+
+.media-sacado__cosa::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 1rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border: var(--trazo-medio) solid var(--tinta);
+  border-radius: 50%;
+  background: var(--papel);
+  transform: translateY(-50%);
+}
+
+.media-sacado__que {
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  letter-spacing: 0.03em;
+  color: var(--tinta-suave);
+}
+
+.media-sacado__texto {
+  font-family: var(--f-mano);
+  font-size: var(--t-4);
+  line-height: 1.2;
+}
+
+.media-sacado__cosa--baston .media-sacado__texto {
+  font-family: var(--f-rotulo);
+  font-size: var(--t-5);
+  line-height: 1.08;
+  text-shadow: 0.05em 0.045em 0 var(--rojo);
+}
+
+.media-sacado__cosa--nueva {
+  animation: media-sale var(--d-lenta) var(--salida) both;
+}
+
+@keyframes media-sale {
+  from {
+    opacity: 0;
+    translate: 0 -18px;
+    scale: 0.92;
+  }
+}
+
+/* El boleto: el vale de siempre (display: contents para no tocar su maqueta). */
+.media-boleto {
+  display: contents;
+}
+
+.media-boleto[hidden] {
+  display: none;
+}
+
+/* La recalcación: un sello de goma rojo, grande y torcido, sobre el boleto. */
+.media-advertencia {
+  position: relative;
+  width: fit-content;
+  max-width: 19rem;
+  margin: var(--e-5) auto var(--e-2);
+  padding: var(--e-2) var(--e-4);
+  border: var(--trazo-grueso) solid var(--rojo-tinta);
+  outline: var(--trazo-fino) solid var(--rojo-tinta);
+  outline-offset: 3px;
+  color: var(--rojo-tinta);
+  font-family: var(--f-rotulo);
+  font-size: clamp(1.6rem, 1.2rem + 2.2vw, 2.3rem);
+  line-height: 1.02;
+  text-align: center;
+  mix-blend-mode: multiply;
+  transform: rotate(-7deg);
+}
+
+/* Tinta gastada del sello: puntos de papel que no agarraron tinta. */
+.media-advertencia::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  background: radial-gradient(circle, var(--papel-claro) 1px, transparent 1.6px) 0 0 / 9px 7px;
+  mix-blend-mode: lighten;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.media-boleto--nuevo .media-advertencia {
+  animation: media-estampa 420ms cubic-bezier(0.2, 0.9, 0.1, 1) 380ms both;
+}
+
+@keyframes media-estampa {
+  from {
+    opacity: 0;
+    transform: rotate(-16deg) scale(1.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .media-sacado__cosa--nueva,
+  .media-boleto--nuevo .media-advertencia {
+    animation: none;
+  }
+}

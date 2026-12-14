@@ -489,15 +489,22 @@ export function estrella(s: De<'estrella'>, dia: number): HTMLElement[] {
   );
   void animar(linea, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 1800, delay: 500, easing: 'ease-in-out', fill: 'backwards' });
 
-  // El cupón: una sola cifra del código del día 24, siempre la misma.
-  const lista = !s.cifra.valor.includes('✎');
-  const cifra = el('p', 'cupon-cifra__cifra', lista ? s.cifra.valor : '…');
+  return [rotulo('Una estrella para ti'), certificado, rotulo('Y un cupón'), cuponCifra(s.cifra.valor, dia, 'la estrella')];
+}
+
+/**
+ * El cupón con una cifra del código del día 24 (una sola, siempre la misma).
+ * Se destapa con un toque y queda destapado (`rascado` en el progreso de esa carta).
+ */
+export function cuponCifra(valor: string, dia: number, quien: string): HTMLElement {
+  const lista = !valor.includes('✎');
+  const cifra = el('p', 'cupon-cifra__cifra', lista ? valor : '…');
   const revelado = el(
     'div',
     'cupon-cifra__revelado',
     el('p', 'cupon-cifra__linea', 'Una de las cifras del código del día 24 es'),
     cifra,
-    el('p', 'cupon-cifra__nota', lista ? 'Guárdala bien: es la única que te da la estrella.' : 'Tu cifra se está imprimiendo. Vuelve pronto.'),
+    el('p', 'cupon-cifra__nota', lista ? `Guárdala bien: es la única que te da ${quien}.` : 'Tu cifra se está imprimiendo. Vuelve pronto.'),
   );
   const revelar = boton('Revelar mi cifra');
   const cupon = el('div', 'cupon-cifra', el('p', 'vale__rotulo', 'Cupón'), el('p', 'cupon-cifra__titulo', 'Una cifra del código del día 24'), revelado, el('div', 'sorpresa__acciones', revelar));
@@ -515,5 +522,5 @@ export function estrella(s: De<'estrella'>, dia: number): HTMLElement[] {
     mostrar(true);
   });
   if (estadoSorpresa(dia).rascado && lista) mostrar(false);
-  return [rotulo('Una estrella para ti'), certificado, rotulo('Y un cupón'), cupon];
+  return cupon;
 }

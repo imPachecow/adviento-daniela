@@ -25,7 +25,8 @@ const PUERTO_PROD = 4347;
 // Astro admite un solo `astro preview` por proyecto: si ya hay uno, se reutiliza (relee dist/ en cada petición).
 let PROD = `http://127.0.0.1:${PUERTO_PROD}${BASE}`;
 const CHROME = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const ASTRO = join(RAIZ, 'node_modules/astro/bin/astro.mjs');
+// Otro lanzador del CLI de Astro (p. ej., si el Node del sistema es más viejo de lo que pide el binario).
+const ASTRO = process.env.PRUEBA_ASTRO ?? join(RAIZ, 'node_modules/astro/bin/astro.mjs');
 const MOVIL = { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 };
 const ESCRITORIO = { width: 1280, height: 800 };
 const PROGRESO = 'adviento-daniela:progreso:v1';
@@ -748,6 +749,189 @@ async function puerta(p, dist) {
   return 'rama CLAVE: fecha equivocada rechazada, «dd/mm» aceptada y al recargar entra directo';
 }
 
+// ── Secretos de Navidad (src/scripts/navidad/disparadores.ts) ─────────────────
+const centroDe = (p, sel) =>
+  p.evaluate((s) => {
+    const el = document.querySelector(s);
+    el.scrollIntoView({ block: 'center' });
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, l: r.left, t: r.top };
+  }, sel);
+
+/** Un trazo con ratón o dedo; con dedo, quieto `armar` ms antes de moverse (así se arman los gestos). */
+async function trazar(p, tactil, puntos, { armar = 0, paso = 16 } = {}) {
+  const [a, ...resto] = puntos;
+  if (tactil) {
+    await p.touchscreen.touchStart(a.x, a.y);
+    if (armar) await dormir(armar);
+    for (const q of resto) {
+      await p.touchscreen.touchMove(q.x, q.y);
+      await dormir(paso);
+    }
+    await p.touchscreen.touchEnd();
+  } else {
+    await p.mouse.move(a.x, a.y);
+    await p.mouse.down();
+    for (const q of resto) {
+      await p.mouse.move(q.x, q.y, { steps: 2 });
+      await dormir(paso);
+    }
+    await p.mouse.up();
+  }
+}
+
+/** Lleva el puntero (ya apretado) hasta la viñeta `dia`, aunque haya que desplazar la página. */
+async function arrastrarHasta(p, tactil, x, dia) {
+  const mover = (mx, my) => (tactil ? p.touchscreen.touchMove(mx, my) : p.mouse.move(mx, my, { steps: 4 }));
+  const caja = () => p.evaluate((d) => ({ ...document.querySelector(`button.vineta[data-dia="${d}"]`).getBoundingClientRect().toJSON(), alto: innerHeight }), dia);
+  let r = await caja();
+  if (r.top < 0 || r.bottom > r.alto) {
+    const arriba = r.top < 0;
+    await mover(x, arriba ? 30 : r.alto - 30);
+    for (let i = 0; i < 100; i++) {
+      r = await caja();
+      if (arriba ? r.top > 60 : r.bottom < r.alto - 60) break;
+      await dormir(40);
+      await mover(x, (arriba ? 30 : r.alto - 30) + (i % 2));
+    }
+  }
+  await mover(r.left + r.width / 2, Math.min(Math.max(r.top + r.height / 2, 90), r.alto - 90));
+  await dormir(80);
+  if (tactil) await p.touchscreen.touchEnd();
+  else await p.mouse.up();
+}
+
+const GESTOS_NAVIDAD = {
+  esfera: { gesto: async (p) => clic(p, '[data-arbolito]') },
+  'bola-nieve': {
+    gesto: async (p, tactil, k) => {
+      const c = await centroDe(p, `button.vineta[data-dia="${k.VINETA_NIEVE}"]`);
+      const pts = [{ x: c.x, y: c.y }];
+      for (let i = 0; i < k.COPOS_BOLA; i++) pts.push({ x: c.x + (i % 2 ? -40 : 40), y: c.y });
+      await trazar(p, tactil, pts, { paso: 30 });
+    },
+  },
+  guirnalda: {
+    gesto: async (p, tactil, k) => {
+      const c = await centroDe(p, `button.vineta[data-dia="${k.VINETA_GUIRNALDA}"]`);
+      const m = 6;
+      const [L, T, R, B] = [c.l + m, c.t + m, c.l + c.w - m, c.t + c.h - m];
+      const pts = [];
+      for (let i = 0; i <= 14; i++) pts.push({ x: L + ((R - L) * i) / 14, y: T });
+      for (let i = 0; i <= 14; i++) pts.push({ x: R, y: T + ((B - T) * i) / 14 });
+      for (let i = 0; i <= 14; i++) pts.push({ x: R - ((R - L) * i) / 14, y: B });
+      for (let i = 0; i <= 14; i++) pts.push({ x: L, y: B - ((B - T) * i) / 14 });
+      await trazar(p, tactil, pts, { armar: tactil ? 400 : 0, paso: 12 });
+    },
+  },
+  muerdago: {
+    gesto: async (p, tactil, k) => {
+      const a = await centroDe(p, `button.vineta[data-dia="${k.MUERDAGO_DESDE}"]`);
+      if (tactil) {
+        await p.touchscreen.touchStart(a.x, a.y);
+        await dormir(400);
+        await p.touchscreen.touchMove(a.x, a.y - 30);
+      } else {
+        await p.mouse.move(a.x, a.y);
+        await p.mouse.down();
+        await p.mouse.move(a.x, a.y - 30, { steps: 3 });
+      }
+      await arrastrarHasta(p, tactil, a.x, k.MUERDAGO_HASTA);
+    },
+  },
+  'caja-musica': {
+    gesto: async (p, tactil, k) => {
+      const c = await centroDe(p, `button.vineta[data-dia="${k.VINETA_CUERDA}"]`);
+      const radio = Math.min(c.w, c.h) * 0.32;
+      const pts = [];
+      for (let i = 0; i <= (k.VUELTAS_CUERDA + 0.6) * 24; i++) pts.push({ x: c.x + Math.cos((i / 24) * Math.PI * 2) * radio, y: c.y + Math.sin((i / 24) * Math.PI * 2) * radio });
+      await trazar(p, tactil, pts, { armar: tactil ? 400 : 0, paso: 8 });
+    },
+  },
+  media: {
+    gesto: async (p, tactil, k) => {
+      await p.evaluate(() => scrollTo(0, 0));
+      const c = await p.evaluate(() => {
+        const r = [...document.querySelectorAll('.mancheta')].find((x) => x.getBoundingClientRect().width > 0).getBoundingClientRect();
+        return { x: r.left + r.width * 0.2, y: r.top + r.height / 2 };
+      });
+      const pts = [{ x: c.x, y: c.y }];
+      for (let i = 1; i <= 12; i++) pts.push({ x: c.x, y: c.y + (i * (k.JALON_MEDIA + 40)) / 12 });
+      await trazar(p, tactil, pts, { paso: 20 });
+    },
+  },
+  trineo: {
+    consulta: (k) => `?hoy=2026-12-13&hora=${String(k.TRINEO_HORA).padStart(2, '0')}:${String(k.TRINEO_MINUTO + 3).padStart(2, '0')}`,
+    gesto: async (p) => {
+      await p.evaluate(() => scrollTo(0, 0));
+      await esperar(p, () => !document.querySelector('[data-trineo-cielo]')?.hidden, 'a su hora no pasó el trineo por la línea de fecha', { ms: 8000 });
+      await p.evaluate(() => {
+        const t = document.querySelector('[data-trineo]');
+        t.style.animationPlayState = 'paused';
+        t.style.left = '50%';
+      });
+      await clic(p, '[data-trineo]');
+    },
+  },
+  // Perder un reto (el aviso forzado de desarrollo hace de derrota).
+  chocolate: { consulta: () => '?hoy=2026-12-13&abrir=5&aviso=fallo', gesto: async () => undefined },
+};
+
+/** Cada secreto de Navidad se encuentra con su gesto: cinemática, carta con su sorpresa y guardado. */
+async function secretosNavidad(t, viewport) {
+  const tactil = Boolean(viewport.hasTouch);
+  const hechos = [];
+  for (const [id, { gesto, consulta }] of Object.entries(GESTOS_NAVIDAD)) {
+    const p = await t.pagina(viewport);
+    await sembrar(p, DEV, SIN_NOVEDADES);
+    await abrirPlana(p, `${DEV}?hoy=2026-12-13`);
+    const k = await p.evaluate(async () => ({ ...(await import('/adviento-daniela/src/data/secretos.ts')) }));
+    if (consulta) await abrirPlana(p, DEV + consulta(k));
+    await dormir(800);
+    await gesto(p, tactil, k);
+    await esperar(p, () => document.querySelector('dialog.navidad-escena[open]'), `${id}: el gesto no abrió su cinemática`, { ms: 15000 });
+    await dormir(800);
+    await p.keyboard.press('Escape');
+    await esperar(p, () => document.querySelector('[data-carta][open] .sorpresa') && !document.querySelector('dialog.navidad-escena'), `${id}: tras la cinemática no se abrió su carta`, { ms: 20000 });
+    afirmar((await progresoGuardado(p))?.hitos?.includes(id), `${id}: el secreto no quedó guardado`);
+    if (id === 'esfera' || id === 'muerdago') {
+      afirmar(await p.$eval(`[data-colgado="${id}"]`, (b) => getComputedStyle(b).display !== 'none'), `${id}: no quedó colgado en la cabecera`);
+    }
+    if (id === 'chocolate') afirmar(!(await p.evaluate(() => document.querySelector('dialog[data-reto]')?.open)), 'chocolate: el reto perdido siguió abierto debajo de la carta');
+    hechos.push(id);
+  }
+  return `${tactil ? 'con el dedo' : 'con el ratón'}: ${hechos.join(', ')} → cinemática, carta y guardado`;
+}
+
+/** Los gestos no estorban lo de siempre: tocar abre la viñeta y deslizar mueve la página. */
+async function gestosNoEstorban(t) {
+  const p = await t.pagina(MOVIL);
+  await sembrar(p, DEV, SIN_NOVEDADES);
+  await abrirPlana(p, `${DEV}?hoy=2026-12-13`);
+  const k = await p.evaluate(async () => ({ ...(await import('/adviento-daniela/src/data/secretos.ts')) }));
+  // Un toque rápido sobre la viñeta de la cuerda la abre como siempre (reto o cartela).
+  const c = await centroDe(p, `button.vineta[data-dia="${k.VINETA_CUERDA}"]`);
+  await p.touchscreen.tap(c.x, c.y);
+  await esperar(p, () => document.querySelector('[data-reto]')?.open || document.querySelector('.cartela:not([hidden])'), 'un toque en la viñeta de la cuerda no la abrió');
+  afirmar(!(await p.$('.navidad-cuerda')), 'un toque rápido sacó la llave de la cuerda');
+  await p.evaluate(() => document.querySelector('dialog[data-reto][open]')?.close());
+  await dormir(500);
+  // Deslizar hacia arriba empezando en la viñeta del hilo desplaza la página y no tiende hilo.
+  const a = await centroDe(p, `button.vineta[data-dia="${k.MUERDAGO_DESDE}"]`);
+  const antes = await p.evaluate(() => scrollY);
+  await p.touchscreen.touchStart(a.x, a.y);
+  for (let i = 1; i <= 8; i++) {
+    await p.touchscreen.touchMove(a.x, a.y - i * 30);
+    await dormir(16);
+  }
+  await p.touchscreen.touchEnd();
+  await dormir(600);
+  const despues = await p.evaluate(() => scrollY);
+  afirmar(despues !== antes, `deslizar sobre la viñeta del hilo no desplazó la página (${antes} → ${despues})`);
+  afirmar(!(await p.$('.navidad-hilo')), 'deslizar normal tendió un hilo');
+  return 'un toque abre la viñeta sin sacar la llave; deslizar sobre las viñetas de los gestos mueve la página sin tender hilos';
+}
+
 async function sinAtajos(t) {
   const p = await t.pagina();
   await p.goto(`${PROD}?hoy=2026-12-24&carta=3&abrir=3`, { waitUntil: 'load' });
@@ -876,6 +1060,9 @@ async function main() {
   await prueba('11. Un regalo secreto se abre con su secuencia', regaloSecreto, { sinPoder: sinDev });
   await prueba('12. Los acertijos se leen con la guardia puesta', acertijoVigilado, { sinPoder: sinDev });
   await prueba('13. Regalos que llegan por la hora y la fecha', regalosPorHora, { sinPoder: sinDev });
+  await prueba('14a. Secretos de Navidad con el dedo (móvil 390×844)', (t) => secretosNavidad(t, MOVIL), { sinPoder: sinDev, limite: 600000 });
+  await prueba('14b. Secretos de Navidad con el ratón (escritorio 1280×800)', (t) => secretosNavidad(t, ESCRITORIO), { sinPoder: sinDev, limite: 600000 });
+  await prueba('15. Los gestos de Navidad no estorban tocar ni deslizar', gestosNoEstorban, { sinPoder: sinDev });
   await navegador.close();
   return imprimirTabla() ? 1 : 0;
 }
