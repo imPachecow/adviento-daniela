@@ -58,6 +58,12 @@ export async function descubrir(id: IdNavidad, contexto: Record<string, unknown>
 
 /** Los colgados de la cabecera reabren su carta (como el álbum). */
 function iniciarColgados(): void {
+  // Al abrirse su carta, la bolita y el muérdago ya cuelgan (aunque se haya saltado la escena).
+  document.addEventListener('regalo-secreto', (e) => {
+    const { id } = (e as CustomEvent<{ id: string }>).detail;
+    if (id === 'esfera') document.documentElement.dataset.esfera = 'si';
+    if (id === 'muerdago') document.documentElement.dataset.muerdago = 'si';
+  });
   for (const b of document.querySelectorAll<HTMLButtonElement>('[data-colgado]')) {
     b.addEventListener('click', () => {
       const id = b.dataset.colgado as IdNavidad;

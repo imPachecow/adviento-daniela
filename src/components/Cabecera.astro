@@ -29,6 +29,7 @@ const capas = [
 ];
 ---
 <header class="cabecera">
+  <div class="cabecera__rotulo">
   <h1 class="cabecera__titulo">
     <span class="solo-lector">{TITULO}</span>
     <svg class="mancheta mancheta--ancha" viewBox="0 12 1384 102" aria-hidden="true" focusable="false">
@@ -47,6 +48,17 @@ const capas = [
       ))}
     </svg>
   </h1>
+    <button type="button" class="colgado-titulo" data-colgado="esfera" aria-label="Nuestra primera Navidad: tu bolita de Navidad">
+      <svg class="colgado-esfera" viewBox="0 -14 30 48" aria-hidden="true" focusable="false">
+        <path class="colgado-esfera__hilo" d="M15 -14V6" />
+        <path class="colgado-esfera__aro" d="M12.5 6.5A2.5 2.5 0 1 1 17.5 6.5" />
+        <rect class="colgado-esfera__tapa" x="11.5" y="7" width="7" height="4" />
+        <circle class="colgado-esfera__bola" cx="15" cy="21.5" r="11" />
+        <path class="colgado-esfera__banda" d="M4.6 18.5Q15 21.5 25.4 18.5M4.6 24.5Q15 27.5 25.4 24.5" />
+        <path class="colgado-esfera__brillo" d="M9 15.5Q10.5 12.5 13.5 12" />
+      </svg>
+    </button>
+  </div>
 
   <div class="fechario" data-reloj="comprobando">
     <p class="fechario__numero" data-numero>Año I</p>
@@ -65,16 +77,6 @@ const capas = [
             <path class="capsula-icono__junta" d="M24 4 V26" />
             <circle class="capsula-icono__reloj" cx="13" cy="15" r="4.5" />
             <path class="capsula-icono__agujas" d="M13 12 V15 L15.5 16.5" />
-          </svg>
-        </button>
-        <button type="button" class="boton boton--cartela boton--chico boton--icono fechario__colgado fechario__colgado--esfera" data-colgado="esfera" aria-label="Nuestra primera Navidad: tu esfera">
-          <svg class="colgado-esfera" viewBox="0 0 30 34" aria-hidden="true" focusable="false">
-            <path class="colgado-esfera__hilo" d="M15 0V6" />
-            <path class="colgado-esfera__aro" d="M12.5 6.5A2.5 2.5 0 1 1 17.5 6.5" />
-            <rect class="colgado-esfera__tapa" x="11.5" y="7" width="7" height="4" />
-            <circle class="colgado-esfera__bola" cx="15" cy="21.5" r="11" />
-            <path class="colgado-esfera__banda" d="M4.6 18.5Q15 21.5 25.4 18.5M4.6 24.5Q15 27.5 25.4 24.5" />
-            <path class="colgado-esfera__brillo" d="M9 15.5Q10.5 12.5 13.5 12" />
           </svg>
         </button>
         <button type="button" class="boton boton--cartela boton--chico boton--icono fechario__colgado fechario__colgado--muerdago" data-colgado="muerdago" aria-label="Bajo el muérdago: tu cupón">

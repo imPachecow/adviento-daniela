@@ -139,7 +139,7 @@ Cuando descubras esto, pídeme que te convierta en colaboradora para que tú tam
     dia: 51,
     titulo: 'Nuestra primera Navidad',
     texto: `
-Encontraste el arbolito escondido. Es nuestra primera Navidad juntos y quería que tuviera su esfera. Gírala, píntala del color que quieras y queda colgada en la cabecera.
+Encontraste el arbolito escondido. Es nuestra primera Navidad juntos y quería que tuviera su bolita de Navidad. Gírala, píntala del color que quieras y queda colgada del título.
 `,
     sorpresa: { tipo: 'esfera', leyenda: 'Nuestra primera Navidad', anio: '2026' },
   },

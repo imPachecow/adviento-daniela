@@ -39,7 +39,7 @@ export async function guion(e: Escena, esc: Escenario, _ctx: Contexto): Promise<
   sonar('campana');
   void e.onomatopeya('¡TILÍN!', { x: '74%', y: '24%', giro: 8, tinta: 'amarillo' });
   await e.esperar(500);
-  await e.titulo('Nuestra primera Navidad', 'Encontraste el arbolito: esta esfera es para nuestro árbol.');
+  await e.titulo('Nuestra primera Navidad', 'Encontraste el arbolito: esta bolita de Navidad es para nuestro árbol.');
   // Una vuelta lenta para enseñar el año de atrás y vuelve al frente.
   await tramo(esc, e, 2600, (k) => (esfera.bola.rotation.y = Math.PI * 2 * k), (k) => k * k * (3 - 2 * k));
   await e.esperar(900);

@@ -235,7 +235,7 @@ export const HITOS: readonly InfoHito[] = [
   {
     id: 'esfera',
     nombre: 'Nuestra primera Navidad',
-    premio: 'Una esfera para el árbol, pintada por ti. Está colgada en la cabecera.',
+    premio: 'Una bolita de Navidad para el árbol, pintada por ti. Cuelga del título.',
     pista: 'En la letra menuda del pie de página se escondió un arbolito.',
   },
   {

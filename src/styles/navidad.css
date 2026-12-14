@@ -2,14 +2,68 @@
    Objetos en 3D de historieta (src/scripts/navidad/), sus cinemáticas
    y lo que queda colgado en la cabecera. */
 
-/* ── Colgados en la cabecera: la esfera y el muérdago ───────── */
+/* ── Colgados: el muérdago en la línea de fecha, la bolita del título ── */
 .fechario__colgado {
   display: none;
 }
 
-html[data-esfera="si"] .fechario__colgado--esfera,
 html[data-muerdago="si"] .fechario__colgado--muerdago {
   display: inline-flex;
+}
+
+/* La bolita de Navidad cuelga de la última letra de «Daniela». */
+.cabecera__rotulo {
+  position: relative;
+}
+
+.colgado-titulo {
+  position: absolute;
+  top: 100%;
+  right: 4.6%;
+  z-index: 5;
+  display: none;
+  width: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  translate: 0 -0.75rem;
+}
+
+html[data-esfera="si"] .colgado-titulo {
+  display: block;
+}
+
+/* Área de toque cómoda sin agrandar el dibujo. */
+.colgado-titulo::before {
+  content: "";
+  position: absolute;
+  inset: 30% 50% auto auto;
+  width: 2.75rem;
+  height: 2.75rem;
+  translate: 50% 0;
+}
+
+.colgado-titulo .colgado-esfera {
+  display: block;
+  width: 100%;
+}
+
+.colgado-titulo:hover .colgado-esfera {
+  animation-duration: 1.1s;
+}
+
+.colgado-titulo:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+@media (min-width: 600px) {
+  .colgado-titulo {
+    width: 2.2rem;
+    right: 3.6%;
+    translate: 0 -1rem;
+  }
 }
 
 .colgado-esfera,

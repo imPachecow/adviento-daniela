@@ -16,7 +16,7 @@ export function pintar(s: De<'esfera'>, dia: number): HTMLElement[] {
   let pintura: Pintura = estadoSorpresa(dia).pintura ?? 'rojo';
   let repintar: ((p: Pintura) => void) | null = null;
   const { figura, listo } = objeto3d({
-    etiqueta: `Tu esfera: «${s.leyenda}», ${s.anio}. Gírala con el dedo, el ratón o las flechas.`,
+    etiqueta: `Tu bolita de Navidad: «${s.leyenda}», ${s.anio}. Gírala con el dedo, el ratón o las flechas.`,
     pista: 'Gírala con el dedo',
     respaldo:
       '<path d="M50 6V20" stroke="#141414" stroke-width="2"/><rect x="43" y="18" width="14" height="9" fill="#f5d223" stroke="#141414" stroke-width="2"/>' +
@@ -68,10 +68,10 @@ export function pintar(s: De<'esfera'>, dia: number): HTMLElement[] {
   escoger(pintura, false);
 
   return [
-    rotulo('Tu esfera de Navidad'),
+    rotulo('Tu bolita de Navidad'),
     figura,
     paleta,
-    el('p', 'objeto3d__pista', 'Queda colgada en la cabecera, del color que la pintes.'),
-    acciones(guardarComoImagen(listo, s.leyenda, 'esfera-nuestra-primera-navidad.png')),
+    el('p', 'objeto3d__pista', 'Queda colgada del título, del color que la pintes.'),
+    acciones(guardarComoImagen(listo, s.leyenda, 'bolita-nuestra-primera-navidad.png')),
   ];
 }
