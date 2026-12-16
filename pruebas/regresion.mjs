@@ -300,7 +300,7 @@ async function tocarYLeerCartela(p, dia) {
   return texto;
 }
 
-const RETENIDOS = [18, 19, 20, 21];
+const RETENIDOS = [21];
 
 async function serieAdelantar(t) {
   const serieTexto = (p) => p.$eval('[data-serie-texto]', (e) => e.textContent);
@@ -399,32 +399,33 @@ async function diasRetenidos(t) {
   const p = await t.pagina();
   await p.evaluateOnNewDocument(quitarPorEscribir);
   await sembrar(p, DEV, SIN_NOVEDADES);
-  await abrirPlana(p, `${DEV}?hoy=2026-12-19&singuardia=1`);
-  const e = await estados(p, RETENIDOS);
-  afirmar(String(e) === 'entintada,hoy,boceto,boceto', `el 19, las viñetas 18–21 están ${e.join(', ')}`);
-  for (const d of [18, 19]) {
-    const texto = await tocarYLeerCartela(p, d);
-    afirmar(texto.includes('se está dibujando'), `al tocar el día ${d} la cartela no dice que se está dibujando: «${texto.trim()}»`);
-    await dormir(800);
-    afirmar(!(await retoAbierto(p)), `tocar el día retenido ${d} abrió el reto`);
-  }
-  for (const d of [20, 21]) {
-    const texto = await tocarYLeerCartela(p, d);
-    afirmar(!texto.includes('Adelantarlo'), `el día retenido ${d} ofrece «¡Adelantarlo!» sin data-por-escribir`);
-  }
+  await abrirPlana(p, `${DEV}?hoy=2026-12-21&singuardia=1`);
+  const e = await estados(p, [20, 21]);
+  afirmar(String(e) === 'entintada,hoy', `el 21, las viñetas 20–21 están ${e.join(', ')}`);
+  const texto = await tocarYLeerCartela(p, 21);
+  afirmar(texto.includes('se está dibujando'), `al tocar el día 21 la cartela no dice que se está dibujando: «${texto.trim()}»`);
+  await dormir(800);
+  afirmar(!(await retoAbierto(p)), 'tocar el día retenido 21 abrió el reto');
+
+  const antes = await t.pagina();
+  await antes.evaluateOnNewDocument(quitarPorEscribir);
+  await sembrar(antes, DEV, SIN_NOVEDADES);
+  await abrirPlana(antes, `${DEV}?hoy=2026-12-19&singuardia=1`);
+  const cartela = await tocarYLeerCartela(antes, 21);
+  afirmar(!cartela.includes('Adelantarlo'), 'el día retenido 21 ofrece «¡Adelantarlo!» sin data-por-escribir');
 
   // Los atajos de desarrollo tampoco lo abren.
-  for (const param of ['abrir=19', 'adelantar=20']) {
+  for (const [hoy, param] of [['2026-12-21', 'abrir=21'], ['2026-12-19', 'adelantar=21']]) {
     const q = await t.pagina();
     await q.evaluateOnNewDocument(quitarPorEscribir);
     await sembrar(q, DEV, SIN_NOVEDADES);
-    await abrirPlana(q, `${DEV}?hoy=2026-12-19&singuardia=1&${param}`);
+    await abrirPlana(q, `${DEV}?hoy=${hoy}&singuardia=1&${param}`);
     await dormir(1500);
     afirmar(!(await retoAbierto(q)), `?${param} abrió el reto de un día retenido`);
     afirmar(await q.evaluate(() => !document.querySelector('[data-cartela]').hidden), `?${param} no mostró la cartela`);
   }
   afirmar(!(await progresoGuardado(p))?.abiertos?.some((d) => RETENIDOS.includes(d)), 'un día retenido quedó guardado como abierto');
-  return '18 entintada y 19 «hoy» muestran la cartela sin abrir el reto; 20–21 sin «¡Adelantarlo!»; ?abrir=19 y ?adelantar=20 no abren nada';
+  return '21 «hoy» muestra la cartela sin abrir el reto; el 19 no ofrece «¡Adelantarlo!»; ?abrir=21 y ?adelantar=21 no abren nada';
 }
 
 /** El 24 solo se abre con contraseña. El repositorio es público: el acierto se prueba con el resumen, nunca con la contraseña. */

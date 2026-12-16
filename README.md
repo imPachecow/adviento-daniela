@@ -171,7 +171,7 @@ Por ejemplo, el 15 de diciembre adelantar el 16 pide 5 retos al 90 %, y el 24, 7
 
 ## Días retenidos
 
-`src/data/retenidos.ts` guarda la lista `DIAS_RETENIDOS` (ahora `[18, 19, 20, 21]`). Un día retenido se ve igual que los demás (boceto antes de su fecha, entintado o «¡HOY!» desde su fecha), pero no se puede abrir: no ofrece «¡Adelantarlo!» y al tocarlo la cartela dice «Esta viñeta todavía se está dibujando. Muy pronto se podrá abrir.». Tampoco lo abren `?abrir=` ni `?adelantar=` en desarrollo. Si un día retenido ya estaba abierto, su carta se sigue releyendo.
+`src/data/retenidos.ts` guarda la lista `DIAS_RETENIDOS` (ahora `[21]`). Un día retenido se ve igual que los demás (boceto antes de su fecha, entintado o «¡HOY!» desde su fecha), pero no se puede abrir: no ofrece «¡Adelantarlo!» y al tocarlo la cartela dice «Esta viñeta todavía se está dibujando. Muy pronto se podrá abrir.». Tampoco lo abren `?abrir=` ni `?adelantar=` en desarrollo. Si un día retenido ya estaba abierto, su carta se sigue releyendo.
 
 Para liberar un día, quítalo de la lista y publica. Con la lista vacía (`[]`) no queda ningún día retenido.
 
