@@ -165,7 +165,11 @@ Tus ojos me tienen muy enamorado, amor mío, no solo porque son lindos, sino por
   {
     dia: 3,
     cartaNueva: `
-✎ Escribe aquí la carta nueva del día 3.
+Mi amor:
+
+¿Te has dado cuenta de que ya casi no puedo escuchar una canción sin pensar en ti?
+
+Antes las canciones eran solo canciones, ahora muchas son nuestras, y eso es impresionante, no sé, es como, es que literal estoy escuchando una cancion y le pongo atencion a la letra y me acuerdo de ti, me recuerda un sentimiento contigo, me dan ganas como de akjsdfhiaus, como de explotar. Te quiero dedicar canciones durante toda mi vida, aunque, siendo sincero, dudo demasiado que haya una cancion que pueda explicar todo lo que siento por ti. Te amo demasiado, mi vida, te amo mucho demasiado.
 `,
     titulo: 'Ojitos de Miel',
     sorpresa: { tipo: 'cancion', spotify: 'https://open.spotify.com/intl-es/track/3V1jBnDI3zCn25ONFiqwN8?si=39dfcfc652b040fd' },
@@ -174,11 +178,15 @@ Tus ojos me tienen muy enamorado, amor mío, no solo porque son lindos, sino por
     // Día con vale canjeable. Rellena los ✎.
     dia: 4,
     cartaNueva: `
-✎ Escribe aquí la carta nueva del día 4.
+Amor mío:
+
+Te confieso algo: una de las cosas que más disfruto en la vida es consentirte, verte feliz por algo chiquito, un chocolatito, un mensaje, un detallito que ni te esperabas, cualquier cosa, esas reacciones que tienes son muy adictivas para mi.
+
+Yo te quiero consentir toooda mi vida, en los días bonitos y en los días en que no tienes ganas de nada, cuando quieras una comidita, un chocolatito, cuando quieras un abrazo, o cuando solo quieras a tu hombre a tu lado, aquí voy a estar yo. Siempre estare, amor mio.
 `,
     titulo: 'Un cupón para ti',
     texto: `
-
+Te amo.
 `,
     sorpresa: { tipo: 'vale', titulo: 'Cupón por muchos chocolatitos', detalle: 'Lo puedes canjear cuando quieras.' },
   },
@@ -283,7 +291,13 @@ Está tambien te la dedico mi amorcitow
     // Día con pista de un regalo escondido. Rellena los ✎.
     dia: 12,
     cartaNueva: `
-✎ Escribe aquí la carta nueva del día 12.
+Mi vida:
+
+Sé que te dejé con la intriga con el acertijo de este día yyyyyy que sepas que en esta carta no te dire nada, ¿o si? tendras que buscar, hay algo oculto entre las palabras y los numeros, entre el tiempo y el espacio, entre... KJASKJASJJASJK, en fin, pero quería aprovechar para decirte algo: gracias por confiar en mí, no solo en esto, sino en todo, en mis palabras, en mis planes, en lo que siento por ti.
+
+Para mi es lindo saber que puedes simplemente solo confiar en mi, y quiero que sepas que esa confianza, la cuido y la cuidare como lo mas valioso que tengo, porque lo es. era eso, mi vida.
+
+y respecto al acertijo: recuerdalo, mi amor, al FINAL todo Vale La PEna. confía en MI.
 `,
     titulo: 'Adivina',
     sorpresa: {
@@ -305,23 +319,35 @@ Está cancion te la dedico desde mi lado mas nea jasjkdjaksj, TE AMOOOOO
     // Día con rasca y gana. Rellena los ✎.
     dia: 14,
     cartaNueva: `
-✎ Escribe aquí la carta nueva del día 14.
+Señorita:
+
+Ya rascaste y ya sabes lo que te ganaste. Peeeeeeeeeerooooo esos besos no son un premio para ti, son un premio para mí, ijijijijij.
 `,
     titulo: 'Rasca y gana, amor',
     sorpresa: { tipo: 'rasca', mensaje: 'Te ganaste unos besotototototototes. Cóbralos cuando me veas' },
   },
   {
     dia: 15,
-    titulo: '✎ Título de la carta del día 15',
+    titulo: 'También en tus días donde todo se vuelve mas pesado',
     texto: `
-✎ Escribe aquí la carta del día 15.
+Mi amor:
+
+Mi vida, mi amor, señorita, en esos dias en los que no te sale bien algo y todo se vuelve mas pesado, en los dias en los que estás cansada, triste o que simplemente no tienes ganas, recuerda una cosa.
+
+Te amo, te amo demasiado, y no estás sola, simepre podrás contar conmigo, siempre estaré a tu lado, recuerdalo, te lo repito todo lo que necesites, "Siempre tu y yo", siempre. Conmigo puedes llorar, quejarte, quedarte callada o contarme todo, lo que necesites, y yo voy a estar ahí, a tu lado, así que si algun dia lees esta carta, en uno de esos dias, acuerdate de mi, tienes a tu lado un hombre que te ama con toda su existencia.
 `,
   },
   {
     // Día con vale canjeable. Rellena los ✎.
     dia: 16,
     cartaNueva: `
-✎ Escribe aquí la carta nueva del día 16.
+Mi niña:
+
+Hoy empiezan las novenas, de hecho, hoy cumple años tu mamá, aunque no se si abriras este dia el 16, espero que los estes abriendo bien. Aunque, mentira, yo creo que estos dias te los bloqueare hasta que llegue cada dia, no sé, estoy pensando mientras escribo, perdon, me distraje.
+
+Mi vida, tu sabes que yo no soy creyente ni persigo mucho esto de dios y aja, pero si me gusta mucho la Navidad, e independientemente de cualquier cosa, al univers le pido que te cuide mucho, que te cuide siempre, que te llene de salud y cosas muy bonitas, porque tu te mereces todo mi amor, le pido que todo lo que te propongas salga de la mejor manera, que nunca te falte nada y que nunca se te olvide esa forma tan unica de ser tú, ah, y bueno, tambien pido poder estar muchas mas navidades junto a ti, haciendo natilla de Milo, KJSAKJSAK, gas, y pasando mas tiempo juntos, que cada diciembre sea mejor que el anterior.
+
+Daniela, yo te amo demasiado, yo siempre voy a querer que todo te salga de la mejor manera, que estes bien, y siempre voy a querer acompañarte en todo lo que te propongas, en todo lo bueno y en todo lo malo, gracias por todo, mi vida, te amo, te amo te amo te amo te amooooooooooooooooooooo.
 `,
     titulo: 'Otro cupón para ti',
     sorpresa: { tipo: 'vale', titulo: 'Cupón por una tarde de Skin Care', detalle: 'Yo me dejo hacer lo que sea (menos con mi culito, alejate que te conozco)' },
@@ -330,7 +356,13 @@ Está cancion te la dedico desde mi lado mas nea jasjkdjaksj, TE AMOOOOO
     // Día con lista que se destapa (agrega o quita elementos). Rellena los ✎.
     dia: 17,
     cartaNueva: `
-✎ Escribe aquí la carta nueva del día 17.
+Amor:
+
+Esta lista de cosas que quiero vivir contigo me tiene muy ilusionado, pero, ¿te soy sincero? Cualquier plan junto a ti es increible.
+
+Obvio que quiero ir a Murillo juntos, obio me encantaria que conozcamos pueblitos y obvio que me gustaria hacer toooodo lo de la lista, pero si un día no nos da para hacer nada de eso, igual voy a ser el hombre más feliz del mundo, siempre que estemos juntos.
+
+Tu y yo.
 `,
     titulo: 'Lo que nos falta por vivir',
     sorpresa: {
@@ -349,23 +381,35 @@ Está cancion te la dedico desde mi lado mas nea jasjkdjaksj, TE AMOOOOO
   },
   {
     dia: 18,
-    titulo: '✎ Título de la carta del día 18',
+    titulo: 'Antes de dormir',
     texto: `
-✎ Escribe aquí la carta del día 18.
+Mi vida:
+
+¿Sabes cuál es una de mis partes favoritas del día? La noche, cuando ya me voy a acostar, cuando ya nos despedimos, y nos dijimos nuestras buenas noches, no se, es muy lindo, en esos momentos me voy a dormir y eres mi ultimo pensamiento, no se, es increible.
+
+Y es que, amor, tú eres lo primero en lo que pienso cuando me despierto y lo último antes de dormir, y eso no lo cambiaría por nada. Ojalá algún día no tenga que despedirme de ti con un mensaje de buenas noches, si no que nos demos un besito asi bonitos, tiernos, lindos, hermosos, jiji, te amo.
 `,
   },
   {
     dia: 19,
-    titulo: '✎ Título de la carta del día 19',
+    titulo: 'Nuestra felicidad',
     texto: `
-✎ Escribe aquí la carta del día 19.
+Señorita:
+
+Hay algo que me encanta demasiado y me llena nuestros dias y el tiempo que pasamos juntos, como de recuerdos hermosos y momentos bonitos, y es nuestra felicidad, esos momentos donde solamente nos estamos riendo como niños bobitos por alguna bobada, son increibles, esa risa tuya, me encanta, me encanta hacerte reir, aunque sea con alguna chiste maluco.
+
+Pero son esos momentos donde, no sé como explicarlo, estoy tranquilo, estoy contento, somos nosotros, a ti como que se te ilumina la carita, esos ojitos tan hermosos te brillan, y somo nosotros, mi vida. Prometo hacer todo lo posible para que tengas muchas mas razones para ser feliz, tu y yo, toda la vida.
 `,
   },
   {
     dia: 20,
-    titulo: '✎ Título de la carta del día 20',
+    titulo: 'Cuando te extraño',
     texto: `
-✎ Escribe aquí la carta del día 20.
+Amor mío:
+
+Te extraño, te extraño mucho, aunque te haya visto hace nada, aunque hablamos hace cinco minutos, te extraño, es algo que, no sé, testraño, a veces estoy haciendo cualquier cosa y me entran como unas ganas de olerte la barriguita, de darte besitos, de traquearte el dedito chiquito y el pulgar.
+
+Pero extrañarte en parte tambine es lindo, es lindo abrazarnos despues de mucho tiempo sin vernos, es abrazo se siente como llegando a mi hogar, eres demasiado especial para mi, Daniela. Demasiado...
 `,
   },
   {
@@ -383,7 +427,9 @@ Te amo con todo mi ser, mi amor hermoso, mi mujer, mi princesa, mi vida entera..
     // Día con invitación a una cita. Rellena los ✎.
     dia: 22,
     cartaNueva: `
-✎ Escribe aquí la carta nueva del día 22.
+Mi amor:
+
+Este diciembre las luces se ven más bonitas, y no es por el lugar o un alumbrado en especifico, es porque este año podré verlas junto a ti.
 `,
     titulo: 'Una noche de luces',
     sorpresa: { tipo: 'cita', plan: 'Ver los alumbrados y comer buñuelos', cuando: 'La noche que tú elijas', donde: 'Alumbrados juntitos jijijiji' },
@@ -392,7 +438,13 @@ Te amo con todo mi ser, mi amor hermoso, mi mujer, mi princesa, mi vida entera..
     // Día con pregunta para los dos. Rellena los ✎.
     dia: 23,
     cartaNueva: `
-✎ Escribe aquí la carta nueva del día 23.
+Mi vida:
+
+Hoy te pregunté qué fue lo primero que te gustó de mí, así que lo justo es que yo también te cuente.
+
+Yo creo que te lo he dicho muchas veces, y nunca ha sido algo en especifico, obvio lo principal de lo que me enamore fueron de esos ojitos tan hermosos que tienes, eavemaria, te amo. Pero si, yo siempre te he dicho que lo primero que me atrajo fue que tu eres muy hermosa, desde que te vi en ig, me pareciste muy linda.
+
+Ya cuando nos fuimos conociendo, fue que tu personalidad combinaba con la mia, tu forma de ser me gusto mucho, tu boquita me tenia loco por un beso, ese día en Alien simplemente no pude esperar más para ser claro con lo que yo queria, no podia esperar mas para decirte que te queria a ti.
 `,
     titulo: 'Cuéntame, amor',
     sorpresa: { tipo: 'pregunta', pregunta: '¿Qué es lo primero que te gustó o te atrajo de mi? ' },
@@ -401,7 +453,15 @@ Te amo con todo mi ser, mi amor hermoso, mi mujer, mi princesa, mi vida entera..
     // Día con rasca y gana. Rellena los ✎.
     dia: 24,
     cartaNueva: `
-✎ Escribe aquí la carta nueva del día 24.
+Mi amor hermoso:
+
+Feliz Navidad, mi vida, nuestra primera Navidad juntos, y no sabes lo feliz que me hace escribir esto.
+
+Este diciembre estuvo lleno de muchas cosas: cartas, retos, momentos, canciones, sorpresas, felicidad, tristeza, comida, salidas, y todo lo hicimos juntos. Hoy 24 tendremos regalos, comida, pasaremos juntos, aunque en el momento en que escribo esta carta no sé como pasaremos literalmente, si vendras a mi casa o si estaré yo en la tuya, espero que almenos podamos pasar parte de este 24 juntos.
+
+Y no sé, es lindo finalizar este año junto a ti, para mi el regalo mas grande que me dio la vida este año fuiste tú, ya en unos dias cumplimos 7 meses y yo solo le pido a la vida que esta sea la primera de muuuuchas navidades juntos, que el proximo... mierda, ¿será que ya te habre dicho para este punto la idea de irnos a vivir juntos? Espero que si, aksjdakjs, y que no te des cuenta por esta carta. En fin, yo resuelvo, y asi mismo pasemos muchas mas navidades juntos, hasta que estemos viejitos y tu te enojes porque me comi tu buñuelo.
+
+Te amo, Daniela, te amo con todo lo que soy, ayer, hoy, mañana y siempre, mi vida. Te amo. Feliz Navidad, amor mio.
 `,
     titulo: 'El último regalito',
     sorpresa: { tipo: 'rasca', mensaje: '¡Feliz Navidad, mi vida! Cierra los ojos y no te muevas' },
