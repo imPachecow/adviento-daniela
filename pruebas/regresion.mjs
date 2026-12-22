@@ -300,7 +300,7 @@ async function tocarYLeerCartela(p, dia) {
   return texto;
 }
 
-const RETENIDOS = [21];
+const RETENIDOS = [];
 
 async function serieAdelantar(t) {
   const serieTexto = (p) => p.$eval('[data-serie-texto]', (e) => e.textContent);
@@ -391,10 +391,12 @@ async function adelantarSalvoRetenidos(t) {
     afirmar(!visible.includes('Adelantarlo'), `el día retenido ${d} ofrece «¡Adelantarlo!»`);
   }
   const quien = porEscribir.length ? `día ${libre}, por escribir,` : `día ${libre} (ya no hay días por escribir)`;
-  return `${quien} ofrece «¡Adelantarlo!»; los retenidos ${RETENIDOS.join(', ')} no`;
+  const retenidos = RETENIDOS.length ? `los retenidos ${RETENIDOS.join(', ')} no` : 'no hay días retenidos';
+  return `${quien} ofrece «¡Adelantarlo!»; ${retenidos}`;
 }
 
 async function diasRetenidos(t) {
+  if (!RETENIDOS.length) throw new Omitida('no hay días retenidos (DIAS_RETENIDOS = [])');
   const retoAbierto = (p) => p.evaluate(() => Boolean(document.querySelector('[data-reto]')?.open));
   const p = await t.pagina();
   await p.evaluateOnNewDocument(quitarPorEscribir);
