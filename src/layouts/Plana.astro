@@ -34,6 +34,12 @@ import '../styles/navidad-trineo.css';
 import '../styles/navidad-caja-musica.css';
 import '../styles/navidad-media.css';
 import '../styles/navidad-chocolate.css';
+import '../styles/fin-ramo.css';
+import '../styles/fin-pastel.css';
+import '../styles/fin-inocentada.css';
+import '../styles/fin-meses.css';
+import '../styles/fin-metas.css';
+import '../styles/fin-uvas.css';
 
 const esDev = import.meta.env.DEV;
 
@@ -122,6 +128,15 @@ const caras = familias
           raiz.dataset.esfera = 'si';
           var pintura = progreso.sorpresas && progreso.sorpresas['51'] && progreso.sorpresas['51'].pintura;
           if (/^(rojo|cian|amarillo|verde|naranja|azul-noche)$/.test(pintura || '')) raiz.dataset.esferaTinta = pintura;
+          else if (/^#[0-9a-f]{6}$/i.test(pintura || '')) {
+            // Un color libre del selector: la bolita del título lo toma tal cual (ver navidad/color.ts).
+            var n = parseInt(pintura.slice(1), 16);
+            var lin = function (c) { c = c / 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+            var clara = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255) > 0.36;
+            raiz.dataset.esferaTinta = 'libre';
+            raiz.style.setProperty('--esfera-libre', pintura);
+            raiz.style.setProperty('--esfera-banda', clara ? '#e4372c' : '#f5d223');
+          }
         }
       })();
     </script>

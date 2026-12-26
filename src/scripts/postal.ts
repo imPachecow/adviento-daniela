@@ -7,6 +7,7 @@
 import qrcode from 'qrcode-generator';
 import type { CartaLista, SorpresaLista } from '../lib/cifrado';
 import { estadoSorpresa } from '../lib/progreso';
+import { ROTULO_FIN_DE_ANO } from './navidad/cartas/comun';
 import { FONDO, paletaDe, type IdPlancha } from './tintas';
 
 type Ctx = CanvasRenderingContext2D;
@@ -723,6 +724,14 @@ function sorpresa(ctx: Ctx, s: SorpresaLista, dia: number): Bloque[] {
     case 'media':
     case 'chocolate':
       return [rotulo(ctx, 'Un regalo secreto')];
+    // La edición extraordinaria se vive en la carta (3D, animaciones): en la postal queda su rótulo.
+    case 'ramo':
+    case 'pastel':
+    case 'inocentada':
+    case 'meses':
+    case 'metas':
+    case 'uvas':
+      return [rotulo(ctx, ROTULO_FIN_DE_ANO[s.tipo])];
     case 'pregunta':
       return [rotulo(ctx, 'Una pregunta para los dos'), espacio(22), enCaja(s.pregunta, 42)];
     case 'rasca': {

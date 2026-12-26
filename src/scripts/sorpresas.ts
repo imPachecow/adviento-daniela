@@ -454,9 +454,16 @@ export function pintarSorpresa(s: SorpresaLista, dia: number): HTMLElement {
       case 'esfera':
       case 'media':
       case 'chocolate':
+      case 'ramo':
+      case 'pastel':
+      case 'inocentada':
+      case 'meses':
+      case 'metas':
+      case 'uvas':
         return pintarNavidad(s, dia, {
           vale: (v) => vale({ tipo: 'vale', ...v }, dia),
           cancion: (c) => cancion({ tipo: 'cancion', ...c }),
+          rasca: (mensaje) => rasca({ tipo: 'rasca', mensaje }, dia),
         });
     }
   })();

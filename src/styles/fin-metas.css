@@ -1,0 +1,260 @@
+/* Edición extraordinaria: la sorpresa «metas» (src/scripts/navidad/cartas/metas.ts). */
+
+/* La hoja: papel claro con grano, borde de tinta temblado y el año como sello de goma. */
+.metas-hoja {
+  position: relative;
+  align-self: stretch;
+  container-type: inline-size;
+  display: grid;
+  gap: var(--e-5);
+  padding: var(--e-5) var(--e-4) var(--e-4);
+  background: var(--grano), var(--papel-claro);
+}
+
+.metas-hoja::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--trazo-medio) solid var(--tinta);
+  filter: url(#pulso-3);
+  pointer-events: none;
+}
+
+.metas-cabeza {
+  position: relative;
+  padding-bottom: var(--e-3);
+  border-bottom: 3px solid var(--tinta);
+  box-shadow: 0 4px 0 -2.5px var(--papel-claro), 0 5.5px 0 -2.5px var(--tinta);
+}
+
+.metas-titulo {
+  max-width: calc(100% - 6.5rem);
+  font-family: var(--f-rotulo);
+  font-size: clamp(2rem, 1.6rem + 2vw, 2.75rem);
+  line-height: 1.02;
+  text-shadow: 0.05em 0.045em 0 var(--rojo), 0.09em 0.08em 0 var(--cian);
+}
+
+/* El año: sello de goma rojo, de doble filete, torcido sobre la esquina. */
+.metas-sello {
+  position: absolute;
+  top: -0.4rem;
+  right: -0.25rem;
+  padding: 0.05em 0.3em 0;
+  border: var(--trazo-grueso) solid var(--rojo-tinta);
+  outline: var(--trazo-fino) solid var(--rojo-tinta);
+  outline-offset: -0.5rem;
+  color: var(--rojo);
+  font-family: var(--f-rotulo);
+  font-size: var(--t-5);
+  line-height: 1.25;
+  mix-blend-mode: multiply;
+  transform: rotate(7deg);
+}
+
+.metas-cuerpo {
+  display: grid;
+  gap: var(--e-5);
+}
+
+.metas-bloque {
+  display: grid;
+  align-content: start;
+  gap: var(--e-2);
+}
+
+.metas-bloque__titulo {
+  font-family: var(--f-rotulo);
+  font-size: var(--t-4);
+  line-height: 1.1;
+  text-shadow: 0.05em 0.045em 0 var(--rojo);
+}
+
+/* Las de los dos: cartela amarilla, el bloque que es de ambos. */
+.metas-bloque--juntos {
+  position: relative;
+  padding: var(--e-3) var(--e-4) var(--e-4);
+  background: var(--amarillo);
+}
+
+.metas-bloque--juntos::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--trazo-medio) solid var(--tinta);
+  filter: url(#pulso-2);
+  pointer-events: none;
+}
+
+.metas-lista {
+  display: grid;
+  gap: var(--e-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.metas-meta,
+.metas-meta__fila {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-3);
+}
+
+.metas-meta__fila {
+  flex: 1;
+  min-height: 2.75rem;
+  padding-block: var(--e-1);
+  cursor: pointer;
+}
+
+.metas-meta__texto {
+  padding-top: 0.1em;
+  font-size: var(--t-3);
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+
+.metas-meta--escrita {
+  align-items: center;
+}
+
+/* La casilla: un cuadrito a tinta; marcada, un visto rojo que se sale del registro. */
+.metas-casilla {
+  flex: 0 0 auto;
+  appearance: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin: 0.2rem 0 0;
+  border: var(--trazo-medio) solid currentColor;
+  border-radius: var(--radio);
+  background: var(--papel) no-repeat 0.2rem -0.3rem / 1.75rem 1.75rem;
+  color: inherit;
+  cursor: pointer;
+}
+
+.metas-meta--escrita .metas-casilla {
+  margin-top: 0;
+}
+
+.metas-casilla:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M3 15.5L10 23L26 2.5' fill='none' stroke='%23e4372c' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.metas-casilla:disabled {
+  border-color: var(--boceto);
+  border-style: dashed;
+  cursor: default;
+}
+
+/* Cumplida: tachada con plumón rojo. */
+.metas-meta[data-hecha] :is(.metas-meta__texto, .metas-campo) {
+  text-decoration: line-through var(--rojo) 0.13em;
+  color: var(--tinta-suave);
+}
+
+/* Renglones para escribir: a lápiz azul mientras están en blanco, a tinta al llenarse. */
+.metas-campo {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.7rem var(--e-1) var(--e-1);
+  border: 0;
+  border-bottom: var(--trazo-medio) solid var(--tinta);
+  border-radius: var(--radio);
+  background: transparent;
+  color: var(--tinta);
+  font: inherit;
+  font-size: var(--t-3);
+  line-height: 1.3;
+  resize: none;
+  overflow: hidden;
+  field-sizing: content;
+}
+
+.metas-campo:placeholder-shown {
+  border-bottom: var(--trazo-medio) dashed var(--lapiz);
+}
+
+.metas-campo::placeholder {
+  color: var(--lapiz);
+  opacity: 1;
+}
+
+.metas-campo:focus-visible {
+  outline: none;
+  box-shadow: none;
+  border-bottom: var(--trazo-grueso) solid var(--cian);
+  background: var(--papel);
+}
+
+.metas-bloque--juntos .metas-campo:focus-visible {
+  background: rgb(242 238 226 / 0.6);
+}
+
+.metas-cuenta,
+.metas-aviso,
+.metas-pie {
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  letter-spacing: 0.03em;
+}
+
+.metas-pie {
+  padding-top: var(--e-3);
+  border-top: var(--trazo-fino) dashed var(--tinta-suave);
+  color: var(--tinta-suave);
+  line-height: 1.35;
+}
+
+.metas-aviso {
+  color: var(--rojo-tinta);
+}
+
+.metas-aviso:empty {
+  display: none;
+}
+
+.metas-mandar[aria-busy="true"] {
+  cursor: progress;
+  background: var(--trama-y), var(--papel-claro);
+}
+
+/* Antes de verse: las mías esperan a lápiz y el sello todavía no ha caído. */
+.metas-hoja--espera .metas-sello {
+  opacity: 0;
+}
+
+.metas-hoja--espera .metas-bloque--mias .metas-meta {
+  color: var(--boceto);
+  transform: translate(1px, 1px);
+}
+
+/* Escritorio: las mías y las tuyas en dos columnas con su filete; las de los dos, a lo ancho. */
+@container (min-width: 34rem) {
+  .metas-cuerpo {
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--e-6);
+  }
+  .metas-bloque--tuyas {
+    position: relative;
+  }
+  .metas-bloque--tuyas::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--e-6) / -2);
+    border-left: var(--trazo-fino) solid var(--tinta);
+  }
+  .metas-bloque--juntos {
+    grid-column: 1 / -1;
+  }
+  .metas-sello {
+    font-size: var(--t-6);
+    right: 0.25rem;
+  }
+  .metas-titulo {
+    max-width: calc(100% - 9rem);
+  }
+}

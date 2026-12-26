@@ -1,0 +1,18 @@
+/* Edición extraordinaria: el ramo del 25 (src/scripts/navidad/cartas/ramo.ts). */
+
+/* El ramo es alto: su marco es más vertical que el de los demás objetos. */
+.objeto3d--ramo .objeto3d__marco {
+  width: min(100%, 26rem);
+  aspect-ratio: 4 / 5;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgb(246 205 208 / 0.55), transparent 60%),
+    radial-gradient(circle at 50% 46%, rgb(245 210 35 / 0.22), transparent 70%),
+    var(--grano),
+    var(--papel);
+}
+
+.objeto3d--ramo .objeto3d__plano {
+  inset: 6% 12%;
+  width: 76%;
+  height: 88%;
+}

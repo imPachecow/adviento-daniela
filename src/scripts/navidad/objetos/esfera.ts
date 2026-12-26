@@ -5,19 +5,8 @@
  */
 import { CylinderGeometry, Group, Mesh, SphereGeometry, TorusGeometry, type CanvasTexture } from 'three';
 import type { Pintura } from '../../../lib/progreso';
-import { entintar, MANO, plancha, rotular, texturaPintada, TINTAS, type Tinta } from '../tres/tinta';
-
-export const TINTA_PINTURA: Record<Pintura, Tinta> = {
-  rojo: 'rojo',
-  cian: 'cian',
-  amarillo: 'amarillo',
-  verde: 'verde',
-  naranja: 'naranja',
-  'azul-noche': 'azulNoche',
-};
-
-/** En las esferas claras, bandas y letras van en rojo; en las oscuras, en amarillo. */
-const CLARAS: readonly Pintura[] = ['amarillo', 'naranja'];
+import { esClara, hexDe } from '../color';
+import { entintar, MANO, plancha, rotular, texturaPintada, TINTAS } from '../tres/tinta';
 
 /** Estrellitas y copos fijos (siempre en el mismo sitio: la esfera es una sola). */
 function adornos(c: CanvasRenderingContext2D, w: number, h: number, color: string): void {
@@ -72,8 +61,9 @@ function partir(texto: string): [string, string] {
 
 /** La piel de la esfera (equirectangular: x = vuelta, y = de polo a polo). */
 function pintarPiel(c: CanvasRenderingContext2D, w: number, h: number, pintura: Pintura, leyenda: string, anio: string): void {
-  const clara = CLARAS.includes(pintura);
-  const fondo = TINTAS[TINTA_PINTURA[pintura]];
+  // En las bolitas claras, bandas y letras van en rojo; en las oscuras, en papel y dorado.
+  const fondo = hexDe(pintura);
+  const clara = esClara(fondo);
   const acento = clara ? TINTAS.rojo : TINTAS.amarillo;
   c.fillStyle = fondo;
   c.fillRect(0, 0, w, h);

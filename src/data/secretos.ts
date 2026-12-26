@@ -9,7 +9,11 @@
 
 import type { PistaCriptica } from '../lib/criptico';
 
-/** Días de la edición extraordinaria. Se ven después de la evolución y siguen retenidos hasta tener carta. */
+/**
+ * Días de la edición extraordinaria. Se ven después de la evolución; los que ya tienen
+ * carta en src/data/cartas.ts se abren por fecha como cualquier día (src/lib/tiempo.ts
+ * llega hasta el 31) y los que no, siguen «dibujándose».
+ */
 export const DIAS_SUPLEMENTO: readonly number[] = [25, 26, 27, 28, 29, 30, 31];
 
 /** El día oculto se guarda con este número; en la plana se rotula «?». */

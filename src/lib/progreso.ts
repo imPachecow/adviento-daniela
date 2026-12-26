@@ -31,14 +31,24 @@ export interface EstadoSorpresa {
   sacados?: number;
   /** El chocolate ya se revolvió. */
   revuelto?: true;
+  /** El ramo ya floreció una vez (después se abre florecido). */
+  florecido?: true;
+  /** Las velas del pastel ya se soplaron. */
+  soplado?: true;
+  /** Fase de la inocentada del 28 (1 broma vista, 2 ruleta ganada, 3 cupón de mentiras destapado). */
+  fase?: number;
+  /** Uvas ya arrancadas: una cifra binaria de 12 (la uva i es el bit i). */
+  uvas?: number;
 }
 
-/** Las tintas con que se puede pintar la esfera (planchas de proceso y sus mezclas). */
+/** Las tintas de la casa para la bolita de Navidad (planchas de proceso y sus mezclas). */
 export const PINTURAS = ['rojo', 'cian', 'amarillo', 'verde', 'naranja', 'azul-noche'] as const;
-export type Pintura = (typeof PINTURAS)[number];
+export type PinturaDeLaCasa = (typeof PINTURAS)[number];
+/** Una tinta de la casa o cualquier color libre del selector (#rrggbb). */
+export type Pintura = PinturaDeLaCasa | `#${string}`;
 
 function pinturaValida(x: unknown): x is Pintura {
-  return typeof x === 'string' && (PINTURAS as readonly string[]).includes(x);
+  return typeof x === 'string' && ((PINTURAS as readonly string[]).includes(x) || /^#[0-9a-f]{6}$/i.test(x));
 }
 
 /** Clave del progreso en localStorage (también la lee el script del <head> de Plana.astro). */
@@ -98,6 +108,10 @@ export function validarProgreso(bruto: unknown): Progreso {
       if (pinturaValida(e.pintura)) estado.pintura = e.pintura;
       if (typeof e.sacados === 'number' && Number.isInteger(e.sacados) && e.sacados >= 1 && e.sacados <= 9) estado.sacados = e.sacados;
       if (e.revuelto === true) estado.revuelto = true;
+      if (e.florecido === true) estado.florecido = true;
+      if (e.soplado === true) estado.soplado = true;
+      if (typeof e.fase === 'number' && Number.isInteger(e.fase) && e.fase >= 1 && e.fase <= 9) estado.fase = e.fase;
+      if (typeof e.uvas === 'number' && Number.isInteger(e.uvas) && e.uvas >= 1 && e.uvas <= 0xfff) estado.uvas = e.uvas;
       if (Object.keys(estado).length > 0) p.sorpresas[k] = estado;
     }
   }
@@ -236,6 +250,13 @@ function fusionarSorpresa(a: EstadoSorpresa, b: EstadoSorpresa): EstadoSorpresa 
   const sacados = Math.max(a.sacados ?? 0, b.sacados ?? 0);
   if (sacados) estado.sacados = sacados;
   if (a.revuelto || b.revuelto) estado.revuelto = true;
+  if (a.florecido || b.florecido) estado.florecido = true;
+  if (a.soplado || b.soplado) estado.soplado = true;
+  // La inocentada solo avanza; las uvas arrancadas se suman.
+  const fase = Math.max(a.fase ?? 0, b.fase ?? 0);
+  if (fase) estado.fase = fase;
+  const uvas = (a.uvas ?? 0) | (b.uvas ?? 0);
+  if (uvas) estado.uvas = uvas;
   return estado;
 }
 

@@ -29,9 +29,11 @@ interface Props {
   oculto?: boolean;
   /** Tiene carta nueva del abrazo: lleva un sobre cerrado (lo muestra la hoja de estilo). */
   cartaNueva?: boolean;
+  /** Día de la edición extraordinaria que ya tiene carta: se abre por fecha como los demás. */
+  conCarta?: boolean;
 }
 
-const { dia, svg, escena, paleta, tramos, rotulo = String(dia), oculto = false, cartaNueva = false } = Astro.props;
+const { dia, svg, escena, paleta, tramos, rotulo = String(dia), oculto = false, cartaNueva = false, conCarta = false } = Astro.props;
 
 const ORDEN: readonly IdPlancha[] = ['y', 'r', 'c', 'k'];
 const planchas = ORDEN.flatMap((p) => {
@@ -74,6 +76,7 @@ const nombre = oculto ? 'Día oculto' : `Día ${dia}`;
     data-domingo={esDomingo ? '' : undefined}
     data-oculto={oculto ? '' : undefined}
     data-carta-nueva={cartaNueva ? '' : undefined}
+    data-con-carta={conCarta ? '' : undefined}
     data-estado="boceto"
     aria-label={`${nombre}, en boceto`}
     style={estilo}

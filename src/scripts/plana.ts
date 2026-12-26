@@ -79,8 +79,9 @@ async function arrancar(): Promise<void> {
   for (const lista of [tiras, tirasSuplemento]) {
     lista.querySelectorAll<HTMLButtonElement>('button.vineta').forEach((b) => botones.set(Number(b.dataset.dia), b));
   }
-  // Edición extraordinaria (src/data/secretos.ts): se ven tras la evolución, pero todavía se están dibujando.
-  const secretos = new Set([...DIAS_SUPLEMENTO, DIA_OCULTO]);
+  // Edición extraordinaria (src/data/secretos.ts): se ven tras la evolución; las que ya tienen carta
+  // se abren por fecha como cualquier día, y las demás (y el día oculto) todavía se están dibujando.
+  const secretos = new Set([...DIAS_SUPLEMENTO.filter((d) => botones.get(d)?.dataset.conCarta === undefined), DIA_OCULTO]);
   const DIBUJANDOSE = 'Edición extraordinaria: esta viñeta todavía se está dibujando.';
   const DIBUJANDOSE_PLAZO = 'Vuelve pronto: diciembre no termina el 24.';
   const OCULTA = 'Esta viñeta no sale en ningún calendario.';
@@ -409,7 +410,8 @@ async function arrancar(): Promise<void> {
     for (const d of leidas()) {
       if (!diaDisponible(d, hoy)) adelantados++;
     }
-    return serieParaAdelantar(distancia, adelantados, dia);
+    // La edición extraordinaria cuesta lo mismo que el último día de Adviento.
+    return serieParaAdelantar(distancia, adelantados, Math.min(dia, DIAS_CALENDARIO));
   }
 
   function explicarBoceto(boton: HTMLButtonElement, dia: number, porTeclado = false): void {
@@ -619,6 +621,26 @@ async function arrancar(): Promise<void> {
         setTimeout(() => lector.abrir(d, desde), movimientoReducido() ? 0 : 220);
       },
     });
+  });
+
+  // Una sorpresa que pide ganarle a la ruleta varias veces seguidas (la inocentada del 28):
+  // se cierra la carta, se juega la serie y, ganada, la sorpresa avanza a su fase y se reabre.
+  document.addEventListener('jugar-ruleta-sorpresa', (e) => {
+    const { dia, rondas, fase, titulo, premio } = (e as CustomEvent<{ dia: number; rondas: number; fase: number; titulo?: string; premio?: string }>).detail;
+    const boton = botones.get(dia);
+    if (!boton || retos.abierto) return;
+    void lector.cerrar().then(() =>
+      retos.abrir(dia, boton, {
+        serie: { rondas, factor: 1 },
+        ...(titulo ? { titulo } : {}),
+        ...(premio ? { premio } : {}),
+        alGanar: (d, desde) => {
+          marcarSorpresa(d, { fase });
+          sonar('campana');
+          setTimeout(() => lector.abrir(d, desde), movimientoReducido() ? 0 : 220);
+        },
+      }),
+    );
   });
 
   // La cápsula del tiempo vive en la cabecera: su icono abre el modal.

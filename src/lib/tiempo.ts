@@ -7,6 +7,8 @@ import type { FechaCivil } from './tipos';
 export const ANIO_CALENDARIO = 2026;
 export const MES_CALENDARIO = 12;
 export const DIAS_CALENDARIO = 24;
+/** Último día que se abre por fecha: los de la edición extraordinaria (25–31) también tienen la suya. */
+export const ULTIMO_DIA_CON_FECHA = 31;
 
 export type FuenteHora = 'timeapi' | 'timenow' | 'worldtimeapi' | 'servidor' | 'memoria' | 'ninguna';
 
@@ -44,9 +46,9 @@ export function fechaEnBogota(ms: number): FechaCivil {
   return { anio: d.getUTCFullYear(), mes: d.getUTCMonth() + 1, dia: d.getUTCDate() };
 }
 
-/** ¿El día `dia` (1–24) de diciembre de 2026 ya llegó según `hoy`? */
+/** ¿El día `dia` (1–31) de diciembre de 2026 ya llegó según `hoy`? */
 export function diaDisponible(dia: number, hoy: FechaCivil | null): boolean {
-  if (!hoy || !Number.isInteger(dia) || dia < 1 || dia > DIAS_CALENDARIO) return false;
+  if (!hoy || !Number.isInteger(dia) || dia < 1 || dia > ULTIMO_DIA_CON_FECHA) return false;
   if (hoy.anio !== ANIO_CALENDARIO) return hoy.anio > ANIO_CALENDARIO;
   if (hoy.mes !== MES_CALENDARIO) return hoy.mes > MES_CALENDARIO;
   return hoy.dia >= dia;
@@ -55,7 +57,7 @@ export function diaDisponible(dia: number, hoy: FechaCivil | null): boolean {
 /** Ms que faltan para la medianoche de Bogotá en que se abre `dia`; 0 si ya llegó; null sin referencia. */
 export function faltaParaDia(dia: number, ahoraMs: number | null): number | null {
   if (ahoraMs === null || !Number.isFinite(ahoraMs)) return null;
-  if (!Number.isInteger(dia) || dia < 1 || dia > DIAS_CALENDARIO) return null;
+  if (!Number.isInteger(dia) || dia < 1 || dia > ULTIMO_DIA_CON_FECHA) return null;
   const apertura = Date.UTC(ANIO_CALENDARIO, MES_CALENDARIO - 1, dia) - DESFASE_BOGOTA_MS;
   return Math.max(0, apertura - ahoraMs);
 }

@@ -377,7 +377,8 @@ async function adelantarSalvoRetenidos(t) {
       (document.getElementById('cartas-selladas')?.dataset.porEscribir ?? '')
         .split(',')
         .map(Number)
-        .filter((d) => d > 0 && d !== 24 && !retenidos.includes(d) && document.getElementById(`vineta-${d}`)?.dataset.estado === 'boceto'),
+        // Solo del 1 al 23: la edición extraordinaria no se ve sin la evolución.
+        .filter((d) => d > 0 && d < 24 && !retenidos.includes(d) && document.getElementById(`vineta-${d}`)?.dataset.estado === 'boceto'),
     RETENIDOS,
   );
   // Si ya no queda nada por escribir, basta cualquier boceto no retenido.
@@ -522,8 +523,9 @@ async function evolucionSecreta(t) {
   afirmar(await visible(), 'tras evolucionar no se ve la edición extraordinaria');
   afirmar((await progresoGuardado(p))?.hitos?.includes('evolucion'), 'la evolución no quedó guardada en el progreso');
 
+  // El 25 ya tiene carta: antes de su fecha está en boceto como cualquier día; el oculto sigue sin salir en ningún calendario.
   for (const [d, frase] of [
-    [25, 'se está dibujando'],
+    [25, 'Se entinta el 25 de diciembre'],
     [32, 'ningún calendario'],
   ]) {
     const texto = await tocarYLeerCartela(p, d);
@@ -535,7 +537,58 @@ async function evolucionSecreta(t) {
   // Al recargar, la plana ya nace evolucionada (el script del <head> la pinta antes del primer cuadro).
   await p.goto(`${DEV}?hoy=2026-12-11&singuardia=1`, { waitUntil: 'domcontentloaded' });
   afirmar(await p.evaluate(() => document.documentElement.dataset.evolucion === 'si'), 'al recargar, la plana volvió a la edición normal');
-  return 'la secuencia (deducida del resumen) abre la evolución sin abrir la carta; queda guardada; 25 y el oculto dicen que se están dibujando; al recargar sigue evolucionada';
+  return 'la secuencia (deducida del resumen) abre la evolución sin abrir la carta; queda guardada; el 25 en boceto hasta su fecha y el oculto sin calendario; al recargar sigue evolucionada';
+}
+
+/**
+ * La edición extraordinaria (25–31) se abre por fecha, como los demás días: el 26,
+ * el 25 está entintado y se juega, el 26 es «¡HOY!», el 27 está en boceto y se puede
+ * adelantar, salvo los que sigan retenidos (src/data/retenidos.ts, se leen del servidor);
+ * el oculto sigue sin abrirse. El ramo del 25 se monta en su carta.
+ */
+async function edicionPorFecha(t) {
+  const p = await t.pagina();
+  await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await sembrar(p, DEV, SIN_NOVEDADES);
+  await abrirPlana(p, `${DEV}?hoy=2026-12-26&singuardia=1&evolucion=1`);
+  const retenidos = await p.evaluate(async () => (await import('/adviento-daniela/src/data/retenidos.ts')).DIAS_RETENIDOS);
+  const [e25, e26, e27, e32] = await estados(p, [25, 26, 27, 32]);
+  afirmar(e25 === 'entintada' && e26 === 'hoy' && e27 === 'boceto', `estados del 25, 26 y 27: ${e25}, ${e26}, ${e27}`);
+  afirmar(e32 === 'boceto', `el día oculto no está en boceto: ${e32}`);
+
+  for (const d of [25, 26]) {
+    if (retenidos.includes(d)) {
+      const texto = await tocarYLeerCartela(p, d);
+      afirmar(texto.includes('se está dibujando'), `el día retenido ${d} no dice que se está dibujando: «${texto.trim()}»`);
+      await dormir(600);
+      afirmar(!(await p.evaluate(() => document.querySelector('[data-reto]')?.open)), `tocar el día retenido ${d} abrió la ruleta`);
+      continue;
+    }
+    await clic(p, `#vineta-${d}`);
+    await esperar(p, () => document.querySelector('[data-reto]')?.open, `tocar el ${d} (ya llegó) no abrió la ruleta`);
+    await p.keyboard.press('Escape');
+    await esperar(p, () => !document.querySelector('dialog[open]'), `la ruleta del ${d} no se cerró`);
+  }
+
+  const texto27 = await tocarYLeerCartela(p, 27);
+  afirmar(texto27.includes('Se entinta el 27'), `la cartela del 27 no es la de boceto: «${texto27.trim()}»`);
+  afirmar(texto27.includes('retos seguidos') === !retenidos.includes(27), `el 27 ${retenidos.includes(27) ? 'retenido ofrece' : 'no ofrece'} adelantarlo: «${texto27.trim()}»`);
+  const texto32 = await tocarYLeerCartela(p, 32);
+  afirmar(texto32.includes('ningún calendario'), `el oculto dejó de estar escondido: «${texto32.trim()}»`);
+
+  // Sin la evolución, la edición extraordinaria no se ve aunque ya sea 26.
+  const q = await t.pagina();
+  await sembrar(q, DEV, SIN_NOVEDADES);
+  await abrirPlana(q, `${DEV}?hoy=2026-12-26&singuardia=1`);
+  afirmar(await q.evaluate(() => getComputedStyle(document.querySelector('[data-suplemento]')).display === 'none'), 'sin la evolución se ve la edición extraordinaria');
+
+  // La carta del 25 trae el ramo (en 3D, o su dibujo plano sin WebGL).
+  const r = await t.pagina();
+  await sembrar(r, DEV, SIN_NOVEDADES);
+  await abrirPlana(r, `${DEV}?hoy=2026-12-25&singuardia=1&evolucion=1&carta=25`);
+  await esperar(r, () => document.querySelector('[data-carta]')?.open && document.querySelector('.sorpresa--ramo .objeto3d__lienzo, .sorpresa--ramo .objeto3d__plano'), 'la carta del 25 no trae el ramo', { ms: 20000 });
+  const bloqueados = retenidos.filter((d) => d >= 25 && d <= 31);
+  return `el 25 entintado, el 26 es hoy, el 27 en boceto${bloqueados.length ? ` (retenidos: ${bloqueados.join(', ')}, sin abrirse ni adelantarse)` : ' ofrece adelantarlo'}; el oculto sigue escondido, sin evolución no se ve y la carta del 25 trae el ramo`;
 }
 
 /** Un regalo secreto se abre con su secuencia (leída de src/data/secretos.ts) como si fuera una carta. */
@@ -1066,6 +1119,7 @@ async function main() {
   await prueba('14a. Secretos de Navidad con el dedo (móvil 390×844)', (t) => secretosNavidad(t, MOVIL), { sinPoder: sinDev, limite: 600000 });
   await prueba('14b. Secretos de Navidad con el ratón (escritorio 1280×800)', (t) => secretosNavidad(t, ESCRITORIO), { sinPoder: sinDev, limite: 600000 });
   await prueba('15. Los gestos de Navidad no estorban tocar ni deslizar', gestosNoEstorban, { sinPoder: sinDev });
+  await prueba('16. Edición extraordinaria: se abre por fecha (25–31)', edicionPorFecha, { sinPoder: sinDev });
   await navegador.close();
   return imprimirTabla() ? 1 : 0;
 }

@@ -40,7 +40,8 @@ const AVISOS: readonly AvisoForzado[] = ['fallo', 'tiempo', 'trampa'];
 
 function dia(valor: string | null): number | undefined {
   const n = Number(valor);
-  return Number.isInteger(n) && n >= 1 && n <= 24 ? n : undefined;
+  // Hasta el 31: la edición extraordinaria también se abre por fecha.
+  return Number.isInteger(n) && n >= 1 && n <= 31 ? n : undefined;
 }
 
 function rangos(valor: string | null): Set<number> {

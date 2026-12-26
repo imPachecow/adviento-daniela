@@ -5,6 +5,7 @@
 import {
   ANIO_CALENDARIO,
   DIAS_CALENDARIO,
+  ULTIMO_DIA_CON_FECHA,
   MES_CALENDARIO,
   faltaParaDia,
   fechaEnBogota,
@@ -40,11 +41,15 @@ function diasHastaNochebuena(hoy: FechaCivil): number {
 }
 
 function mananaVineta(hoy: FechaCivil): number | null {
+  // Tras la evolución, la edición extraordinaria también se entinta día a día (si ese día ya tiene carta).
+  const tope = document.documentElement.dataset.evolucion === 'si' ? ULTIMO_DIA_CON_FECHA : DIAS_CALENDARIO;
   if (hoy.anio > ANIO_CALENDARIO) return null;
   if (hoy.anio === ANIO_CALENDARIO && hoy.mes > MES_CALENDARIO) return null;
-  if (hoy.anio === ANIO_CALENDARIO && hoy.mes === MES_CALENDARIO && hoy.dia >= DIAS_CALENDARIO) return null;
+  if (hoy.anio === ANIO_CALENDARIO && hoy.mes === MES_CALENDARIO && hoy.dia >= tope) return null;
   if (hoy.anio < ANIO_CALENDARIO || hoy.mes < MES_CALENDARIO) return 1;
-  return hoy.dia + 1;
+  const dia = hoy.dia + 1;
+  if (dia > DIAS_CALENDARIO && !document.querySelector(`.vineta[data-dia="${dia}"][data-con-carta]`)) return null;
+  return dia;
 }
 
 function montarMiniatura(dia: number, host: HTMLElement): void {

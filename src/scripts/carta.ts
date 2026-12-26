@@ -51,6 +51,8 @@ async function animar(elemento: Element, fotogramas: Keyframe[], opciones: Keyfr
 export interface LectorCartas {
   /** Devuelve false si la carta no se pudo abrir. */
   abrir(dia: number, desde: HTMLElement | null): boolean;
+  /** Cierra la carta abierta (con su animación) y devuelve el foco. */
+  cerrar(): Promise<void>;
   readonly abierta: boolean;
 }
 
@@ -406,6 +408,7 @@ export function crearLectorCartas(dialogo: HTMLDialogElement, alCerrar: (dia: nu
 
   return {
     abrir,
+    cerrar,
     get abierta() {
       return dialogo.open;
     },

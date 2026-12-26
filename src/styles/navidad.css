@@ -107,6 +107,10 @@ html[data-esfera-tinta="naranja"] .colgado-esfera {
 html[data-esfera-tinta="azul-noche"] .colgado-esfera {
   --esfera: var(--azul-noche);
 }
+html[data-esfera-tinta="libre"] .colgado-esfera {
+  --esfera: var(--esfera-libre);
+  --banda: var(--esfera-banda);
+}
 
 .colgado-esfera__hilo,
 .colgado-esfera__aro {
@@ -820,4 +824,135 @@ html[data-esfera-tinta="azul-noche"] .colgado-esfera {
   .navidad-luces--todas .navidad-luces__foco {
     animation: none;
   }
+}
+
+/* ── Bolita: el selector de color (campo de saturación y brillo + barra de tonos) ── */
+.selector-color {
+  --tono: 0;
+  --color: var(--rojo);
+  display: grid;
+  gap: var(--e-3);
+  width: min(100%, 22rem);
+  margin: var(--e-2) auto 0;
+  padding: 0;
+  border: 0;
+  align-self: center;
+}
+
+.selector-color legend {
+  width: 100%;
+  margin-bottom: var(--e-2);
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  text-align: center;
+}
+
+.selector-color__campo {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border: var(--trazo-grueso) solid var(--tinta);
+  background:
+    linear-gradient(to top, #000, transparent),
+    linear-gradient(to right, #fff, hsl(var(--tono) 100% 50%));
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.selector-color__campo:focus-visible {
+  outline: 4px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+.selector-color__mira {
+  position: absolute;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 3px solid var(--papel-claro);
+  border-radius: 50%;
+  background: var(--color);
+  box-shadow:
+    0 0 0 2.5px var(--tinta),
+    inset 0 0 0 2px var(--tinta);
+  translate: -50% -50%;
+  pointer-events: none;
+  transition: scale 120ms var(--salida);
+}
+
+.selector-color__campo--arrastra .selector-color__mira {
+  scale: 1.25;
+}
+
+/* La barra de tonos: todo el arcoíris, con su tirador de tinta. */
+.selector-color__tono {
+  width: 100%;
+  height: 2rem;
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  border: var(--trazo-medio) solid var(--tinta);
+  background: linear-gradient(to right, #f00 0%, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00 100%);
+  cursor: pointer;
+}
+
+.selector-color__tono::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1.1rem;
+  height: 2.4rem;
+  border: 3px solid var(--tinta);
+  background: hsl(var(--tono) 100% 50%);
+  box-shadow: 0 0 0 2px var(--papel-claro);
+}
+
+.selector-color__tono::-moz-range-thumb {
+  width: 1rem;
+  height: 2.2rem;
+  border: 3px solid var(--tinta);
+  border-radius: 0;
+  background: hsl(var(--tono) 100% 50%);
+  box-shadow: 0 0 0 2px var(--papel-claro);
+}
+
+.selector-color__tono:focus-visible {
+  outline: 4px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+.selector-color__fila {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e-3);
+}
+
+.selector-color__muestra {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: var(--trazo-medio) solid var(--tinta);
+  border-radius: 50%;
+  background: var(--color);
+}
+
+.selector-color__codigo {
+  font-family: var(--f-versal);
+  font-size: var(--t-3);
+  letter-spacing: 0.06em;
+}
+
+.selector-color__casa {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--e-2);
+}
+
+.selector-color__casa .esfera-paleta__tinta {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+}
+
+.selector-color__casa .esfera-paleta__tinta[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 3px var(--papel),
+    0 0 0 6px var(--tinta);
 }

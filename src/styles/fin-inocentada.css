@@ -1,0 +1,579 @@
+/* Edición extraordinaria: la sorpresa «inocentada» (src/scripts/navidad/cartas/inocentada.ts). */
+
+.inocentada {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--e-4);
+}
+
+.inocentada-texto {
+  max-width: 30rem;
+  font-size: clamp(1.3rem, 1.2rem + 0.35vw, 1.5rem);
+  line-height: 1.5;
+}
+
+.inocentada-reto {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--e-5);
+}
+
+.inocentada-jugar {
+  min-width: 0;
+  padding: var(--e-4) var(--e-6);
+  font-size: var(--t-4);
+}
+
+.inocentada-otra-vez {
+  margin-top: var(--e-2);
+}
+
+/* ── La escena del boleto ───────────────────────────────────── */
+.inocentada-marco {
+  align-self: stretch;
+  max-width: 30rem;
+}
+
+.inocentada-escena {
+  position: relative;
+  padding: var(--e-3) var(--e-2) 0;
+}
+
+.inocentada-escena:focus {
+  outline: none;
+}
+
+.inocentada-escena--espera .inocentada-boleto {
+  opacity: 0;
+}
+
+/* El boleto se apoya un poco torcido; el giro (3D) va en su hijo, sin filtros ni recortes. */
+.inocentada-boleto {
+  position: relative;
+  perspective: 1400px;
+  transform: rotate(-1.5deg);
+}
+
+.inocentada-giro {
+  display: grid;
+  transform-style: preserve-3d;
+}
+
+.inocentada-boleto--volteado .inocentada-giro {
+  transform: rotateY(180deg);
+}
+
+.inocentada-cara {
+  grid-area: 1 / 1;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.inocentada-cara::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border: var(--trazo-grueso) solid var(--tinta);
+  filter: url(#pulso-3);
+  pointer-events: none;
+}
+
+/* Al girar, la cara que se aleja se oscurece (tinta plana, sin degradado). */
+.inocentada-cara__sombra {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: var(--tinta);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── Frente: el boleto dorado (amarillo con trama roja en el canto) ── */
+.inocentada-cara--frente {
+  padding: 10px 10px var(--e-3);
+  background: var(--trama-r), var(--amarillo);
+}
+
+.inocentada-frente__cabeza {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--e-3);
+  padding: var(--e-1) var(--e-3);
+  background: var(--tinta);
+  color: var(--amarillo);
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+}
+
+.inocentada-frente__cuerpo {
+  padding: 3.4rem var(--e-4) var(--e-4);
+  background-color: var(--amarillo);
+  background-image: var(--grano);
+  text-align: center;
+}
+
+.inocentada-frente__premio {
+  font-family: var(--f-rotulo);
+  font-size: var(--t-5);
+  line-height: 1.05;
+  text-shadow: 0.05em 0.045em 0 var(--rojo);
+}
+
+.inocentada-frente__detalle {
+  margin-top: var(--e-2);
+  font-size: var(--t-3);
+  line-height: 1.35;
+}
+
+.inocentada-frente__sello {
+  position: absolute;
+  top: 2.95rem;
+  right: 1.1rem;
+  z-index: 2;
+  padding: var(--e-1) var(--e-3);
+  border: var(--trazo-grueso) solid var(--rojo-tinta);
+  box-shadow: inset 0 0 0 2px var(--amarillo), inset 0 0 0 3.5px var(--rojo-tinta);
+  color: var(--rojo-tinta);
+  font-family: var(--f-rotulo);
+  font-size: var(--t-3);
+  line-height: 1.1;
+  white-space: nowrap;
+  mix-blend-mode: multiply;
+  transform: rotate(-12deg);
+  transform-origin: 50% 50%;
+}
+
+/* El comprobante: el talón de papel claro, separado por la línea de puntos. */
+.inocentada-comprobante {
+  position: relative;
+  padding: var(--e-3) var(--e-4) var(--e-2);
+  background-color: var(--papel-claro);
+  background-image: var(--grano);
+  border-top: var(--trazo-medio) dashed var(--tinta);
+}
+
+/* Las muescas del boleto, a los dos lados de la línea de puntos. */
+.inocentada-comprobante::before,
+.inocentada-comprobante::after {
+  content: "";
+  position: absolute;
+  top: -13px;
+  z-index: 4;
+  width: 14px;
+  height: 24px;
+  background: var(--papel);
+  border: var(--trazo-medio) solid var(--tinta);
+}
+
+.inocentada-comprobante::before {
+  left: -12px;
+  border-left: 0;
+  border-radius: 0 12px 12px 0;
+}
+
+.inocentada-comprobante::after {
+  right: -12px;
+  border-right: 0;
+  border-radius: 12px 0 0 12px;
+}
+
+.inocentada-comprobante__rotulo {
+  font-family: var(--f-versal);
+  font-size: var(--t-1);
+  letter-spacing: 0.2em;
+  color: var(--tinta-suave);
+}
+
+.inocentada-comprobante__lineas {
+  margin: var(--e-1) 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  line-height: 1.35;
+}
+
+.inocentada-comprobante__linea {
+  border-bottom: var(--trazo-fino) dotted var(--tinta-suave);
+}
+
+.inocentada-comprobante__linea::before {
+  content: "› ";
+  visibility: hidden;
+}
+
+.inocentada-comprobante__linea--viva::before {
+  visibility: visible;
+}
+
+.inocentada-comprobante__falta {
+  color: transparent;
+}
+
+.inocentada-comprobante__menuda {
+  margin-top: var(--e-2);
+  font-size: var(--t-1);
+  line-height: 1.3;
+  color: var(--tinta-suave);
+}
+
+/* Brillo y destellos: dentro de su propia capa recortada (el borde de tinta no se recorta). */
+.inocentada-frente__luz {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.inocentada-frente__brillo {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: -30%;
+  width: 20%;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0 12%,
+    rgb(242 238 226 / 0.85) 12% 58%,
+    transparent 58% 70%,
+    rgb(242 238 226 / 0.85) 70% 82%,
+    transparent 82%
+  );
+  transform: skewX(-18deg);
+}
+
+.inocentada-estrella {
+  position: absolute;
+  width: 1.75rem;
+  opacity: 0;
+}
+
+.inocentada-estrella svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.inocentada-estrella--0 {
+  top: 14%;
+  left: 5%;
+}
+
+.inocentada-estrella--1 {
+  top: 44%;
+  right: 4%;
+}
+
+.inocentada-estrella--2 {
+  bottom: 24%;
+  left: 8%;
+}
+
+/* ── Dorso: la revelación sobre rayos de acción ─────────────── */
+.inocentada-cara--dorso {
+  align-items: center;
+  justify-content: center;
+  gap: var(--e-5);
+  padding: var(--e-6) var(--e-4);
+  background:
+    repeating-conic-gradient(from 3deg at 50% 42%, var(--amarillo) 0deg 7deg, var(--papel-claro) 7deg 15deg),
+    var(--papel-claro);
+  text-align: center;
+  transform: rotateY(180deg);
+}
+
+.inocentada-dorso__revelacion {
+  position: relative;
+  max-width: 92%;
+  padding: var(--e-3) var(--e-4);
+  background: var(--papel-claro);
+  box-shadow: 0 0 0 var(--trazo-grueso) var(--tinta), 6px 6px 0 var(--trazo-grueso) var(--rojo);
+  font-family: var(--f-rotulo);
+  font-size: clamp(2.5rem, 2rem + 2.6vw, 3.25rem);
+  line-height: 1.02;
+  text-shadow: 0.05em 0.045em 0 var(--rojo);
+  transform: rotate(-3deg);
+}
+
+.inocentada-dorso__sello {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--e-2) var(--e-4);
+  border: var(--trazo-grueso) solid var(--rojo-tinta);
+  outline: var(--trazo-fino) solid var(--rojo-tinta);
+  outline-offset: 3px;
+  background: rgb(242 238 226 / 0.75);
+  color: var(--rojo-tinta);
+  text-transform: uppercase;
+  mix-blend-mode: multiply;
+  transform: rotate(-7deg);
+}
+
+.inocentada-dorso__fecha {
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  letter-spacing: 0.16em;
+}
+
+.inocentada-dorso__dia {
+  font-family: var(--f-rotulo);
+  font-size: var(--t-4);
+  line-height: 1.05;
+}
+
+/* ── El botón que se escapa ─────────────────────────────────── */
+.inocentada-pista {
+  height: 6.75rem;
+}
+
+.inocentada-huida {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 8;
+}
+
+.inocentada-reclamar {
+  min-width: 9rem;
+  min-height: 4.25rem;
+  padding: var(--e-3) var(--e-5);
+  font-size: var(--t-4);
+}
+
+.inocentada-reclamar .boton__texto {
+  max-width: 7em;
+  line-height: 1;
+  white-space: normal;
+}
+
+.inocentada-grito {
+  position: absolute;
+  z-index: 9;
+  font-family: var(--f-rotulo);
+  font-size: var(--t-5);
+  line-height: 1;
+  color: var(--rojo);
+  text-shadow: 0.05em 0.05em 0 var(--tinta);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.inocentada-lluvia {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.inocentada-sellito {
+  position: absolute;
+  top: 0;
+  padding: 0 0.35em;
+  border: var(--trazo-medio) solid var(--rojo-tinta);
+  color: var(--rojo-tinta);
+  font-family: var(--f-rotulo);
+  font-size: var(--t-2);
+  line-height: 1.35;
+  white-space: nowrap;
+  mix-blend-mode: multiply;
+}
+
+/* ── El cupón de mentiras: el mismo recorte que los cupones de la casa ── */
+.inocentada-mesa {
+  position: relative;
+  align-self: stretch;
+  display: grid;
+  max-width: 31.5rem;
+}
+
+.inocentada-mesa > .inocentada-premio,
+.inocentada-mesa > .inocentada-falso {
+  grid-area: 1 / 1;
+}
+
+.inocentada-premio,
+.inocentada-falso,
+.inocentada-canjeable {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--e-4);
+}
+
+.inocentada-falso {
+  z-index: 1;
+  align-self: start;
+}
+
+.inocentada-canjeable {
+  align-self: stretch;
+}
+
+.inocentada-vale {
+  position: relative;
+  align-self: stretch;
+  max-width: 30rem;
+  margin: 10px;
+  padding: var(--e-5) var(--e-5) var(--e-6);
+  background-color: var(--papel-claro);
+  background-image: var(--grano);
+  outline: 3px dashed var(--tinta);
+  outline-offset: 6px;
+  text-align: center;
+}
+
+.inocentada-vale::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--trazo-medio) solid var(--tinta);
+  filter: url(#pulso-3);
+  pointer-events: none;
+}
+
+.inocentada-vale--espera {
+  visibility: hidden;
+}
+
+.inocentada-vale__rotulo {
+  font-family: var(--f-versal);
+  font-size: var(--t-2);
+  letter-spacing: 0.3em;
+}
+
+.inocentada-vale__titulo {
+  margin-top: var(--e-2);
+  font-family: var(--f-rotulo);
+  font-size: var(--t-5);
+  line-height: 1.05;
+  text-shadow: 0.05em 0.045em 0 var(--rojo);
+}
+
+.inocentada-vale__detalle {
+  margin-top: var(--e-3);
+  font-size: var(--t-3);
+  line-height: 1.4;
+}
+
+.inocentada-vale__autentico {
+  position: absolute;
+  top: -1.1rem;
+  right: -0.5rem;
+  padding: var(--e-1) var(--e-3);
+  border: var(--trazo-grueso) solid var(--rojo-tinta);
+  color: var(--rojo-tinta);
+  font-family: var(--f-rotulo);
+  font-size: var(--t-3);
+  line-height: 1.1;
+  white-space: nowrap;
+  mix-blend-mode: multiply;
+  transform: rotate(11deg);
+}
+
+/* La varita de palo santo, su llama y el lienzo del humo. */
+.inocentada-varita {
+  position: absolute;
+  z-index: 2;
+  width: 7.5rem;
+  transform-origin: 100% 50%;
+  pointer-events: none;
+}
+
+.inocentada-llama {
+  position: absolute;
+  z-index: 2;
+  width: 1.25rem;
+  transform: translate(-50%, -100%);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+
+.inocentada-varita svg,
+.inocentada-llama svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.inocentada-llama svg {
+  transform-origin: 50% 100%;
+  animation: inocentada-llama 150ms steps(2, end) infinite alternate;
+}
+
+@keyframes inocentada-llama {
+  from {
+    transform: scaleY(0.84) skewX(-5deg);
+  }
+  to {
+    transform: scaleY(1.08) skewX(5deg);
+  }
+}
+
+.inocentada-humo {
+  position: absolute;
+  left: 0;
+  z-index: 3;
+  width: 100%;
+  pointer-events: none;
+}
+
+/* ── El premio de verdad ────────────────────────────────────── */
+.inocentada-ahora,
+.inocentada-otra {
+  font-family: var(--f-rotulo);
+  font-size: var(--t-5);
+  line-height: 1.05;
+  text-shadow: 0.05em 0.045em 0 var(--rojo);
+}
+
+.inocentada-otra {
+  font-size: var(--t-4);
+  color: var(--rojo-tinta);
+  text-shadow: 0.05em 0.045em 0 var(--tinta);
+}
+
+.inocentada-ahora:focus {
+  outline: none;
+}
+
+@media (min-width: 40rem) {
+  .inocentada-frente__premio {
+    font-size: var(--t-6);
+  }
+}
+
+/* Con movimiento reducido el boleto no gira: cambia de cara con un fundido. */
+@media (prefers-reduced-motion: reduce) {
+  .inocentada-giro,
+  .inocentada-boleto--volteado .inocentada-giro,
+  .inocentada-cara--dorso {
+    transform: none;
+  }
+  .inocentada-cara {
+    transition: opacity var(--d-media) linear;
+  }
+  .inocentada-boleto:not(.inocentada-boleto--volteado) .inocentada-cara--dorso,
+  .inocentada-boleto--volteado .inocentada-cara--frente {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .inocentada-llama svg {
+    animation: none;
+  }
+}

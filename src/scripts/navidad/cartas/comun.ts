@@ -9,12 +9,26 @@ import type { Vale } from '../../../data/cartas';
 import type { SorpresaLista } from '../../../lib/cifrado';
 
 export type De<T extends SorpresaLista['tipo']> = Extract<SorpresaLista, { tipo: T }>;
-export type SorpresaNavidad = De<'bola-nieve' | 'postal-luces' | 'muerdago' | 'trineo' | 'caja-musica' | 'esfera' | 'media' | 'chocolate'>;
+/** Las sorpresas de la edición extraordinaria (25–31): van por el mismo camino que las de Navidad. */
+export type TipoFinDeAno = 'ramo' | 'pastel' | 'inocentada' | 'meses' | 'metas' | 'uvas';
+/** Rótulo impreso de las sorpresas de la edición extraordinaria (25–31). */
+export const ROTULO_FIN_DE_ANO = {
+  ramo: 'Un ramo para ti',
+  pastel: 'Un pastel para soplar',
+  inocentada: 'Noticia de última hora',
+  meses: 'Nuestros meses',
+  metas: 'Nuestras metas',
+  uvas: 'Doce uvas',
+} as const;
+
+export type SorpresaNavidad = De<'bola-nieve' | 'postal-luces' | 'muerdago' | 'trineo' | 'caja-musica' | 'esfera' | 'media' | 'chocolate' | TipoFinDeAno>;
 
 /** Lo que estas sorpresas toman prestado de las sorpresas de siempre. */
 export interface Piezas {
   vale(v: Vale): HTMLElement[];
   cancion(c: { clase: 'track' | 'album' | 'playlist' | 'episode'; id: string }): HTMLElement[];
+  /** El rasca y gana de siempre (su estado «rascado» se guarda en el día de la carta). */
+  rasca(mensaje: string): HTMLElement[];
 }
 
 /** Lo que un objeto montado ofrece a su carta. */

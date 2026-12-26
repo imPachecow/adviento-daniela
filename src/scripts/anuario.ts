@@ -8,6 +8,7 @@
  * en el flujo del documento, es la que sale al imprimir: un diálogo modal no pasa de
  * página en todos los navegadores (Safari en el iPhone).
  */
+import { ROTULO_FIN_DE_ANO } from './navidad/cartas/comun';
 import qrcode from 'qrcode-generator';
 import { abrir as abrirSellada, type CartaLista, type SorpresaLista } from '../lib/cifrado';
 import { estadoSorpresa, leerProgreso, tieneHito } from '../lib/progreso';
@@ -186,6 +187,14 @@ function sorpresaImpresa(s: SorpresaLista, dia: number): HTMLElement {
       case 'media':
       case 'chocolate':
         return [rotulo('Un regalo secreto')];
+      // La edición extraordinaria se vive en la carta (3D, animaciones): aquí queda su rótulo.
+      case 'ramo':
+      case 'pastel':
+      case 'inocentada':
+      case 'meses':
+      case 'metas':
+      case 'uvas':
+        return [rotulo(ROTULO_FIN_DE_ANO[s.tipo])];
       case 'rasca':
         // Sin rascar, el mensaje no se imprime: sale la capa, como en la postal.
         return [

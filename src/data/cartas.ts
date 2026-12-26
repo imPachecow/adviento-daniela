@@ -6,7 +6,7 @@
  *  Este es el único archivo que necesitas editar para escribir el regalo.
  *
  *  CÓMO ESCRIBIR UNA CARTA
- *  1. Busca el día que quieras (dia: 1 … dia: 24).
+ *  1. Busca el día que quieras (dia: 1 … dia: 24, y 25 … 31 en la edición extraordinaria).
  *  2. Cambia `titulo` por una frase corta: es el encabezado de la carta.
  *  3. Escribe la carta dentro de `texto`, entre las comillas invertidas (`).
  *     Deja una línea en blanco para separar párrafos. Un salto de línea
@@ -103,7 +103,24 @@ export type Sorpresa =
       despues: string;
       /** Otra cifra del código del día 24: siempre la misma. */
       cifra: { valor: string };
-    };
+    }
+  // Solo en la edición extraordinaria (25–31):
+  /** Un ramo en 3D que florece: lirios (blancos y rosados), rosas inglesas y peonías, con su tarjetica. */
+  | { tipo: 'ramo'; tarjeta: string; firma: string }
+  /** Un pastel en 3D con velas que ella sopla; al apagarlas sale el mensaje y suena la canción. */
+  | { tipo: 'pastel'; velas: number; mensaje: string; spotify: string }
+  /**
+   * La inocentada del 28, por fases: la broma con su animación → ganarle a la ruleta
+   * `rondas` veces → el cupón de mentiras (`incienso`) → otra animación → el rasca y
+   * gana de verdad (`picnic`), que se canjea como un cupón.
+   */
+  | { tipo: 'inocentada'; premio: string; detallePremio: string; revelacion: string; rondas: number; incienso: Vale; picnic: Vale }
+  /** Los meses juntos, uno a uno, en una animación (el 29). */
+  | { tipo: 'meses'; desde: string; meses: string[]; titular: string; frase: string }
+  /** Las metas del año que viene: las mías, las que ella escribe y las de los dos; se mandan como una página. */
+  | { tipo: 'metas'; anio: string; mias: string[]; juntos: string[]; pedir: number }
+  /** Doce uvas en 3D: cada una que arranca suelta una cosa (exactamente 12). */
+  | { tipo: 'uvas'; cosas: string[]; brindis: string };
 
 /** Un cupón canjeable (como la sorpresa `vale`) dentro de un regalo secreto. */
 export interface Vale {
@@ -113,7 +130,7 @@ export interface Vale {
 }
 
 export interface Carta {
-  /** Día de diciembre al que pertenece (1–24). No lo cambies. */
+  /** Día de diciembre al que pertenece (1–24, y 25–31 en la edición extraordinaria). No lo cambies. */
   dia: number;
   /** Encabezado corto de la carta. */
   titulo: string;
@@ -465,5 +482,144 @@ Te amo, Daniela, te amo con todo lo que soy, ayer, hoy, mañana y siempre, mi vi
 `,
     titulo: 'El último regalito',
     sorpresa: { tipo: 'rasca', mensaje: '¡Feliz Navidad, mi vida! Cierra los ojos y no te muevas' },
+  },
+
+  // ════════════════════════════════════════════════════════════════════
+  //  EDICIÓN EXTRAORDINARIA (25–31): solo se ven después del secreto de la
+  //  evolución. Cada una se abre en su fecha, como las demás. Los textos son
+  //  BORRADORES: cámbialos con tus palabras antes de publicar.
+  // ════════════════════════════════════════════════════════════════════
+  {
+    // El 25 trae solo el ramo en 3D, sin carta.
+    dia: 25,
+    titulo: 'Flores para mi niña',
+    sorpresa: { tipo: 'ramo', tarjeta: 'Para Daniela, mi vida entera · Navidad 2026', firma: 'Tu amorcitow' },
+  },
+  {
+    dia: 26,
+    titulo: 'Lo que no quiero olvidar',
+    texto: `
+Mi vida:
+
+El año ya se está acabando y me puse a pensar en todo lo que pasó desde que llegaste. Hay cosas que quiero guardar para siempre, para contárselas a los viejitos que vamos a ser algún día. Te dejo algunas aquí abajo: destápalas una por una.
+`,
+    sorpresa: {
+      tipo: 'lista',
+      titulo: 'Cosas de este año que no quiero olvidar',
+      elementos: [
+        'La noche en Alien en que ya no pude esperar más para decirte que te quería a ti',
+        'El 29 de mayo, el día en que empezó lo más bonito que me ha pasado',
+        'Tus ojitos cuando te ríes',
+        'Los alumbrados y los buñuelos, juntitos',
+        'Olerte la barriguita (siempre, siempre)',
+        'Los abrazos después de días sin vernos: se sienten como llegar a casa',
+        'Tu carita abriendo cada carta de este calendario',
+        'Nuestra primera Navidad',
+      ],
+    },
+  },
+  {
+    dia: 27,
+    titulo: 'Hoy soplas tú',
+    texto: `
+Mi amor:
+
+Hoy es mi cumpleaños y, la verdad, el mejor regalo ya me lo dio la vida este año: tú. Así que hoy quiero que las velas las soples tú, y que el deseo lo pidas por los dos.
+
+Gracias por celebrar conmigo, por estar, por hacer que hasta un domingo cualquiera se sienta como una fiesta. Te dejo también una canción para que la escuchemos hoy.
+`,
+    sorpresa: {
+      tipo: 'pastel',
+      velas: 5,
+      mensaje: 'Pide un deseo por los dos, que el mío ya se cumplió',
+      spotify: '✎ pega aquí el enlace de Spotify de la canción (Compartir → Copiar enlace)',
+    },
+  },
+  {
+    dia: 28,
+    titulo: '¡Noticia de última hora!',
+    texto: `
+Mi amor:
+
+Hoy no hay carta normal, porque hoy tengo una noticia gigante. Estuve guardando el secreto todo el mes y ya no aguanto más: mira lo que hay aquí abajo.
+`,
+    sorpresa: {
+      tipo: 'inocentada',
+      premio: 'Un viaje a París, con todo pago',
+      detallePremio: 'Dos tiquetes, hotel frente a la torre Eiffel y croissants infinitos',
+      revelacion: '¡Caíste, inocente!',
+      rondas: 3,
+      incienso: { titulo: 'Vale por una cajita de incienso de palo santo', detalle: 'Para que la casa huela rico. De verdad, de verdad.' },
+      picnic: { titulo: 'Vale por una cita de picnic juntos', detalle: 'Una mantica, comida rica y tú y yo. Canjéalo cuando quieras.' },
+    },
+  },
+  {
+    dia: 29,
+    titulo: 'Siete meses',
+    texto: `
+Mi vida:
+
+Hoy cumplimos siete meses. Siete meses desde aquel 29 de mayo, y todavía me pasa lo mismo cada vez que te veo: se me olvida todo lo demás.
+
+En estos meses aprendimos a conocernos, a cuidarnos, a extrañarnos y a encontrarnos otra vez. Hubo días felices y días difíciles, y en todos quise estar contigo. Gracias por elegirme cada día, mi amor. Mira cómo se fue llenando nuestro año, mes por mes.
+`,
+    posdata: 'P. D. Y hoy también llega algo que llevas tiempo esperando.',
+    sorpresa: {
+      tipo: 'meses',
+      desde: '29 de mayo de 2026',
+      meses: ['Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
+      titular: 'Siete meses contigo',
+      frase: 'Y que vengan todos los que faltan',
+    },
+  },
+  {
+    dia: 30,
+    titulo: 'Creemos nuestras metas',
+    texto: `
+Mi amor:
+
+Mañana se acaba el año, y en vez de hacerte una pregunta quiero que hagamos algo juntos: nuestras metas para 2027. Ya escribí algunas mías; ahora te toca a ti. Cuando las tengas, mándamelas y las cumplimos de la mano.
+`,
+    sorpresa: {
+      tipo: 'metas',
+      anio: '2027',
+      mias: [
+        'Ahorrar para nuestro primer viaje juntos',
+        'Aprender a cocinarte algo rico de verdad',
+        'Hacer ejercicio juntos (sin quejarnos tanto)',
+        'Llenar un álbum de fotos nuestras',
+      ],
+      juntos: ['Seguir construyendo lo nuestro, cada día un poquito', 'Dar el paso de vivir juntos'],
+      pedir: 5,
+    },
+  },
+  {
+    dia: 31,
+    titulo: 'Doce uvas',
+    texto: `
+Mi vida:
+
+Último día del año. Esta noche nos comemos las doce uvas, pero antes quiero darte las mías: cada una guarda algo que me gustó de pasar este año junto a ti. Arráncalas una por una, sin afán.
+
+Gracias por este 2026, mi amor. Fue el año en que te encontré, y eso ya lo hace el mejor de todos.
+`,
+    sorpresa: {
+      tipo: 'uvas',
+      cosas: [
+        'Cada vez que te reíste de mis chistes malos',
+        'Nuestra primera salida, y todas las que vinieron después',
+        'Que diciembre se sintiera distinto porque estabas tú',
+        'Tus mensajes de buenos días',
+        'Comer juntos, que tú sabes que es mi plan favorito',
+        'Ver los alumbrados de la mano',
+        'Que me cuidaras cuando lo necesité',
+        'Aprender a querernos bonito',
+        'Las canciones que ahora son nuestras',
+        'Nuestra primera Navidad',
+        'Celebrar mi cumpleaños contigo',
+        'Terminar el año abrazado a ti',
+      ],
+      brindis: '¡Feliz 2027, mi amor!',
+    },
   },
 ];

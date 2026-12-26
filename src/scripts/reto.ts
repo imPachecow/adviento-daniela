@@ -36,6 +36,9 @@ export interface AperturaReto {
   serie?: Serie;
   /** Qué pasa al ganar, si no es abrir la carta del día (p. ej. ganar su carta nueva). */
   alGanar?: (dia: number, origen: HTMLElement) => void;
+  /** Título del diálogo y premio de la serie, si no es adelantar el día (p. ej. la inocentada del 28). */
+  titulo?: string;
+  premio?: string;
 }
 
 export interface ControladorReto {
@@ -59,6 +62,8 @@ interface Sesion {
   rondas: number;
   factor: number;
   alGanar?: (dia: number, origen: HTMLElement) => void;
+  titulo?: string;
+  premio?: string;
 }
 
 const COLA_SERIE = ' La serie empieza de nuevo.';
@@ -297,14 +302,14 @@ export function crearControladorReto(
     if (s.ronda === 1) {
       let t = `Gana ${s.rondas} retos seguidos`;
       if (s.factor < 1) t += ', con menos tiempo del normal,';
-      t += ' y abres este día antes de tiempo. Si pierdes uno o sales, la serie empieza de nuevo.';
+      t += ` ${s.premio ?? 'y abres este día antes de tiempo'}. Si pierdes uno o sales, la serie empieza de nuevo.`;
       return t;
     }
     return `¡Vas bien! Gira para el reto ${s.ronda} de ${s.rondas}.`;
   }
 
   function tituloDialogo(s: Sesion): string {
-    return s.rondas > 1 ? `Adelantar el día ${s.dia}` : `Reto del día ${s.dia}`;
+    return s.titulo ?? (s.rondas > 1 ? `Adelantar el día ${s.dia}` : `Reto del día ${s.dia}`);
   }
 
   function reiniciarRuletaUi(): void {
@@ -713,6 +718,8 @@ export function crearControladorReto(
       rondas,
       factor,
       ...(apertura.alGanar ? { alGanar: apertura.alGanar } : {}),
+      ...(apertura.titulo ? { titulo: apertura.titulo } : {}),
+      ...(apertura.premio ? { premio: apertura.premio } : {}),
     };
     rondaSerieAnterior = 0;
     seriePerdidaAlcanzado = null;

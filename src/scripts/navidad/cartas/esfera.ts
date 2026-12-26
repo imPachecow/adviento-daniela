@@ -1,9 +1,15 @@
-/** La carta de la esfera: el objeto que gira, la paleta para pintarlo y la foto. */
-import { estadoSorpresa, marcarSorpresa, PINTURAS, type Pintura } from '../../../lib/progreso';
+/**
+ * La carta de la bolita de Navidad: el objeto que gira, el selector de color
+ * (como el de un programa de dibujo: un campo de saturación y brillo que se
+ * arrastra y una barra con todos los tonos, más las tintas de la casa como
+ * atajos) y la foto. La bolita se repinta en vivo mientras ella arrastra.
+ */
+import { estadoSorpresa, marcarSorpresa, PINTURAS, type Pintura, type PinturaDeLaCasa } from '../../../lib/progreso';
 import { sonar } from '../../sonido';
+import { esDeLaCasa, hexAHsv, hexDe, hsvAHex, HEX_PINTURA, pintarColgado } from '../color';
 import { acciones, boton, el, guardarComoImagen, objeto3d, rotulo, type De } from './comun';
 
-const NOMBRE_PINTURA: Record<Pintura, string> = {
+const NOMBRE_PINTURA: Record<PinturaDeLaCasa, string> = {
   rojo: 'Rojo',
   cian: 'Azul cielo',
   amarillo: 'Dorado',
@@ -11,6 +17,9 @@ const NOMBRE_PINTURA: Record<Pintura, string> = {
   naranja: 'Naranja',
   'azul-noche': 'Azul noche',
 };
+
+/** Mientras arrastra, la piel 3D se repinta como mucho cada tanto (se redibuja entera). */
+const REPINTAR_CADA_MS = 90;
 
 export function pintar(s: De<'esfera'>, dia: number): HTMLElement[] {
   let pintura: Pintura = estadoSorpresa(dia).pintura ?? 'rojo';
@@ -29,48 +38,145 @@ export function pintar(s: De<'esfera'>, dia: number): HTMLElement[] {
     },
   });
 
-  const paleta = el('fieldset', 'esfera-paleta');
-  paleta.setAttribute('role', 'radiogroup');
-  paleta.append(el('legend', '', 'Píntala'));
-  const muestras = PINTURAS.map((p) => {
+  // ── El selector ──────────────────────────────────────────
+  let { h, s: sat, v } = hexAHsv(hexDe(pintura));
+  const selector = el('fieldset', 'selector-color');
+  selector.append(el('legend', '', 'Píntala del color que quieras'));
+
+  const mira = el('span', 'selector-color__mira');
+  const campo = el('div', 'selector-color__campo', mira);
+  campo.tabIndex = 0;
+  campo.setAttribute('role', 'slider');
+  campo.setAttribute('aria-label', 'Saturación y brillo (flechas: izquierda y derecha, saturación; arriba y abajo, brillo)');
+
+  const tono = el('input', 'selector-color__tono');
+  tono.type = 'range';
+  tono.min = '0';
+  tono.max = '359';
+  tono.step = '1';
+  tono.setAttribute('aria-label', 'Tono');
+
+  const muestra = el('span', 'selector-color__muestra');
+  const codigo = el('span', 'selector-color__codigo');
+  codigo.setAttribute('aria-live', 'polite');
+  const fila = el('div', 'selector-color__fila', muestra, codigo);
+
+  const casa = el('div', 'selector-color__casa');
+  casa.setAttribute('role', 'group');
+  casa.setAttribute('aria-label', 'Tintas de la casa');
+  const atajos = PINTURAS.map((p) => {
     const b = boton('', 'esfera-paleta__tinta');
-    b.setAttribute('role', 'radio');
     b.setAttribute('aria-label', NOMBRE_PINTURA[p]);
     b.style.setProperty('--tinta-muestra', `var(--${p})`);
     b.dataset.pintura = p;
-    b.addEventListener('click', () => escoger(p, true));
-    b.addEventListener('keydown', (e) => {
-      const i = PINTURAS.indexOf(p);
-      const paso = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
-      if (!paso) return;
-      e.preventDefault();
-      const siguiente = PINTURAS[(i + paso + PINTURAS.length) % PINTURAS.length]!;
-      escoger(siguiente, true);
-      muestras[PINTURAS.indexOf(siguiente)]?.focus();
+    b.addEventListener('click', () => {
+      ({ h, s: sat, v } = hexAHsv(HEX_PINTURA[p]));
+      fijar(p, true);
     });
     return b;
   });
-  paleta.append(...muestras);
+  casa.append(...atajos);
+  selector.append(campo, tono, fila, casa);
 
-  function escoger(p: Pintura, deVerdad: boolean): void {
+  /** Pinta el selector con el color actual (sin guardar). */
+  function pintarSelector(hex: string): void {
+    selector.style.setProperty('--tono', String(Math.round(h)));
+    selector.style.setProperty('--color', hex);
+    mira.style.left = `${sat * 100}%`;
+    mira.style.top = `${(1 - v) * 100}%`;
+    tono.value = String(Math.round(h) % 360);
+    codigo.textContent = hex.toUpperCase();
+    campo.setAttribute('aria-valuetext', `saturación ${Math.round(sat * 100)} %, brillo ${Math.round(v * 100)} %`);
+    for (const b of atajos) b.setAttribute('aria-pressed', String(b.dataset.pintura === pintura));
+  }
+
+  let ultimoRepintado = 0;
+  let pendiente: ReturnType<typeof setTimeout> | 0 = 0;
+  /** Repinta la bolita en vivo, sin pasarse de un repintado cada REPINTAR_CADA_MS. */
+  function enVivo(p: Pintura): void {
+    const espera = REPINTAR_CADA_MS - (performance.now() - ultimoRepintado);
+    if (pendiente) clearTimeout(pendiente);
+    const hacer = (): void => {
+      pendiente = 0;
+      ultimoRepintado = performance.now();
+      repintar?.(p);
+    };
+    if (espera <= 0) hacer();
+    else pendiente = setTimeout(hacer, espera);
+  }
+
+  /** Cambia el color; `guardar` lo deja guardado y colgado en el título. */
+  function fijar(p: Pintura, guardar: boolean): void {
     pintura = p;
-    for (const b of muestras) {
-      const esta = b.dataset.pintura === p;
-      b.setAttribute('aria-checked', String(esta));
-      b.tabIndex = esta ? 0 : -1;
-    }
-    if (!deVerdad) return;
+    pintarSelector(hexDe(p));
+    enVivo(p);
+    if (!guardar) return;
     sonar('plancha');
     marcarSorpresa(dia, { pintura: p });
-    document.documentElement.dataset.esferaTinta = p;
-    repintar?.(p);
+    pintarColgado(p);
   }
-  escoger(pintura, false);
+  const libre = (): Pintura => hsvAHex(h, sat, v) as Pintura;
+
+  // Arrastrar en el campo: saturación (de lado) y brillo (de arriba abajo).
+  let arrastre: number | null = null;
+  const leerCampo = (e: PointerEvent): void => {
+    const r = campo.getBoundingClientRect();
+    sat = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    v = 1 - Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+    fijar(libre(), false);
+  };
+  campo.addEventListener('pointerdown', (e) => {
+    arrastre = e.pointerId;
+    try {
+      campo.setPointerCapture(e.pointerId);
+    } catch {
+      /* sin captura, el arrastre sigue mientras el puntero esté encima */
+    }
+    campo.classList.add('selector-color__campo--arrastra');
+    leerCampo(e);
+  });
+  campo.addEventListener('pointermove', (e) => {
+    if (e.pointerId === arrastre) leerCampo(e);
+  });
+  const soltar = (e: PointerEvent): void => {
+    if (e.pointerId !== arrastre) return;
+    arrastre = null;
+    campo.classList.remove('selector-color__campo--arrastra');
+    fijar(libre(), true);
+  };
+  campo.addEventListener('pointerup', soltar);
+  campo.addEventListener('pointercancel', soltar);
+  campo.addEventListener('keydown', (e) => {
+    const paso = e.shiftKey ? 0.1 : 0.02;
+    if (e.key === 'ArrowLeft') sat = Math.max(0, sat - paso);
+    else if (e.key === 'ArrowRight') sat = Math.min(1, sat + paso);
+    else if (e.key === 'ArrowUp') v = Math.min(1, v + paso);
+    else if (e.key === 'ArrowDown') v = Math.max(0, v - paso);
+    else return;
+    e.preventDefault();
+    fijar(libre(), false);
+  });
+  campo.addEventListener('keyup', (e) => {
+    if (e.key.startsWith('Arrow')) fijar(libre(), true);
+  });
+
+  // La barra de tonos: en vivo mientras se mueve, se guarda al soltar.
+  tono.addEventListener('input', () => {
+    h = Number(tono.value);
+    // Un gris no tiene tono: al mover la barra, el color se aviva para que se note.
+    if (sat < 0.05) sat = 0.85;
+    if (v < 0.05) v = 0.85;
+    fijar(libre(), false);
+  });
+  tono.addEventListener('change', () => fijar(libre(), true));
+
+  pintarSelector(hexDe(pintura));
+  if (!esDeLaCasa(pintura)) pintarColgado(pintura);
 
   return [
     rotulo('Tu bolita de Navidad'),
     figura,
-    paleta,
+    selector,
     el('p', 'objeto3d__pista', 'Queda colgada del título, del color que la pintes.'),
     acciones(guardarComoImagen(listo, s.leyenda, 'bolita-nuestra-primera-navidad.png')),
   ];
