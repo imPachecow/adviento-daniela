@@ -23,7 +23,7 @@ function diasLeidos(dia: number): boolean {
       const [a, b] = d.split('-').map((x) => Number(x.trim()));
       if (!Number.isInteger(a)) continue;
       const fin = Number.isInteger(b) ? b! : a!;
-      for (let n = Math.max(1, a!); n <= Math.min(24, fin); n++) dias.add(n);
+      for (let n = Math.max(1, a!); n <= Math.min(31, fin); n++) dias.add(n);
     }
   }
   return dias.has(dia);

@@ -6,6 +6,7 @@
  * trama de puntos de otra encima. Este módulo no toca el DOM: lo usan tanto
  * los componentes al compilar como la animación de imprenta en el navegador.
  */
+import { DIA_OCULTO } from '../data/secretos';
 
 export type Material =
   | 'cian'
@@ -106,7 +107,11 @@ export const PALETAS: readonly Paleta[] = [
   { fondo: 'azul', g: ['celeste', 'amarillo', 'rojo'] }, // 24 casa de noche
 ];
 
+/** El día oculto: noche azul, regalo rojo, cinta y luna amarillas, nieve y etiqueta en papel. */
+const PALETA_OCULTO: Paleta = { fondo: 'azul', g: ['rojo', 'amarillo', 'papel'] };
+
 export function paletaDe(dia: number): Paleta {
+  if (dia === DIA_OCULTO) return PALETA_OCULTO;
   return PALETAS[(dia - 1 + PALETAS.length) % PALETAS.length]!;
 }
 

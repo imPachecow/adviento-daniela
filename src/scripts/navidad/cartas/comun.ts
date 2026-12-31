@@ -14,7 +14,7 @@ export type TipoFinDeAno = 'ramo' | 'pastel' | 'inocentada' | 'meses' | 'metas' 
 /** Rótulo impreso de las sorpresas de la edición extraordinaria (25–31). */
 export const ROTULO_FIN_DE_ANO = {
   ramo: 'Un ramo para ti',
-  pastel: 'Un pastel para soplar',
+  pastel: 'Un pastel de cumpleaños',
   inocentada: 'Noticia de última hora',
   meses: 'Nuestros meses',
   metas: 'Nuestras metas',

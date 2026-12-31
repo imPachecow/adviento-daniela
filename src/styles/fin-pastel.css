@@ -1,69 +1,44 @@
 /* Edición extraordinaria: la sorpresa «pastel» (src/scripts/navidad/cartas/pastel.ts). */
 
-.pastel-cuenta {
-  align-self: center;
-  margin: 0;
-  font-family: var(--f-versal);
-  font-size: var(--t-3);
-  letter-spacing: 0.02em;
-  text-align: center;
-  text-wrap: balance;
+/*
+ * Mientras el pastel se prende y se sopla solo, la carta es solo el pastel:
+ * el resto de la hoja vuelve cuando la nube se disipa.
+ */
+.carta:has(.pastel-escena:not([hidden]))
+  :is(.carta__arte, .carta__saludo, .carta__cuerpo, .carta__nueva, .carta__despedida, .carta__firma, .carta__posdata, .carta__acciones) {
+  display: none;
+}
+
+.pastel-escena {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e-4);
+  width: 100%;
+}
+
+.pastel-escena[hidden] {
+  display: none;
+}
+
+.pastel-escena .objeto3d__marco {
+  width: min(100%, 30rem);
+}
+
+.pastel-escena .objeto3d__pista {
+  font-family: var(--f-rotulo);
+  font-size: var(--t-4);
+  color: var(--rojo);
+  text-shadow: 0.05em 0.05em 0 var(--tinta);
 }
 
 .pastel-acciones {
   align-self: center;
   align-items: center;
   justify-content: center;
-  gap: var(--e-5) var(--e-6);
 }
 
-/* «Soplar las velas» cabe en el estallido a 390 px. */
-.pastel-soplar {
-  padding-inline: var(--e-6);
-  font-size: var(--t-4);
-}
-
-@media (min-width: 600px) {
-  .pastel-soplar {
-    font-size: var(--t-5);
-  }
-}
-
-.pastel-microfono {
-  grid-auto-flow: column;
-  gap: var(--e-2);
-}
-
-.pastel-microfono__icono {
-  width: 1.25rem;
-  height: 1.25rem;
-}
-
-.pastel-microfono[aria-pressed="true"] {
-  background: var(--amarillo);
-}
-
-.pastel-oido {
-  align-self: center;
-  max-width: 24rem;
-  margin: calc(var(--e-2) * -1) 0 0;
-  font-family: var(--f-mano);
-  font-size: var(--t-2);
-  line-height: 1.3;
-  color: var(--tinta-suave);
-  text-align: center;
-  text-wrap: balance;
-}
-
-.pastel-oido--aviso {
-  color: var(--tinta);
-}
-
-.pastel-oido--aviso:empty {
-  display: none;
-}
-
-/* ── El soplo del botón: rachas de tinta y su onomatopeya sobre el pastel ── */
+/* ── El soplo: rachas de tinta y su onomatopeya sobre el pastel ── */
 .pastel-soplo {
   position: absolute;
   inset: 4% 0 auto;
@@ -100,100 +75,46 @@
   opacity: 0;
 }
 
-/* ── El mensaje: una tarjetica que se estampa y se entinta ── */
-.pastel-deseo {
-  position: relative;
-  align-self: center;
-  width: min(100%, 25rem);
-  margin: var(--e-3) 0 var(--e-2);
-  padding: var(--e-5) var(--e-5) var(--e-6);
-  background: var(--grano), var(--papel-claro);
-  text-align: center;
-  transform: rotate(-1.5deg);
-}
-
-.pastel-deseo::before {
-  content: "";
-  position: absolute;
+/* ── La nube que lo tapa todo: bolas de papel con su filete de tinta ── */
+.pastel-nube {
+  position: fixed;
   inset: 0;
-  border: var(--trazo-grueso) solid var(--tinta);
-  filter: url(#pulso-3);
+  z-index: 20;
+  overflow: hidden;
   pointer-events: none;
 }
 
-/* Un corazoncito de tinta cosido al filete de abajo. */
-.pastel-deseo__corazon {
+.pastel-nube__fondo {
   position: absolute;
-  bottom: -0.85rem;
+  inset: 0;
+  background: var(--grano), var(--papel-claro);
+  opacity: 0;
+}
+
+.pastel-nube__bola {
+  position: absolute;
+  border: var(--trazo-grueso) solid var(--tinta);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 30%, #fff 0 18%, transparent 46%),
+    var(--papel-claro);
+  box-shadow: inset -0.6rem -0.8rem 0 color-mix(in srgb, var(--cian) 22%, transparent);
+  transform: scale(0);
+}
+
+.pastel-nube__puf {
+  position: absolute;
+  top: 50%;
   left: 50%;
-  width: 1.75rem;
-  height: auto;
-  overflow: visible;
-  translate: -50% 0;
-  rotate: 6deg;
-}
-
-.pastel-deseo:focus {
-  outline: none;
-}
-
-.pastel-deseo:focus-visible {
-  outline: var(--anillo) solid var(--tinta);
-  outline-offset: 6px;
-}
-
-.pastel-deseo__texto {
-  margin: 0;
-  font-family: var(--f-mano);
-  font-size: clamp(1.55rem, 1.3rem + 1.2vw, 2.05rem);
-  line-height: 1.22;
-  color: var(--tinta);
-  text-wrap: balance;
-}
-
-.pastel-deseo--estampa {
-  animation: pastel-estampa var(--d-lenta) cubic-bezier(0.2, 0.9, 0.1, 1) both;
-}
-
-.pastel-deseo--estampa .pastel-deseo__texto {
-  animation: pastel-entinta 640ms var(--salida) 300ms both;
-}
-
-@keyframes pastel-estampa {
-  from {
-    opacity: 0;
-    transform: rotate(-7deg) scale(1.35);
-  }
-}
-
-/* Del lápiz azul a la tinta; la plancha roja entra corrida y cae en registro debajo de la negra. */
-@keyframes pastel-entinta {
-  from {
-    color: var(--boceto);
-    text-shadow: 0.22em 0.18em 0 var(--rojo);
-  }
-  55% {
-    color: var(--tinta);
-  }
-  to {
-    text-shadow: 0 0 0 rgb(228 55 44 / 0);
-  }
-}
-
-/* La canción entra al flujo de la sorpresa como si no tuviera envoltorio. */
-.pastel-cancion {
-  display: contents;
-}
-
-.pastel-cancion--llega {
-  animation: pastel-llega var(--d-lenta) var(--salida) 650ms both;
-}
-
-@keyframes pastel-llega {
-  from {
-    opacity: 0;
-    translate: 0 14px;
-  }
+  font-family: var(--f-rotulo);
+  font-size: clamp(3.5rem, 2rem + 8vw, 7.5rem);
+  line-height: 1;
+  color: var(--amarillo);
+  -webkit-text-stroke: 2px var(--tinta);
+  text-shadow:
+    0.05em 0.05em 0 var(--tinta),
+    0.09em 0.09em 0 var(--rojo);
+  opacity: 0;
 }
 
 /* ── El pastel plano (sin WebGL) ── */
@@ -229,6 +150,11 @@
   animation: none;
 }
 
+/* Al soplarlas se apagan todas juntas (el escalonado es solo para prenderlas). */
+.pastel--recien .pastel-plano__llama {
+  transition-delay: 0s !important;
+}
+
 .pastel--recien .pastel-plano__humo {
   animation: pastel-humo 1.9s var(--salida) both;
 }
@@ -248,9 +174,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pastel-deseo--estampa,
-  .pastel-deseo--estampa .pastel-deseo__texto,
-  .pastel-cancion--llega,
   .pastel-plano__llama,
   .pastel--recien .pastel-plano__humo {
     animation: none;

@@ -6,6 +6,7 @@ import { garabatoDe } from './garabatos';
 import { paletaDe } from '../scripts/tintas';
 import { BOCETO_29, DIAS_SUPLEMENTO, DIA_OCULTO } from '../data/secretos';
 import { CARTAS } from '../data/cartas';
+import { GARABATO_OCULTO } from '../data/garabato-oculto';
 
 const dias = Array.from({ length: 24 }, (_, i) => i + 1);
 const suplemento = [...DIAS_SUPLEMENTO, DIA_OCULTO];
@@ -42,8 +43,8 @@ const conCarta = new Set(CARTAS.map((c) => c.dia));
       {suplemento.map((dia, i) => (
         <Vineta
           dia={dia}
-          svg={dia === 29 ? BOCETO_29 : null}
-          escena={null}
+          svg={dia === 29 ? BOCETO_29 : dia === DIA_OCULTO ? GARABATO_OCULTO.svg : null}
+          escena={dia === DIA_OCULTO ? GARABATO_OCULTO.escena : null}
           paleta={paletaDe(dia)}
           tramos={tramosSuplemento(i)}
           conCarta={dia !== DIA_OCULTO && conCarta.has(dia)}

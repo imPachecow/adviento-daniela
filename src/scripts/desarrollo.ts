@@ -50,7 +50,7 @@ function rangos(valor: string | null): Set<number> {
     const [a, b] = parte.split('-').map((x) => Number(x.trim()));
     if (!Number.isInteger(a)) continue;
     const fin = Number.isInteger(b) ? b! : a!;
-    for (let d = Math.max(1, a!); d <= Math.min(24, fin); d++) dias.add(d);
+    for (let d = Math.max(1, a!); d <= Math.min(31, fin); d++) dias.add(d);
   }
   return dias;
 }

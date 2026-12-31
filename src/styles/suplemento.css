@@ -48,26 +48,46 @@ html:not([data-evolucion="si"]) .suplemento {
   pointer-events: none;
 }
 
-/* A lápiz: un cielo rayado y tres estrellas de boceto, todavía sin tinta. */
-.vineta[data-oculto][data-estado="boceto"] .vineta__lamina {
-  background: repeating-linear-gradient(
-    -45deg,
-    transparent 0 7px,
-    color-mix(in srgb, var(--boceto) 38%, transparent) 7px 8.5px
-  );
+/*
+ * Ya entintado y a todo color (como una viñeta leída), aunque siga cerrado: su
+ * estado de imprenta sigue en boceto, así que aquí se deshace todo lo del lápiz.
+ */
+.vineta[data-oculto] .vineta__marco {
+  display: block;
+}
+.vineta[data-oculto] .vineta__boceto,
+.vineta[data-oculto] .vineta__lapiz {
+  display: none;
+}
+.vineta[data-oculto] .vineta__numeral--plana {
+  color: var(--tinta);
+  -webkit-text-stroke: 0.13em var(--papel);
+  paint-order: stroke fill;
+}
+.vineta[data-oculto] .garabato {
+  color: var(--tinta);
+}
+.vineta[data-oculto] .garabato .g-masa {
+  fill-opacity: 1;
+}
+.vineta[data-oculto] .plancha,
+.vineta[data-oculto] .vineta__lamina::after {
+  display: block;
+}
+.vineta[data-oculto] .garabato .g-color {
+  opacity: 1;
+}
+.vineta[data-oculto] .garabato .g-reserva {
+  display: inline;
 }
 
-.vineta__oculto-cielo {
-  position: absolute;
-  top: 8%;
-  left: 6%;
-  width: 88%;
-  height: 52%;
-  overflow: visible;
-  fill: none;
-  stroke: var(--lapiz);
-  stroke-width: 1.3px;
-  vector-effect: non-scaling-stroke;
+@media (hover: hover) {
+  /* Como las leídas: al pasar por encima, las planchas caen en registro. */
+  .vineta[data-oculto]:hover .plancha,
+  .vineta[data-oculto]:hover .garabato .g-color,
+  .vineta[data-oculto]:hover .garabato .g-reserva {
+    transform: none;
+  }
 }
 
 .vineta__oculto-cinta {
@@ -75,23 +95,15 @@ html:not([data-evolucion="si"]) .suplemento {
   left: max(8px, 4cqh);
   bottom: max(8px, 6cqh);
   padding: 0.2em 0.55em;
-  border: 1.5px solid var(--boceto);
+  border: 1.5px solid var(--tinta);
   background: var(--papel);
-  color: var(--lapiz);
+  color: var(--tinta);
+  box-shadow: 2px 2px 0 var(--tinta);
   font-family: var(--f-versal);
   font-size: clamp(12px, 9cqh, 16px);
   line-height: 1;
   letter-spacing: 0.04em;
   transform: rotate(-3deg);
-}
-
-.vineta[data-oculto]:not([data-estado="boceto"]) .vineta__lamina {
-  background: var(--azul-noche);
-}
-
-.vineta[data-oculto]:not([data-estado="boceto"]) .vineta__oculto-cielo {
-  fill: var(--amarillo);
-  stroke: var(--tinta);
 }
 
 /* ── Pie: la línea cambia con la edición ────────────────────── */

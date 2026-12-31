@@ -107,8 +107,11 @@ export type Sorpresa =
   // Solo en la edición extraordinaria (25–31):
   /** Un ramo en 3D que florece: lirios (blancos y rosados), rosas inglesas y peonías, con su tarjetica. */
   | { tipo: 'ramo'; tarjeta: string; firma: string }
-  /** Un pastel en 3D con velas que ella sopla; al apagarlas sale el mensaje y suena la canción. */
-  | { tipo: 'pastel'; velas: number; mensaje: string; spotify: string }
+  /**
+   * Un pastel en 3D que se cuenta solo: las velas se prenden, se soplan solas y una nube lo
+   * tapa todo; al disiparse queda la carta (su `texto`).
+   */
+  | { tipo: 'pastel'; velas: number }
   /**
    * La inocentada del 28, por fases: la broma con su animación → ganarle a la ruleta
    * `rondas` veces → el cupón de mentiras (`incienso`) → otra animación → el rasca y
@@ -501,39 +504,32 @@ Te amo, Daniela, te amo con todo lo que soy, ayer, hoy, mañana y siempre, mi vi
     texto: `
 Mi vida:
 
-El año ya se está acabando y me puse a pensar en todo lo que pasó desde que llegaste. Hay cosas que quiero guardar para siempre, para contárselas a los viejitos que vamos a ser algún día. Te dejo algunas aquí abajo: destápalas una por una.
+Este año ya se está acabando y me puse a pensar en todo lo que ya pasamos juntos, en todo el tiempo que compartimos, y desde que llegaste a mi vida hay cosas que voy a guardarme para toda mi vida, para acordarme por allá cuando estemos viejitos mientras estoy tomando tinto. Aquí abajo te dejo algunas: descúbrelas una por una.
 `,
     sorpresa: {
       tipo: 'lista',
       titulo: 'Cosas de este año que no quiero olvidar',
       elementos: [
-        'La noche en Alien en que ya no pude esperar más para decirte que te quería a ti',
-        'El 29 de mayo, el día en que empezó lo más bonito que me ha pasado',
-        'Tus ojitos cuando te ríes',
-        'Los alumbrados y los buñuelos, juntitos',
-        'Olerte la barriguita (siempre, siempre)',
-        'Los abrazos después de días sin vernos: se sienten como llegar a casa',
-        'Tu carita abriendo cada carta de este calendario',
+        'Esa noche donde fuimos a Alien, donde no pude esperar más para decirte todo lo que quería contigo',
+        'El 29 de mayo, el día donde nuestra relación oficialmente comenzó',
+        'La ida a San Félix: fue linda y catastrófica, pero aprendimos muchas cosas',
+        'Todos esos días donde te veía llegando al parqueadero para saludarme y recibirme con un beso y un abrazo. Es hermoso',
+        'Las veces que te olí la barriguita. Por un 2027 con más AaaPfffffff',
+        'Tu carita abriendo cada día de este calendario',
         'Nuestra primera Navidad',
+        'Esos ojitos hermosos preciosos, mua mua mua mua mua mua',
       ],
     },
   },
   {
     dia: 27,
-    titulo: 'Hoy soplas tú',
+    // Al abrirla solo se ve el pastel: se prende, se sopla solo y una nube lo tapa todo;
+    // al disiparse queda este texto.
+    titulo: 'Mi cumpleaños contigo',
     texto: `
-Mi amor:
-
-Hoy es mi cumpleaños y, la verdad, el mejor regalo ya me lo dio la vida este año: tú. Así que hoy quiero que las velas las soples tú, y que el deseo lo pidas por los dos.
-
-Gracias por celebrar conmigo, por estar, por hacer que hasta un domingo cualquiera se sienta como una fiesta. Te dejo también una canción para que la escuchemos hoy.
+Gracias por pasar este día junto a mí, mi vida, te amo mucho demasiado. Gracias por todo.
 `,
-    sorpresa: {
-      tipo: 'pastel',
-      velas: 5,
-      mensaje: 'Pide un deseo por los dos, que el mío ya se cumplió',
-      spotify: '✎ pega aquí el enlace de Spotify de la canción (Compartir → Copiar enlace)',
-    },
+    sorpresa: { tipo: 'pastel', velas: 5 },
   },
   {
     dia: 28,
@@ -557,13 +553,14 @@ Hoy no hay carta normal, porque hoy tengo una noticia gigante. Estuve guardando 
     dia: 29,
     titulo: 'Siete meses',
     texto: `
-Mi vida:
+Hoy oficialmente cumplimos 7 meses. ¡Dios mío, Daniela! Ya llevamos 7 meses juntos y 9 de habernos conocido. Uno se pone a pensar y es que, Dios, es mucho tiempo, pero qué increíbles han sido todos esos momentos junto a ti. Te amo demasiado, mi vida. Muchas gracias por compartir todos y cada uno de esos días conmigo.
 
-Hoy cumplimos siete meses. Siete meses desde aquel 29 de mayo, y todavía me pasa lo mismo cada vez que te veo: se me olvida todo lo demás.
+Todavía me acuerdo de lo ansioso que me sentía ese 29 de mayo cuando te pedí que fueras mi novia, de cómo los nervios se me aumentaron cuando fui a recoger las flores que te iba a entregar ese día.
 
-En estos meses aprendimos a conocernos, a cuidarnos, a extrañarnos y a encontrarnos otra vez. Hubo días felices y días difíciles, y en todos quise estar contigo. Gracias por elegirme cada día, mi amor. Mira cómo se fue llenando nuestro año, mes por mes.
+En todos estos meses hemos aprendido a conocernos, a cuidarnos, a amarnos, a extrañarnos y a encontrarnos de nuevo. Claro, obvio hubo días tristes, días malos, días felices, días increíbles, pero sobre todo, en cada uno de esos días estuvimos juntos, y en todos amé haber estado junto a ti.
+
+Te amo, mi vida. Felices 7 meses, amor mío.
 `,
-    posdata: 'P. D. Y hoy también llega algo que llevas tiempo esperando.',
     sorpresa: {
       tipo: 'meses',
       desde: '29 de mayo de 2026',
@@ -578,20 +575,10 @@ En estos meses aprendimos a conocernos, a cuidarnos, a extrañarnos y a encontra
     texto: `
 Mi amor:
 
-Mañana se acaba el año, y en vez de hacerte una pregunta quiero que hagamos algo juntos: nuestras metas para 2027. Ya escribí algunas mías; ahora te toca a ti. Cuando las tengas, mándamelas y las cumplimos de la mano.
+Hoy no te traigo unas metas ya escritas: te traigo una invitación. Me gustaría que nos tomáramos seriamente el tiempo de crear nuestras metas, tanto personales como de pareja, juntos, con calma y sin afán. Me parecería algo muy lindo, y es algo que me gustaría hacer junto a ti.
+
+Así que estás invitada: tú escoges el día, y nos sentamos a pensar en todo lo que queremos para el 2027.
 `,
-    sorpresa: {
-      tipo: 'metas',
-      anio: '2027',
-      mias: [
-        'Ahorrar para nuestro primer viaje juntos',
-        'Aprender a cocinarte algo rico de verdad',
-        'Hacer ejercicio juntos (sin quejarnos tanto)',
-        'Llenar un álbum de fotos nuestras',
-      ],
-      juntos: ['Seguir construyendo lo nuestro, cada día un poquito', 'Dar el paso de vivir juntos'],
-      pedir: 5,
-    },
   },
   {
     dia: 31,
@@ -606,14 +593,14 @@ Gracias por este 2026, mi amor. Fue el año en que te encontré, y eso ya lo hac
     sorpresa: {
       tipo: 'uvas',
       cosas: [
-        'Cada vez que te reíste de mis chistes malos',
+        'Las papitas y el palo santo del día que nos conocimos',
         'Nuestra primera salida, y todas las que vinieron después',
         'Que diciembre se sintiera distinto porque estabas tú',
         'Tus mensajes de buenos días',
-        'Comer juntos, que tú sabes que es mi plan favorito',
-        'Ver los alumbrados de la mano',
+        'Comimos mucha comida juntos, fue impresionante',
+        'Fuimos con tu familia a distintos pueblos y fue lindo pasar eso juntos',
         'Que me cuidaras cuando lo necesité',
-        'Aprender a querernos bonito',
+        'Aprendimos día a día a amarnos y quiero seguir haciéndolo',
         'Las canciones que ahora son nuestras',
         'Nuestra primera Navidad',
         'Celebrar mi cumpleaños contigo',

@@ -85,7 +85,7 @@ async function arrancar(): Promise<void> {
   const DIBUJANDOSE = 'Edición extraordinaria: esta viñeta todavía se está dibujando.';
   const DIBUJANDOSE_PLAZO = 'Vuelve pronto: diciembre no termina el 24.';
   const OCULTA = 'Esta viñeta no sale en ningún calendario.';
-  const OCULTA_PLAZO = 'Todavía se está dibujando. Nadie sabe cuándo se abrirá.';
+  const OCULTA_PLAZO = 'Ya está dibujada, pero sigue cerrada. Nadie sabe cuándo se abrirá.';
   // Secuencias secretas de viñetas: la evolución (por resumen) y los regalos secretos.
   const detector = crearDetector<'evolucion' | IdRegalo>([
     patronPorResumen('evolucion', 3, RESUMEN_EVOLUCION),
@@ -263,7 +263,7 @@ async function arrancar(): Promise<void> {
   }
 
   function etiqueta(dia: number, estado: Estado): string {
-    if (dia === DIA_OCULTO) return estado === 'leida' ? 'Día oculto: carta leída' : 'Día oculto, todavía se está dibujando';
+    if (dia === DIA_OCULTO) return estado === 'leida' ? 'Día oculto: carta leída' : 'Día oculto, cerrado';
     if (secretos.has(dia) && estado !== 'leida') return `Día ${dia}, edición extraordinaria: todavía se está dibujando`;
     switch (estado) {
       case 'leida':

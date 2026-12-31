@@ -537,8 +537,8 @@ export interface PastelMontado {
   apagar(i: number, reducido: boolean): Promise<void>;
   /** El soplo del botón: las apaga en cadena, de izquierda a derecha. */
   soplar(reducido: boolean): Promise<void>;
-  /** Las vuelve a prender todas. */
-  prender(reducido: boolean): void;
+  /** Las vuelve a prender todas, una tras otra cada `paso` segundos. */
+  prender(reducido: boolean, paso?: number): void;
   /** Viento del soplo de verdad (0–1): las llamas se inclinan. */
   viento(k: number): void;
   /** Los papelitos de colores. */
@@ -721,7 +721,7 @@ export async function montarPastel(
       const ancho = Math.max(0.001, Math.max(...xs) - min);
       await Promise.all(vivas.map(({ i }, j) => apagar(i, false, 0.12 + ((xs[j]! - min) / ancho) * 0.5)));
     },
-    prender: (reducido) => {
+    prender: (reducido, paso = 0.08) => {
       for (const v of p.velas) {
         if (v.prendida) continue;
         v.prendida = true;
@@ -730,7 +730,7 @@ export async function montarPastel(
           if (v.anim) terminar(v);
           Object.assign(v, { vida: 1, empuje: 0 });
           pintarVela(v, 0);
-        } else void animar(v, 'prender', p.velas.indexOf(v) * 0.08);
+        } else void animar(v, 'prender', p.velas.indexOf(v) * paso);
       }
       esc.dibujar();
     },

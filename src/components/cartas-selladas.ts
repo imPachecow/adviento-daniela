@@ -27,13 +27,6 @@ function sorpresaLista(s: Sorpresa, dia: number, avisos: string[]): SorpresaList
     if (!s.playlist.includes(MARCADOR)) avisos.push(`carta ${dia}: el enlace de la playlist no es válido (Compartir → Copiar enlace)`);
     return { tipo: 'caja-musica', nombre: s.nombre };
   }
-  if (s.tipo === 'pastel') {
-    const { spotify, ...resto } = s;
-    const m = SPOTIFY.exec(spotify.trim());
-    if (m) return { ...resto, cancion: { clase: m[1] as ClaseSpotify, id: m[2]! } };
-    if (!spotify.includes(MARCADOR)) avisos.push(`día ${dia}: el enlace de Spotify del pastel no es válido (Compartir → Copiar enlace)`);
-    return resto;
-  }
   if (s.tipo === 'uvas' && s.cosas.length !== 12) throw new Error(`[adviento] Las uvas del día ${dia} tienen que ser 12 (hay ${s.cosas.length}).`);
   if (s.tipo === 'criptico') {
     const errores = validarPista(s.criptico);
